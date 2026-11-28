@@ -1,3 +1,4 @@
+/* Compact comment composer v2: inline reaction icons and posting actions. */
 /* THE YOUNG CLUB PTA BLOG guest comments with up to five nested reply levels. */
 (function(){
   'use strict';
@@ -18,12 +19,14 @@
   }
   function makeForm(post, parentId, onSuccess, member){
     const form=el('form','tyc-comment-form');
-    const nameLabel=el('label',null,'Name / 닉네임');
-    const name=el('input');name.type='text';name.maxLength=50;name.minLength=2;name.required=true;name.autocomplete='nickname';name.placeholder='Your display name';nameLabel.append(name);
-    const textLabel=el('label',null,parentId?'Reply / 답글':'Comment / 댓글');
-    const message=el('textarea');message.required=true;message.maxLength=2000;message.minLength=2;message.rows=parentId?3:4;message.placeholder=parentId?'Write a reply... / 답글을 남겨주세요':'Share your experience or question...';textLabel.append(message);
+    const nameLabel=el('label','tyc-comment-field tyc-comment-name-field');nameLabel.append(el('span','tyc-comment-field-label','Name / 닉네임'));
+    const name=el('input');name.type='text';name.maxLength=50;name.minLength=2;name.required=true;name.autocomplete='nickname';name.placeholder='Name / 닉네임';nameLabel.append(name);
+    const textLabel=el('label','tyc-comment-field tyc-comment-text-field');textLabel.append(el('span','tyc-comment-field-label',parentId?'Reply / 답글':'Comment / 댓글'));
+    const message=el('textarea');message.required=true;message.maxLength=2000;message.minLength=2;message.rows=2;message.placeholder=parentId?'Write a reply... / 답글을 남겨주세요':'Share your experience or question...';textLabel.append(message);
+    const toolbar=el('div','tyc-comment-toolbar'),reactionHost=el('div','tyc-comment-reactions'),actions=el('div','tyc-comment-submit-actions');
+    toolbar.append(reactionHost,actions);
     const reactions=window.TYC_BlogReactions;
-    if(reactions)reactions.attach(textLabel,{
+    if(reactions)reactions.attach(reactionHost,{
       onEmoji:emoji=>{
         const start=message.selectionStart??message.value.length,end=message.selectionEnd??start;
         message.setRangeText(emoji,start,end,'end');message.focus();
@@ -35,9 +38,12 @@
         message.setRangeText('\n'+token+'\n',start,end,'end');message.focus();
       }
     });
+    const emoji=reactionHost.querySelector('.tyc-blog-reaction-row button:first-child'),gif=reactionHost.querySelector('.tyc-blog-reaction-row button:nth-child(2)');
+    if(emoji){emoji.setAttribute('aria-label','Emoji / 이모지');emoji.title='Emoji';emoji.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14c1.1 2.5 6.9 2.5 8 0"/><circle cx="9" cy="9" r=".8" fill="currentColor"/><circle cx="15" cy="9" r=".8" fill="currentColor"/></svg>';}
+    if(gif){gif.setAttribute('aria-label','Search GIF');gif.title='GIF';gif.textContent='GIF';}
     const trapLabel=el('label','tyc-honeypot','Website (leave blank)');
     const trap=el('input');trap.type='text';trap.name='website';trap.tabIndex=-1;trap.autocomplete='off';trapLabel.append(trap);
-    const submit=el('button',null,parentId?'Post Reply':'Post Comment');submit.type='submit';
+    const submit=el('button','tyc-comment-submit',parentId?'Reply':'Post');submit.type='submit';submit.setAttribute('aria-label',parentId?'Post reply / 답글 등록':'Post comment / 댓글 등록');actions.append(submit);
     const status=el('p','tyc-comments-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
     if(member){
       const identity=el('div','tyc-comment-identity');
@@ -45,7 +51,7 @@
       appendBadge(identity,member.badge);form.append(identity);
       name.required=false;
     }else form.append(nameLabel);
-    form.append(textLabel,trapLabel,submit,status);
+    form.append(textLabel,trapLabel,toolbar,status);
     form.addEventListener('submit',async e=>{
       e.preventDefault();if(!form.reportValidity())return;
       submit.disabled=true;status.textContent=parentId?'Posting reply...':'Posting comment...';
@@ -68,7 +74,7 @@
     root.className='tyc-comments';root.replaceChildren();
     const intro=el('p','tyc-comments-intro','Share your thoughts / 의견을 남겨주세요. No account or approval required.');
     const count=el('p','tyc-comments-count','Comments');
-    const list=el('div');
+    const list=el('div','tyc-comment-list');
     let admin=false,member=null;
     try{
       const {data:{session}}=await client.auth.getSession();
@@ -112,9 +118,8 @@
         const holder=el('div','tyc-inline-reply');holder.hidden=true;
         const nested=makeForm(post,item.id,async()=>{holder.hidden=true;await refresh();},member);
         const cancel=el('button','tyc-cancel-reply','Cancel / 취소');cancel.type='button';cancel.addEventListener('click',()=>{holder.hidden=true;action.setAttribute('aria-expanded','false');});
-        const actions=el('div','tyc-inline-reply-actions');
-        const submit=nested.form.querySelector('button[type="submit"]');
-        submit.before(actions);actions.append(submit,cancel);holder.append(nested.form);
+        const actions=nested.form.querySelector('.tyc-comment-submit-actions');
+        cancel.textContent='Cancel';cancel.setAttribute('aria-label','Cancel reply / 답글 취소');actions.prepend(cancel);holder.append(nested.form);
         action.setAttribute('aria-expanded','false');
         action.addEventListener('click',()=>{
           holder.hidden=!holder.hidden;
