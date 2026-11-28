@@ -11,7 +11,12 @@
   const client=window.supabase.createClient(projectUrl,projectKey);
   const el=(tag,cls,text)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(text!==undefined)a.textContent=text;return a;};
   const dateFmt=new Intl.DateTimeFormat(undefined,{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-  function makeForm(post, parentId, onSuccess){
+  function appendBadge(target,role){
+    if(role!=='PTA' && role!=='SPTA')return;
+    const badge=el('span','tyc-credential-status tyc-blog-badge'+(role==='SPTA'?' is-spta':''),role);
+    badge.setAttribute('aria-label','Verified '+role);target.append(badge);
+  }
+  function makeForm(post, parentId, onSuccess, member){
     const form=el('form','tyc-comment-form');
     const nameLabel=el('label',null,'Name / 닉네임');
     const name=el('input');name.type='text';name.maxLength=50;name.minLength=2;name.required=true;name.autocomplete='nickname';name.placeholder='Your display name';nameLabel.append(name);
@@ -34,13 +39,22 @@
     const trap=el('input');trap.type='text';trap.name='website';trap.tabIndex=-1;trap.autocomplete='off';trapLabel.append(trap);
     const submit=el('button',null,parentId?'Post Reply':'Post Comment');submit.type='submit';
     const status=el('p','tyc-comments-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
-    form.append(nameLabel,textLabel,trapLabel,submit,status);
+    if(member){
+      const identity=el('div','tyc-comment-identity');
+      identity.append(el('span','tyc-comment-as','Posting as / 작성자'),el('strong','tyc-comment-name',member.nickname||'Registered member'));
+      appendBadge(identity,member.badge);form.append(identity);
+      name.required=false;
+    }else form.append(nameLabel);
+    form.append(textLabel,trapLabel,submit,status);
     form.addEventListener('submit',async e=>{
       e.preventDefault();if(!form.reportValidity())return;
       submit.disabled=true;status.textContent=parentId?'Posting reply...':'Posting comment...';
       try{
+        const {data:{session:activeSession},error:sessionError}=await client.auth.getSession();
+        if(sessionError)throw sessionError;
+        if((activeSession?.user?.id||null)!==(member?.id||null))throw Error('Your login changed. Refresh this page and try again.');
         const {error}=await client.rpc('blog_comment_submit',{
-          p_post_id:post.id,p_display_name:name.value,p_message:message.value,p_website:trap.value,p_parent_id:parentId
+          p_post_id:post.id,p_display_name:member?'Registered member':name.value,p_message:message.value,p_website:trap.value,p_parent_id:parentId
         });
         if(error)throw error;
         message.value='';status.textContent=parentId?'Reply published! / 답글이 등록됐습니다.':'Comment published! / 댓글이 등록됐습니다.';
@@ -48,24 +62,35 @@
       }catch(err){status.textContent='Could not publish: '+(err.message||'Please try again.');}
       finally{submit.disabled=false;}
     });
-    return {form,name};
+    return {form,focus:member?message:name};
   }
   async function mount(post){
     root.className='tyc-comments';root.replaceChildren();
     const intro=el('p','tyc-comments-intro','Share your thoughts / 의견을 남겨주세요. No account or approval required.');
     const count=el('p','tyc-comments-count','Comments');
     const list=el('div');
-    let admin=false;
+    let admin=false,member=null;
     try{
       const {data:{session}}=await client.auth.getSession();
-      if(session){const {data}=await client.from('job_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();admin=!!data;}
+      if(session){
+        member={id:session.user.id,nickname:'Registered member',badge:null};
+        const [adminResult,cardResult]=await Promise.all([
+          client.from('job_admins').select('user_id').eq('user_id',session.user.id).maybeSingle(),
+          client.rpc('tyc_member_card',{p_member:session.user.id})
+        ]);
+        admin=!!adminResult.data;
+        const card=cardResult.data;
+        if(card){member.nickname=card.nickname||member.nickname;member.badge=card.verified_role;}
+        intro.textContent='Share your thoughts / 의견을 남겨주세요.';
+      }
     }catch(_){/* show no admin controls */}
-    const top=makeForm(post,null,refresh);
+    const top=makeForm(post,null,refresh,member);
     root.append(intro,top.form,count,list);
+    let badges=new Map();
     function addRow(item, target, depth){
       const row=el('div','tyc-comment');
       const header=el('div','tyc-comment-head');
-      const nameNode=el('span','tyc-comment-name',item.display_name);if(item.member_id){nameNode.dataset.tycMember=item.member_id;nameNode.tabIndex=0;nameNode.setAttribute('role','button');}header.append(nameNode,el('span','tyc-comment-date',dateFmt.format(new Date(item.created_at))));
+      const nameNode=el('span','tyc-comment-name',item.display_name);if(item.member_id){nameNode.dataset.tycMember=item.member_id;nameNode.tabIndex=0;nameNode.setAttribute('role','button');}const author=el('span','tyc-comment-author');author.append(nameNode);appendBadge(author,badges.get(item.id));header.append(author,el('span','tyc-comment-date',dateFmt.format(new Date(item.created_at))));
       if(admin){
         const del=el('button','tyc-delete','Delete');del.type='button';
         del.addEventListener('click',async()=>{
@@ -85,14 +110,16 @@
       if(depth<5){
         const action=el('button','tyc-reply-action','Reply / 답글');action.type='button';
         const holder=el('div','tyc-inline-reply');holder.hidden=true;
-        const nested=makeForm(post,item.id,async()=>{holder.hidden=true;await refresh();});
+        const nested=makeForm(post,item.id,async()=>{holder.hidden=true;await refresh();},member);
         const cancel=el('button','tyc-cancel-reply','Cancel / 취소');cancel.type='button';cancel.addEventListener('click',()=>{holder.hidden=true;action.setAttribute('aria-expanded','false');});
-        nested.form.append(cancel);holder.append(nested.form);
+        const actions=el('div','tyc-inline-reply-actions');
+        const submit=nested.form.querySelector('button[type="submit"]');
+        submit.before(actions);actions.append(submit,cancel);holder.append(nested.form);
         action.setAttribute('aria-expanded','false');
         action.addEventListener('click',()=>{
           holder.hidden=!holder.hidden;
           action.setAttribute('aria-expanded',String(!holder.hidden));
-          if(!holder.hidden)nested.name.focus();
+          if(!holder.hidden)nested.focus.focus();
         });
         row.append(action,holder);
       }
@@ -100,9 +127,12 @@
       return row;
     }
     async function refresh(){
-      const {data,error}=await client.from('blog_guest_comments')
-        .select('id,display_name,message,created_at,parent_id,member_id')
-        .eq('post_id',post.id).order('created_at',{ascending:true}).limit(500);
+      const [{data,error},badgeResult]=await Promise.all([
+        client.from('blog_guest_comments').select('id,display_name,message,created_at,parent_id,member_id')
+          .eq('post_id',post.id).order('created_at',{ascending:true}).limit(500),
+        client.rpc('tyc_blog_comment_badges',{p_post_id:post.id})
+      ]);
+      badges=new Map((badgeResult.data||[]).map(b=>[b.comment_id,b.badge]));
       list.replaceChildren();
       if(error){list.append(el('p','tyc-comments-intro','Could not load comments. Please try again.'));return;}
       count.textContent=`Comments (${data.length}${data.length===500?'+':''})`;
