@@ -852,7 +852,23 @@ function editTopic(topic){
     if(updatedTopic)await openTopic(updatedTopic);
     else status((EN?"Saved, but the discussion could not reopen. Refresh the list.":'게시글은 저장되었지만 상세 화면을 다시 열지 못했습니다. 목록을 새로고침해 주세요.'),true);
   };
-  dialog.append(form);document.body.append(dialog,discard);body=window.TYC_CommunityRich.mount(bodyHost,topic.body,db,user);dialog.addEventListener('close',()=>{if(discard.open)discard.close();discard.remove();dialog.remove();},{once:true});dialog.showModal();
+  dialog.append(form);document.body.append(dialog,discard);body=window.TYC_CommunityRich.mount(bodyHost,topic.body,db,user);
+  const toolbar=bodyHost.querySelector('.community-rich-toolbar');
+  if(toolbar){
+    toolbar.id='communityEditFormattingTools';
+    const toggle=make('button','edit-format-toggle');toggle.type='button';
+    toggle.setAttribute('aria-controls',toolbar.id);
+    const setTools=expanded=>{
+      toolbar.hidden=!expanded;
+      toggle.setAttribute('aria-expanded',String(expanded));
+      toggle.textContent=expanded?(EN?'Formatting tools  ▴':'편집 도구 접기  ▴'):(EN?'Formatting tools  ▾':'편집 도구 펼치기  ▾');
+    };
+    toolbar.before(toggle);
+    setTools(!window.matchMedia('(max-width: 760px)').matches);
+    toggle.addEventListener('pointerdown',e=>e.preventDefault());
+    toggle.addEventListener('click',()=>setTools(toolbar.hidden));
+  }
+  dialog.addEventListener('close',()=>{if(discard.open)discard.close();discard.remove();dialog.remove();},{once:true});dialog.showModal();
 }
 async function deleteTopic(topic){
   if(!user||topic.is_deleted||(!isAdmin&&topic.author_id!==user.id))return;
