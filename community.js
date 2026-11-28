@@ -677,7 +677,7 @@ function topicVisibilityButton(topic){
 }
 function topicOwnerActions(topic){
   const row=make('div','owner-actions');
-  if(topic.author_id===user?.id||(isAdmin&&topic.is_notice)){
+  if(isAdmin||topic.author_id===user?.id){
    const edit=button((EN?"Edit":'Edit / 수정'),()=>editTopic(topic));
    edit.classList.add('topic-edit-action');row.append(edit);
   }
@@ -783,7 +783,7 @@ function topicBodyValidation(title,html,editor){
  return '';
 }
 function editTopic(topic){
-  if(!user||(! (isAdmin&&topic.is_notice)&&topic.author_id!==user.id)||topic.is_deleted)return;
+  if(!user||(!isAdmin&&topic.author_id!==user.id)||topic.is_deleted)return;
   const dialog=make('dialog','edit-topic-dialog');
   const form=make('form','stack');
   const title=make('h2','',(EN?"Edit Discussion":'Edit Discussion / 게시글 수정'));
@@ -841,7 +841,7 @@ function editTopic(topic){
     saving=true;topSave.disabled=cancel.disabled=true;
     const patch={category:category.value,title:newTitle,body:newBody,is_exam_pass:category.value==='License & Exam'&&examOption.box.checked,...previewEditor.payload(newBody)};if(destination)patch.community_language=destination.select.value;
     let r;
-    try{Object.assign(patch,await studyPicker.payload());let query=db.from('pta_topics').update(patch).eq('id',topic.id).eq('is_deleted',false);if(!(isAdmin&&topic.is_notice))query=query.eq('author_id',user.id);r=await query.select('id,community_language');}
+    try{Object.assign(patch,await studyPicker.payload());let query=db.from('pta_topics').update(patch).eq('id',topic.id).eq('is_deleted',false);if(!isAdmin)query=query.eq('author_id',user.id);r=await query.select('id,community_language');}
     catch(err){r={error:err};}
     if(r.error||!r.data?.length){note.textContent=(EN?"Edit failed: ":'수정 실패: ')+(r.error?errorMessage(r.error):(EN?"Check your editing permission.":'수정 권한을 확인해 주세요.'));saving=false;topSave.disabled=cancel.disabled=false;note.scrollIntoView({block:'center'});return;}
     dialog.close();

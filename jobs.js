@@ -251,7 +251,7 @@ function renderCards(){
   save.classList.toggle('saved',savedJobs.has(p.id));save.setAttribute('aria-pressed',String(savedJobs.has(p.id)));
   save.setAttribute('aria-label',(savedJobs.has(p.id)?'Remove saved job: ':'Save job: ')+p.title);
   const controls=node('div','career-job-controls');
-  if(user?.id===p.owner_id){const edit=btn('Edit',()=>openJob(mine.find(m=>m.id===p.id)||p),'career-edit');edit.setAttribute('aria-label','Edit '+p.title);controls.append(edit);}
+  if(user&&(isAdmin||user.id===p.owner_id)){const edit=btn('Edit',()=>openJob(mine.find(m=>m.id===p.id)||p),'career-edit');edit.setAttribute('aria-label','Edit '+p.title);controls.append(edit);}
   controls.append(save);top.append(logo,head,controls);
   const details=node('details','job-details');
   const summary=node('summary','job-summary');
@@ -393,11 +393,11 @@ function showLogoPreview(path=''){
 }
 function renderMine(){const root=$('myJobs');root.replaceChildren();if(!mine.length){root.append(node('p','muted','아직 등록한 공고가 없습니다.'));return;}
  mine.forEach(p=>{const row=node('div','rowjob');const info=node('div');info.append(node('strong','',p.title),node('div','small',`${p.company} · ${p.location}`),node('div','status '+p.status,(p.expires_at&&p.expires_at<new Date().toLocaleDateString('en-CA'))?'Expired / Edit to renew':(({pending:'Pending review',approved:'Approved / Public',rejected:'Needs changes'})[p.status]||p.status)));appendJobLanguageBadges(info.firstElementChild,p);if(p.status==='rejected'&&p.rejection_reason)info.append(node('p','small','반려 사유: '+p.rejection_reason));row.append(info,btn('Edit',()=>openJob(p)));root.append(row);});}
-function renderPending(){const root=$('pendingJobs');root.replaceChildren();if(!pending.length){root.append(node('p','muted','현재 승인 대기 중인 공고가 없습니다.'));return;}
- pending.forEach(p=>{const c=node('article','card');c.append(node('p','eyebrow',`${p.employment_type} · ${fmtDate(p.created_at)}`),node('h3','',p.title),node('div','subline',`${p.company} · ${p.location} · ${listedPay(p)}`),node('p','description',p.description));appendJobLanguageBadges(c.querySelector('h3'),p);const actions=node('div','card-actions');actions.append(btn('Approve',()=>moderate(p.id,'approved'),'primary'),btn('Reject',()=>moderate(p.id,'rejected')));c.append(actions);root.append(c);});}
+function renderPending(){const root=$('pendingJobs');root.replaceChildren();if(!pending.length){root.append(node('p','muted','No job postings to manage.'));return;}
+ pending.forEach(p=>{const c=node('article','card');c.append(node('p','eyebrow',`${p.status||'pending'} · ${p.employment_type} · ${fmtDate(p.created_at)}`),node('h3','',p.title),node('div','subline',`${p.company} · ${p.location} · ${listedPay(p)}`),node('p','description',p.description));appendJobLanguageBadges(c.querySelector('h3'),p);const actions=node('div','card-actions');actions.append(btn('Edit',()=>openJob(p)));if(p.status==='pending')actions.append(btn('Approve',()=>moderate(p.id,'approved'),'primary'),btn('Reject',()=>moderate(p.id,'rejected')));c.append(actions);root.append(c);});}
 async function loadPublic(){if(!db)return;const {data,error}=await db.from('job_postings').select('id,owner_id,title,company,location,employment_type,compensation,description,apply_email,apply_url,created_at,published_at,role_type,work_setting,pay_min,pay_max,pay_unit,expires_at,logo_path,korean_speaking,english_speaking,chinese_speaking,japanese_speaking,spanish_speaking').eq('status','approved').or('expires_at.is.null,expires_at.gte.'+new Date().toLocaleDateString('en-CA')).order('published_at',{ascending:false});if(error){$('publicJobs').replaceChildren(node('p','muted','공고를 불러올 수 없습니다: '+error.message));return;}publicJobs=data||[];jobNicknames=new Map();const owners=[...new Set(publicJobs.map(j=>j.owner_id).filter(Boolean))];for(let i=0;i<owners.length;i+=100){const {data:profiles,error:profileError}=await db.from('club_profiles').select('user_id,nickname').in('user_id',owners.slice(i,i+100));if(profileError){console.warn('Unable to load job nicknames',profileError);continue;}for(const profile of profiles||[]){if(profile.nickname?.trim())jobNicknames.set(profile.user_id,profile.nickname.trim());}}renderCards();if(window.TYC_Views){const map=await window.TYC_Views.counts('job',publicJobs.map(j=>j.id));jobViewMap=map;document.querySelectorAll('#publicJobs [data-view-id]').forEach(el=>{const n=map.get(el.dataset.viewId);if(n!==undefined)paintJobViews(el,n)});}}
 async function loadMine(){if(!db||!user)return;const {data,error}=await db.from('job_postings').select('*').eq('owner_id',user.id).order('created_at',{ascending:false});if(error){$('myJobs').replaceChildren(node('p','muted',error.message));return;}mine=data||[];renderMine();}
-async function loadPending(){if(!db||!isAdmin)return;const {data,error}=await db.from('job_postings').select('*').eq('status','pending').order('created_at',{ascending:true});if(error){$('pendingJobs').replaceChildren(node('p','muted',error.message));return;}pending=data||[];renderPending();}
+async function loadPending(){if(!db||!isAdmin)return;const {data,error}=await db.from('job_postings').select('*').order('created_at',{ascending:false});if(error){$('pendingJobs').replaceChildren(node('p','muted',error.message));return;}pending=data||[];renderPending();}
 async function moderate(id,status){if(!user||!isAdmin)return;let reason=null;if(status==='rejected'){reason=prompt('Optional: reason for rejection / 반려 사유')||null;}
  const {error}=await db.from('job_postings').update({status,rejection_reason:reason}).eq('id',id);if(error){alert('처리 실패: '+error.message);return;}await Promise.all([loadPublic(),loadPending(),loadMine()]);}
 let jobSaving=false,jobOutsideDown=false;
@@ -417,7 +417,7 @@ function setupJobComposerActions(){
  dialog.addEventListener('click',e=>{if(jobOutsideDown&&outside(e))askJobDiscard();jobOutsideDown=false;});
  dialog.addEventListener('close',()=>{jobOutsideDown=false;if(confirmDialog.open)confirmDialog.close();});
 }
-function openJob(p=null){if(!user){$('authDialog').showModal();return;}
+function openJob(p=null){if(!user){$('authDialog').showModal();return;}if(p&&!isAdmin&&p.owner_id!==user.id)return;
  $('jobForm').reset();selectedLogo=null;removeLogo=false;setText('jobMessage','');$('expiresAt').min=localDay();$('editingId').value=p?.id||'';$('jobDialogTitle').textContent=p?'Edit Job Posting':'Post a Job';
  const mapping={positionTitle:'title',company:'company',location:'location',employmentType:'employment_type',compensation:'compensation',applyEmail:'apply_email',applyUrl:'apply_url',description:'description',roleType:'role_type',workSetting:'work_setting',payMin:'pay_min',payMax:'pay_max',payUnit:'pay_unit',expiresAt:'expires_at'};
  for(const [id,key] of Object.entries(mapping))$(id).value=p?.[key]??'';
@@ -426,7 +426,7 @@ async function saveJob(event){
  event.preventDefault();if(!db||!user||jobSaving)return;
  const body=getBody(),err=validateJob(body);
  if(err){setText('jobMessage',err,true);$('jobMessage').scrollIntoView({block:'nearest'});return;}
- const editId=$('editingId').value,existing=mine.find(p=>p.id===editId);
+ const editId=$('editingId').value,existing=mine.find(p=>p.id===editId)||pending.find(p=>p.id===editId)||publicJobs.find(p=>p.id===editId);
  setJobSaving(true);setText('jobMessage','Saving your posting…');
  let uploaded=null;
  try{
@@ -436,11 +436,12 @@ async function saveJob(event){
    if(uploadError)throw uploadError;
    uploaded=path;body.logo_path=path;
   }else if(removeLogo)body.logo_path=null;
-  const result=editId?await db.from('job_postings').update(body).eq('id',editId).eq('owner_id',user.id).select('id'):
+  let editQuery=editId?db.from('job_postings').update(body).eq('id',editId):null;if(editQuery&&!isAdmin)editQuery=editQuery.eq('owner_id',user.id);
+   const result=editId?await editQuery.select('id'):
    await db.from('job_postings').insert({...body,owner_id:user.id}).select('id');
   if(result.error)throw result.error;
   if(!result.data?.length)throw Error('You do not have permission to edit this listing.');
-  if(existing?.logo_path&&(removeLogo||uploaded)&&existing.logo_path!==body.logo_path){
+  if(existing?.owner_id===user.id&&existing?.logo_path&&(removeLogo||uploaded)&&existing.logo_path!==body.logo_path){
    const {error:cleanup}=await db.storage.from(logoBucket).remove([existing.logo_path]);
    if(cleanup)console.warn('Old logo cleanup failed',cleanup);
   }
