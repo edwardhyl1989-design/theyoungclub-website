@@ -1,3 +1,4 @@
+/* Mobile editor v7: first tap outside image dismisses menu without keyboard. */
 /* Compact mobile editor v6: collapsible tools, single top action bar. */
 /* Mobile image tap v5: dismiss text keyboard on image selection. */
 /* Editor exit v4: return to the published story being edited. */
@@ -606,11 +607,16 @@ function normalizePostSpacing(root){
   new MutationObserver(syncImageIslands).observe(rich,{childList:true,subtree:true});
   if(media.addEventListener)media.addEventListener('change',syncImageIslands);
   else media.addListener(syncImageIslands);
+  // A first tap outside a selected image dismisses image tools only.
+  // Do not consume Move/Copy placement targets or ordinary text taps.
+  const dismissOnly=e=>media.matches&&!imageFrom(e)&&
+   !!rich.querySelector('img[data-tyc-image-selected]')&&
+   !rich.classList.contains('tyc-image-placement-active');
   let imageTap=null;
   rich.addEventListener('touchstart',e=>{
-   const img=imageFrom(e);
-   if(!media.matches||!img||e.touches.length!==1){imageTap=null;return;}
-   const t=e.touches[0];imageTap={img,id:t.identifier,x:t.clientX,y:t.clientY};
+   const img=imageFrom(e),dismiss=dismissOnly(e);
+   if(!media.matches||(!img&&!dismiss)||e.touches.length!==1){imageTap=null;return;}
+   const t=e.touches[0];imageTap={target:img||e.target,dismiss,id:t.identifier,x:t.clientX,y:t.clientY};
   },{capture:true,passive:true});
   rich.addEventListener('touchmove',e=>{
    if(!imageTap)return;
@@ -620,19 +626,29 @@ function normalizePostSpacing(root){
   rich.addEventListener('touchcancel',()=>{imageTap=null;},{capture:true,passive:true});
   rich.addEventListener('touchend',e=>{
    const tap=imageTap;imageTap=null;
-   if(!media.matches||!tap||!rich.contains(tap.img)||!e.cancelable)return;
+   if(!media.matches||!tap||!rich.contains(tap.target)||!e.cancelable)return;
    const t=Array.from(e.changedTouches).find(t=>t.identifier===tap.id);
    if(!t||Math.hypot(t.clientX-tap.x,t.clientY-tap.y)>10)return;
+   if(tap.dismiss&&!dismissOnly(e))return;
+   // Suppress the native compatibility mouse events and caret activation.
    e.preventDefault();
    dismissTextKeyboard();
-   // Reuse the existing image select / move / copy click handler.
-   tap.img.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:t.clientX,clientY:t.clientY}));
+   // The existing image-tools click handler selects an image or clears its
+   // selection when a non-image target is clicked. Pre-cancel the synthetic
+   // click so its default action cannot focus the editable text or a link.
+   const click=new MouseEvent('click',{bubbles:true,cancelable:true,clientX:t.clientX,clientY:t.clientY});
+   click.preventDefault();
+   tap.target.dispatchEvent(click);
   },{capture:true,passive:false});
   rich.addEventListener('mousedown',e=>{
-   if(media.matches&&imageFrom(e)){e.preventDefault();dismissTextKeyboard();}
+   if(media.matches&&(imageFrom(e)||dismissOnly(e))){e.preventDefault();dismissTextKeyboard();}
   },true);
-  rich.addEventListener('click',e=>{
-   if(media.matches&&imageFrom(e)){e.preventDefault();dismissTextKeyboard();}
+  // Capture on the ancestor BEFORE the shared image click handler clears
+  // the selection. Do not stop propagation: that handler must still dismiss.
+  dialog.addEventListener('click',e=>{
+   if(media.matches&&rich.contains(e.target)&&(imageFrom(e)||dismissOnly(e))){
+    e.preventDefault();dismissTextKeyboard();
+   }
   },true);
   rich.addEventListener('tyc-image-selection',()=>{
    if(media.matches&&rich.querySelector('img[data-tyc-image-selected]'))dismissTextKeyboard();
