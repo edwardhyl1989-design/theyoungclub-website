@@ -1,3 +1,4 @@
+/* Mobile image menu v3: Edit / Crop / Replace / Delete; anchored to selected image. */
 /* Inline PTA BLOG admin editor. Security is enforced by Supabase RLS. */
 (()=>{'use strict';
  const $=id=>document.getElementById(id);
@@ -549,22 +550,75 @@ function normalizePostSpacing(root){
   window.visualViewport?.addEventListener('resize',viewport);window.visualViewport?.addEventListener('scroll',viewport);window.addEventListener('resize',viewport);viewport();
   fields.addEventListener('scroll',()=>rich.dispatchEvent(new Event('scroll')),{passive:true});
   $('blog-preview-toggle').addEventListener('click',()=>{if(media.matches&&!$('blog-editor-preview').hidden)$('blog-editor-preview').scrollIntoView({block:'start'});});
+
   const bar=fields.querySelector('.tyc-image-edit-bar');
   if(bar){
    const selected=()=>rich.querySelector('img[data-tyc-image-selected]');
-   const replace=make('Replace selected image','Replace','tyc-m-only'),crop=make('Crop selected image','Crop','tyc-m-only'),file=node('input','');
-   file.type='file';file.accept='image/jpeg,image/png,image/webp,image/avif';file.hidden=true;bar.append(file);
-   let target=null,generation=0;
-   replace.onclick=()=>{target=selected();generation=editorGeneration;if(target){file.value='';file.click();}};
-   file.onchange=()=>{if(file.files?.[0]&&generation===editorGeneration&&target&&rich.contains(target))void replaceBlogImage(target,file.files[0]);file.value='';};
-   crop.onclick=async()=>{const img=selected();if(!img)return;const gen=editorGeneration;if(/\.gif(?:[?#]|$)|giphy\.com/i.test(img.src)){setMessage('Animated GIFs cannot be cropped without losing animation.',true);return;}
-    const ratio=prompt('Center crop: enter 1:1, 4:3, 16:9 or 3:4','1:1');if(ratio===null)return;const ratios={'1:1':1,'4:3':4/3,'16:9':16/9,'3:4':3/4};if(!ratios[ratio]){setMessage('Choose a supported crop ratio.',true);return;}
-    try{const original=new Image();original.crossOrigin='anonymous';original.src=img.src;await original.decode();if(gen!==editorGeneration||!rich.contains(img))return;
-     const w=original.naturalWidth,h=original.naturalHeight,r=ratios[ratio],cw=Math.min(w,h*r),ch=Math.min(h,w/r),scale=Math.min(1,1800/Math.max(cw,ch));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(cw*scale));canvas.height=Math.max(1,Math.round(ch*scale));canvas.getContext('2d').drawImage(original,(w-cw)/2,(h-ch)/2,cw,ch,0,0,canvas.width,canvas.height);
-     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.9));if(!blob)throw Error('Could not create crop');if(gen===editorGeneration&&rich.contains(img))await replaceBlogImage(img,new File([blob],'cropped-image.jpg',{type:'image/jpeg'}));
-    }catch(e){setMessage('Crop unavailable for this image (image access or format). Use Replace to upload a cropped copy.',true);}
+   const menu=node('div','tyc-m-only tyc-m-image-menu'),cropPanel=node('div','tyc-m-only tyc-m-crop-menu');
+   menu.hidden=true;cropPanel.hidden=true;menu.setAttribute('role','group');menu.setAttribute('aria-label','Selected image actions');
+   cropPanel.setAttribute('role','group');cropPanel.setAttribute('aria-label','Crop aspect ratio');
+   const icons={
+    Edit:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/>',
+    Crop:'<path d="M6 2v16h16M2 6h16v16"/>',
+    Replace:'<path d="M20 7v5h-5M4 17v-5h5M20 12a8 8 0 0 0-14-5M4 12a8 8 0 0 0 14 5"/>',
+    Delete:'<path d="M3 6h18M8 6V3h8v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/>'
    };
-   bar.prepend(replace,crop);
+   function action(name,handler){
+    const b=make(name+' selected image',name,'');
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg><span>'+name+'</span>';
+    b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=handler;menu.append(b);return b;
+   }
+   let target=null,generation=0,activeImage=null,details=false,frame=0,cropOpen=false;
+   const file=node('input','');file.type='file';file.accept='image/jpeg,image/png,image/webp,image/avif';file.hidden=true;form.append(file);
+   const closeDetails=()=>{details=false;cropOpen=false;bar.classList.remove('tyc-m-image-details');cropPanel.hidden=true;edit.setAttribute('aria-expanded','false');crop.setAttribute('aria-expanded','false');};
+   function position(){
+    frame=0;
+    const img=selected();
+    if(!media.matches||!dialog.open||!img||bar.hidden||rich.hidden){menu.hidden=true;closeDetails();activeImage=null;return;}
+    if(activeImage!==img){closeDetails();activeImage=img;}
+    const d=dialog.getBoundingClientRect(),f=fields.getBoundingClientRect(),r=img.getBoundingClientRect();
+    const toolbar=tools.getBoundingClientRect(),toolVisible=tools.getClientRects().length&&toolbar.bottom>f.top&&toolbar.top<f.bottom;
+    const top=Math.max(d.top,f.top,toolVisible?toolbar.bottom+3:f.top)+3,bottom=Math.min(d.bottom,f.bottom)-5;
+    const left=Math.max(d.left,f.left)+8,right=Math.min(d.right,f.right)-8;
+    if(bottom-top<65||right-left<100||r.bottom<=top||r.top>=bottom||r.right<=left||r.left>=right){menu.hidden=true;closeDetails();return;}
+    const width=Math.min(292,right-left),x=Math.max(left,Math.min(right-width,(r.left+r.right-width)/2));
+    const y=Math.max(top,Math.min(bottom-64,r.bottom-12));
+    menu.style.setProperty('--tyc-m-image-width',width+'px');menu.style.setProperty('--tyc-m-image-left',Math.round(x)+'px');menu.style.setProperty('--tyc-m-image-top',Math.round(y)+'px');menu.hidden=false;
+    const panel=details?bar:cropOpen?cropPanel:null;
+    if(panel){
+     const pw=Math.min(344,right-left),px=Math.max(left,Math.min(right-pw,(r.left+r.right-pw)/2));
+     const above=y-top-7,below=bottom-y-71;
+     const useAbove=above>=below,space=Math.max(50,useAbove?above:below);
+     panel.style.setProperty('--tyc-m-details-width',pw+'px');panel.style.setProperty('--tyc-m-details-left',Math.round(px)+'px');panel.style.setProperty('--tyc-m-details-max',space+'px');
+     const ph=Math.min(panel.scrollHeight||120,space);
+     panel.style.setProperty('--tyc-m-details-top',Math.round(useAbove?Math.max(top,y-ph-7):y+71)+'px');
+    }
+   }
+   function queue(){if(!frame)frame=requestAnimationFrame(position);}
+   const edit=action('Edit',()=>{const open=!details;closeDetails();details=open;bar.classList.toggle('tyc-m-image-details',open);edit.setAttribute('aria-expanded',String(open));queue();});
+   const crop=action('Crop',()=>{const img=selected();if(!img)return;if(/\.gif(?:[?#]|$)|giphy\.com/i.test(img.src)){setMessage('Animated GIFs cannot be cropped without losing animation.',true);return;}const open=!cropOpen;closeDetails();cropOpen=open;cropPanel.hidden=!open;crop.setAttribute('aria-expanded',String(open));queue();});
+   action('Replace',()=>{target=selected();generation=editorGeneration;if(target){closeDetails();file.value='';file.click();}});
+   action('Delete',()=>{const img=selected();if(img&&confirm('Delete this image from the article? / 본문에서 이미지를 삭제할까요?')){closeDetails();bar.querySelector('.tyc-image-delete')?.click();queue();}});
+   edit.setAttribute('aria-expanded','false');crop.setAttribute('aria-expanded','false');
+   file.onchange=()=>{if(file.files?.[0]&&generation===editorGeneration&&target&&rich.contains(target))void replaceBlogImage(target,file.files[0]);file.value='';};
+   cropPanel.append(node('strong','','Center crop / 가운데 기준 자르기'));
+   for(const [label,ratio] of [['1:1',1],['4:3',4/3],['16:9',16/9],['3:4',3/4]]){
+    const b=make('Crop '+label,label,'');b.onclick=async()=>{const img=selected();if(!img)return;const gen=editorGeneration;closeDetails();queue();
+     try{const original=new Image();original.crossOrigin='anonymous';original.src=img.src;await original.decode();if(gen!==editorGeneration||!rich.contains(img))return;
+      const w=original.naturalWidth,h=original.naturalHeight,cw=Math.min(w,h*ratio),ch=Math.min(h,w/ratio),scale=Math.min(1,1800/Math.max(cw,ch));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(cw*scale));canvas.height=Math.max(1,Math.round(ch*scale));canvas.getContext('2d').drawImage(original,(w-cw)/2,(h-ch)/2,cw,ch,0,0,canvas.width,canvas.height);
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.9));if(!blob)throw Error('Could not create crop');if(gen===editorGeneration&&rich.contains(img))await replaceBlogImage(img,new File([blob],'cropped-image.jpg',{type:'image/jpeg'}));
+     }catch(e){setMessage('Crop unavailable for this image (image access or format). Use Replace to upload a cropped copy.',true);}
+    };cropPanel.append(b);
+   }
+   const cancel=make('Cancel crop','Cancel / 취소','');cancel.onclick=()=>{closeDetails();queue();};cropPanel.append(cancel);
+   dialog.append(menu,cropPanel);
+   rich.addEventListener('tyc-image-selection',queue);rich.addEventListener('input',queue);rich.addEventListener('load',queue,true);
+   fields.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',queue,{passive:true});window.visualViewport?.addEventListener('resize',queue);window.visualViewport?.addEventListener('scroll',queue);
+   tools.addEventListener('click',queue);dialog.addEventListener('tyc-blog-loaded',()=>{menu.hidden=true;closeDetails();activeImage=null;queue();});
+   dialog.addEventListener('close',()=>{menu.hidden=true;closeDetails();activeImage=null;});
+   new MutationObserver(queue).observe(dialog,{attributes:true,attributeFilter:['class','open']});
+   new MutationObserver(queue).observe(rich,{attributes:true,attributeFilter:['hidden']});
+   if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(queue);ro.observe(fields);ro.observe(tools);ro.observe(rich);}
   }
  }
  async function replaceBlogImage(img,file){
