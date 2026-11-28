@@ -1,3 +1,4 @@
+/* Mobile image tap v5: dismiss text keyboard on image selection. */
 /* Editor exit v4: return to the published story being edited. */
 /* Mobile image menu v3: Edit / Crop / Replace / Delete; anchored to selected image. */
 /* Inline PTA BLOG admin editor. Security is enforced by Supabase RLS. */
@@ -556,6 +557,56 @@ function normalizePostSpacing(root){
   fields.addEventListener('scroll',()=>rich.dispatchEvent(new Event('scroll')),{passive:true});
   $('blog-preview-toggle').addEventListener('click',()=>{if(media.matches&&!$('blog-editor-preview').hidden)$('blog-editor-preview').scrollIntoView({block:'start'});});
 
+
+  // Mobile Safari focuses the contenteditable before a normal image click.
+  // Make the images non-editable islands and handle a tap before its default
+  // focus action. Leave swipes alone so the long article remains scrollable.
+  const imageFrom=e=>{const img=e.target?.closest?.('img');return img&&rich.contains(img)?img:null;};
+  const syncImageIslands=()=>{for(const img of rich.querySelectorAll('img')){
+   if(media.matches)img.setAttribute('contenteditable','false');
+   else img.removeAttribute('contenteditable');
+  }};
+  const dismissTextKeyboard=()=>{
+   if(document.activeElement===rich||rich.contains(document.activeElement))document.activeElement.blur();
+   const selection=window.getSelection();
+   if(selection?.rangeCount&&rich.contains(selection.getRangeAt(0).commonAncestorContainer))selection.removeAllRanges();
+   savedFontRange=null;
+  };
+  syncImageIslands();
+  new MutationObserver(syncImageIslands).observe(rich,{childList:true,subtree:true});
+  if(media.addEventListener)media.addEventListener('change',syncImageIslands);
+  else media.addListener(syncImageIslands);
+  let imageTap=null;
+  rich.addEventListener('touchstart',e=>{
+   const img=imageFrom(e);
+   if(!media.matches||!img||e.touches.length!==1){imageTap=null;return;}
+   const t=e.touches[0];imageTap={img,id:t.identifier,x:t.clientX,y:t.clientY};
+  },{capture:true,passive:true});
+  rich.addEventListener('touchmove',e=>{
+   if(!imageTap)return;
+   const t=Array.from(e.touches).find(t=>t.identifier===imageTap.id);
+   if(!t||e.touches.length!==1||Math.hypot(t.clientX-imageTap.x,t.clientY-imageTap.y)>10)imageTap=null;
+  },{capture:true,passive:true});
+  rich.addEventListener('touchcancel',()=>{imageTap=null;},{capture:true,passive:true});
+  rich.addEventListener('touchend',e=>{
+   const tap=imageTap;imageTap=null;
+   if(!media.matches||!tap||!rich.contains(tap.img)||!e.cancelable)return;
+   const t=Array.from(e.changedTouches).find(t=>t.identifier===tap.id);
+   if(!t||Math.hypot(t.clientX-tap.x,t.clientY-tap.y)>10)return;
+   e.preventDefault();
+   dismissTextKeyboard();
+   // Reuse the existing image select / move / copy click handler.
+   tap.img.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:t.clientX,clientY:t.clientY}));
+  },{capture:true,passive:false});
+  rich.addEventListener('mousedown',e=>{
+   if(media.matches&&imageFrom(e)){e.preventDefault();dismissTextKeyboard();}
+  },true);
+  rich.addEventListener('click',e=>{
+   if(media.matches&&imageFrom(e)){e.preventDefault();dismissTextKeyboard();}
+  },true);
+  rich.addEventListener('tyc-image-selection',()=>{
+   if(media.matches&&rich.querySelector('img[data-tyc-image-selected]'))dismissTextKeyboard();
+  });
   const bar=fields.querySelector('.tyc-image-edit-bar');
   if(bar){
    const selected=()=>rich.querySelector('img[data-tyc-image-selected]');
