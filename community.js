@@ -924,10 +924,15 @@ async function openTopic(x,addHistory=false){
    link.href='discussion.html?id='+encodeURIComponent(x.id);
    $('detailTitle').insertAdjacentElement('afterend',link);
   }
-  text('detailMeta',`${x.is_notice?'NOTICE':'#'+(x.community_post_number??x.post_number)} · ${x.category} · `);const detailName=make('span','',displayName(x.author_id));if(!x.is_deleted){detailName.dataset.tycMember=x.author_id;detailName.tabIndex=0;detailName.setAttribute('role','button');}$('detailMeta').append(detailName);
+  const meta=$('detailMeta');meta.replaceChildren();
+  const classification=make('span','topic-meta-classification');
+  classification.append(make('span','topic-meta-number',x.is_notice?'NOTICE':'#'+(x.community_post_number??x.post_number)),document.createTextNode(' · '),make('span','topic-meta-category',x.category));
+  const author=make('span','topic-meta-author');
+  const detailName=make('span','',displayName(x.author_id));if(!x.is_deleted){detailName.dataset.tycMember=x.author_id;detailName.tabIndex=0;detailName.setAttribute('role','button');}author.append(detailName);
+  meta.append(classification,make('span','topic-meta-separator',' · '),author);
   const detailBadge=verifiedBadge(x.author_id);
-  if(detailBadge)$('detailMeta').append(' ',detailBadge);
-  $('detailMeta').append(document.createTextNode(` · ${niceDate(x.created_at)}${isAdmin&&x.edited_at?' · (Edited)':''}${x.is_deleted?(EN?" · Deleted":' · Deleted / 삭제됨'):x.is_hidden?(EN?" · Hidden":' · Hidden / 숨김'):''}`));
+  if(detailBadge)author.append(' ',detailBadge);
+  meta.append(make('span','topic-meta-separator',' · '),make('span','topic-meta-date',`${niceDate(x.created_at)}${isAdmin&&x.edited_at?' · (Edited)':''}${x.is_deleted?(EN?" · Deleted":' · Deleted / 삭제됨'):x.is_hidden?(EN?" · Hidden":' · Hidden / 숨김'):''}`));
   window.TYC_CommunityRich.render($('detailBody'),x.body,db);showStudyFiles(x);const priorStudyTags=$('detailMeta').querySelector('.community-study-tags');if(priorStudyTags)priorStudyTags.remove();const materialTags=studyTags(x);if(materialTags)$('detailMeta').append(' ',materialTags);const oldNotice=$('detail').querySelector('.topic-detail-notice');if(oldNotice)oldNotice.remove();const priorLike=$('detail').querySelector('.topic-detail-like');if(priorLike)priorLike.remove();const priorHonor=$('detail').querySelector('.topic-detail-honor');if(priorHonor)priorHonor.remove();if(honorActive(x.id)){const badge=honorBadge(x);badge.classList.add('topic-detail-honor');$('detailMeta').insertAdjacentElement('beforebegin',badge);}if(!x.is_hidden&&!x.is_deleted)$('detailMeta').insertAdjacentElement('afterend',likeButton(x,true));const priorBookmark=$('detail').querySelector('.topic-detail-bookmark');if(priorBookmark)priorBookmark.remove();if(!x.is_hidden&&!x.is_deleted){$('detailMeta').insertAdjacentElement('afterend',bookmarkButton(x,true));}let viewEl=$('detail').querySelector('.tyc-topic-detail-views');if(!viewEl){viewEl=make('span','tyc-view-count tyc-view-count-detail tyc-topic-detail-views');$('detailMeta').insertAdjacentElement('afterend',viewEl)}viewEl.textContent=window.TYC_Views?.label(topicViewMap.get(x.id))||'— views';if(window.TYC_Views)window.TYC_Views.record('community',x.id).then(n=>{if(n!==null){topicViewMap.set(x.id,n);if(activeTopic?.id===x.id)viewEl.textContent=window.TYC_Views.label(n)}});if(!x.is_hidden&&!x.is_deleted)db.rpc('pta_track_weekly_topic_view',{p_topic_id:x.id}).then(({error})=>{if(error)console.warn('Weekly view recording unavailable',error.message);});
   // Insert the moderation control without changing community.html.
   const detail=$('detail'),old=detail.querySelector('.topic-detail-visibility');if(old)old.remove();const oldReport=detail.querySelector('.topic-detail-report');if(oldReport)oldReport.remove();
@@ -940,6 +945,13 @@ async function openTopic(x,addHistory=false){
     const actions=topicOwnerActions(x);actions.classList.add('topic-detail-owner');$('detailBody').insertAdjacentElement('afterend',actions);
     const toolbar=detail.querySelector('.topic-detail-toolbar');
     if(toolbar){const topActions=topicOwnerActions(x);topActions.classList.add('topic-detail-owner','topic-detail-owner-top');toolbar.append(topActions);}
+  }
+  // Keep existing action nodes and handlers; CSS compacts them only on mobile.
+  let metrics=detail.querySelector('.topic-detail-metrics');
+  if(!metrics){metrics=make('div','topic-detail-metrics');}
+  meta.insertAdjacentElement('afterend',metrics);
+  for(const selector of ['.tyc-topic-detail-views','.topic-detail-bookmark','.topic-detail-like']){
+    const action=detail.querySelector(selector);if(action)metrics.append(action);
   }
   requestAnimationFrame(()=>detail.scrollIntoView({behavior:'auto',block:'start'}));await loadReplies();
 }
