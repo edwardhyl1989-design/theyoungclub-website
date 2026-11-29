@@ -253,7 +253,7 @@ if(valid){
    const target=$('p-community-'+lang+'-items');if(!target)return;
    const english=lang==='en';
    try{
-    const {data,error}=await db.from('pta_topic_public_previews').select('topic_id,title,category,community_language,published_at').in('community_language',[lang,'both']).order('published_at',{ascending:false}).order('topic_id',{ascending:true}).limit(5);
+    const {data,error}=await db.from('pta_topic_public_previews').select('topic_id,title,category,community_language,published_at').in('community_language',[lang,'both']).order('published_at',{ascending:false}).order('topic_id',{ascending:true}).limit(30);
     if(version!==communityVersion)return;
     if(error)throw error;
     const rows=(data||[]).map(p=>{
