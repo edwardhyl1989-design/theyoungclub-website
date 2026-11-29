@@ -34,7 +34,7 @@ Deno.serve(async req=>{
  if(!token||token.length>16000)return response(401,{error:"authentication required"});
  let claims;
  try{({payload:claims}=await jwtVerify(token,jwks,{issuer,audience,algorithms:["RS256"],maxTokenAge:"10m",clockTolerance:10,requiredClaims:["exp","iat","sub"]}));}catch{return response(401,{error:"invalid GitHub token"});}
- if(claims.repository!==repository||String(claims.repository_id)!=="1466948374"||String(claims.repository_owner_id)!=="359659113"||String(claims.actor_id)!=="359659113"||claims.ref!==ref||claims.workflow_ref!==workflow||claims.sub!=="repo:"+repository+":ref:"+ref||!["push","workflow_dispatch"].includes(String(claims.event_name)))return response(403,{error:"workflow not authorized"});
+ if(claims.repository!==repository||String(claims.repository_id)!=="1466948374"||String(claims.repository_owner_id)!=="359659113"||String(claims.actor_id)!=="359659113"||claims.ref!==ref||claims.workflow_ref!==workflow||claims.sub!=="repo:edwardhyl1989-design@359659113/theyoungclub-website@1466948374:ref:"+ref||!["push","workflow_dispatch"].includes(String(claims.event_name)))return response(403,{error:"workflow not authorized"});
  if(Deno.env.get("SUPABASE_URL")!==project)return response(503,{error:"development project mismatch"});
  let data;try{data=await boundedJson(req);}catch{return response(400,{error:"invalid request"});}
  if(!data||typeof data!=="object"||Array.isArray(data)||Object.keys(data).sort().join(",")!=="body,category,id,image_base64,title")return response(400,{error:"invalid schema"});

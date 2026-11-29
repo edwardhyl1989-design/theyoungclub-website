@@ -1,9 +1,9 @@
 {
-  "id": "0ea17275-67ce-4969-a353-90988878a11f",
-  "title": "[DEV TEST] Club image publisher",
-  "body": "Development-only synthetic image. Verifies authentication, Storage upload, photo post creation and duplicate protection.",
-  "category": "General",
-  "image": {
-    "test_pattern": true
-  }
+    "id": "0ea17275-67ce-4969-a353-90988878a11f",
+    "title": "[DEV TEST] Club image publisher",
+    "body": "Development-only synthetic image. Verifies authentication, Storage upload, photo post creation and duplicate protection.",
+    "category": "General",
+    "image": {
+        "test_pattern": true
+    }
 }
