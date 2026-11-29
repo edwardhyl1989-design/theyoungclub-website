@@ -620,3 +620,13 @@ body.community-editorial .edit-topic-discard-dialog .topic-discard-keep{display:
 .community-study-tags>span[data-study-kind="type"][data-study-value="Videos"]{background:#e8e5f9;color:#60528e;border-color:#d8d0f1}
 .community-study-tags>span[data-study-kind="type"][data-study-value="Quiz"]{background:#f6f0dd;color:#78652b;border-color:#e6dbb5}
 .community-study-tags>span[data-study-kind="type"][data-study-value="Links / Other"]{background:#e4edf0;color:#486875;border-color:#cedee4}
+
+/* Study materials: reduce only the outer vertical row spacing, not the title/tag gap. */
+@media(min-width:761px){
+ body.community-editorial .community-discussions #topics.topic-list .topic-entry.community-board-row:has(.community-study-tags){min-height:0!important;padding-block:0!important}
+ body.community-editorial .community-discussions #topics.topic-list .topic-entry.community-board-row:has(.community-study-tags) .topic.community-board-title{padding-block:5px!important;min-height:0!important}
+}
+@media(max-width:760px){
+ body.community-editorial .community-discussions #topics.topic-list .topic-entry.community-board-row:has(.community-study-tags){padding-block:5px!important}
+ body.community-editorial .community-discussions #topics.topic-list .topic-entry.community-board-row:has(.community-study-tags) .community-new-badge{top:5px}
+}
