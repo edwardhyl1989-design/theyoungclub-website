@@ -124,17 +124,14 @@ body.tyc-approved-home .p-editorial-grid .p-blog .p-blog-language>span{color:#ff
  body.tyc-approved-home .p-editorial-grid .p-blog .p-blog-language>span{animation:none;background:none;color:#fff4db;-webkit-text-fill-color:#fff4db;filter:none}
 }
 
-/* Featured Posts heading: soft golden glow, no traveling reflection. */
+/* Featured Posts star: exactly the same animation as the Challenges trophy. */
 body.tyc-approved-home .p-editorial-grid .p-club-preview>.p-club-preview-head #p-club-featured-heading::before{
- background:var(--ribbon-accent);
+ background:linear-gradient(115deg,#d3a84c 0%,#f5d77f 35%,#fff8d4 47%,#fffdf1 51%,#edc36c 59%,#d7ad51 100%);
+ background-size:280% 100%;background-position:100% 50%;
  filter:drop-shadow(0 0 1px #ffdc8299);
- animation:tycHomeFeaturedHeadingGlow 3.8s ease-in-out infinite;
+ animation:tycHomeTrophySparkle 3.8s ease-in-out infinite;
 }
-@keyframes tycHomeFeaturedHeadingGlow{
- 0%,100%{filter:brightness(1) drop-shadow(0 0 1px #ffdc8299)}
- 48%{filter:brightness(1.35) drop-shadow(0 0 3px #ffe69c) drop-shadow(0 0 5px #ffd26c88)}
-}
-@media(prefers-reduced-motion:reduce){body.tyc-approved-home .p-editorial-grid .p-club-preview>.p-club-preview-head #p-club-featured-heading::before{animation:none;filter:drop-shadow(0 0 1px #ffdc8299)}}
+@media(prefers-reduced-motion:reduce){body.tyc-approved-home .p-editorial-grid .p-club-preview>.p-club-preview-head #p-club-featured-heading::before{animation:none;background-position:50% 50%;filter:drop-shadow(0 0 1px #ffdc8299)}}
 
 /* Homepage PTA BLOG featured thumbnail badge: contained metallic reflection. */
 body.tyc-approved-home .p-left-stack>.p-blog #p-blog-items .p-feature-tag{
