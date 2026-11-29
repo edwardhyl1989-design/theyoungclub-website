@@ -7,7 +7,7 @@ function initHomeCommunityTabs(){
  const switcher=tabs[0].tab.closest('.p-community-language-tabs');
  const svg=switcher?.querySelector('.p-community-wave-indicator svg'),motion=matchMedia('(prefers-reduced-motion: reduce)');
 
- const body=svg?.querySelector('[data-liquid-body]'),pool=svg?.querySelector('[data-liquid-pool]'),shape=svg?.querySelector('[data-liquid-shape]'),color=svg?.querySelector('[data-liquid-color]');
+ const body=svg?.querySelector('[data-liquid-rest]'),pool=svg?.querySelector('[data-liquid-pool]'),shape=svg?.querySelector('[data-liquid-shape]'),color=svg?.querySelector('[data-liquid-color]');
  const lobes=svg?[...svg.querySelectorAll('[data-liquid-lobe]')]:[],pigments=svg?[...svg.querySelectorAll('[data-liquid-pigment]')]:[];
  const xs=[0,12,24,36,49,62,74,86,98.5,101.5,114,126,138,150,162,174,186,200];
  // Heights describe one connected pigment pool. The front slumps under gravity,
@@ -44,7 +44,7 @@ function initHomeCommunityTabs(){
   let lo=0,hi=4;for(let k=0;k<14;k++){const m=(lo+hi)/2;if(area(smooth.map(h=>Math.min(40,h*m)))<volume)lo=m;else hi=m;}
   return smooth.map(h=>Math.min(40,h*(lo+hi)/2));
  }
- function settledPath(lang){const x=lang==='ko'?101.5:0,w=98.5,r=6;return 'M'+(x+r)+' 0H'+(x+w-r)+'Q'+(x+w)+' 0 '+(x+w)+' 6V34Q'+(x+w)+' 40 '+(x+w-r)+' 40H'+(x+r)+'Q'+x+' 40 '+x+' 34V6Q'+x+' 0 '+(x+r)+' 0Z';}
+ function paintRest(lang,opacity){attr(body,{transform:lang==='ko'?'translate(101.5 0)':'translate(0 0)',opacity});}
  function points(h,offset=0){return xs.map((x,i)=>[x,Math.max(0,Math.min(40,40-h[i]+offset))]);}
  function curve(pts){
   // Midpoint quadratic splines have continuous tangents and round off
@@ -57,8 +57,8 @@ function initHomeCommunityTabs(){
  function render(t){
   if(!body||!shape||!pool||!color)return;
   if(t<=0||t>=1){
-   const lang=(t>=1)!==mirror?'ko':'en',d=settledPath(lang);
-   attr(body,{d,opacity:1});attr(color,{opacity:0});attr(pool,{transform:''});
+   const lang=(t>=1)!==mirror?'ko':'en';
+   paintRest(lang,1);attr(color,{opacity:0});attr(pool,{transform:''});
    for(const item of tabs)item.tab.dataset.filled=String(item.lang===lang);
    return;
   }
@@ -74,7 +74,7 @@ function initHomeCommunityTabs(){
    attr(lobes[i],{cx:Math.min(200,front-(i===0?4:20)),cy:40-ry*.52,rx,ry});
   }
   const blend=Math.min(1,energy*8);
-  attr(body,{d:settledPath((t>.5)!==mirror?'ko':'en'),opacity:1-blend});
+  paintRest((t>.5)!==mirror?'ko':'en',1-blend);
   attr(color,{opacity:blend});
   // Large diffused highlights evoke thick paint under a soft studio light.
   for(let i=0;i<pigments.length;i++){
