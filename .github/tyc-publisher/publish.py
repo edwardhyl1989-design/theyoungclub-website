@@ -51,6 +51,13 @@ def main():
     req=urllib.request.Request(u+("&" if "?" in u else "?")+urllib.parse.urlencode({"audience":AUDIENCE}),headers={"Authorization":"Bearer "+os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
     with urllib.request.urlopen(req,timeout=15) as r:token=json.load(r)["value"]
     print("::add-mask::"+token,flush=True)
+    # Safe diagnostics: never print the token, signature, or personal claims.
+    part=token.split(".")[1]
+    claim=json.loads(base64.urlsafe_b64decode(part+"="*(-len(part)%4)))
+    expected={"repository":"edwardhyl1989-design/theyoungclub-website","repository_id":"1466948374","repository_owner_id":"359659113","actor_id":"359659113","ref":"refs/heads/development","workflow_ref":"edwardhyl1989-design/theyoungclub-website/.github/workflows/tyc-club-publisher-dev.yml@refs/heads/development"}
+    print("OIDC claim matches: "+json.dumps({k:str(claim.get(k))==v for k,v in expected.items()}))
+    print("OIDC subject format: "+("legacy" if claim.get("sub")=="repo:edwardhyl1989-design/theyoungclub-website:ref:refs/heads/development" else "immutable" if claim.get("sub")=="repo:edwardhyl1989-design@359659113/theyoungclub-website@1466948374:ref:refs/heads/development" else "other"))
+    print("OIDC allowed event: "+str(claim.get("event_name") in ("push","workflow_dispatch")))
     m["image_base64"]=base64.b64encode(img).decode("ascii")
     def publish():
         req=urllib.request.Request(ENDPOINT,data=json.dumps(m).encode(),headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"},method="POST")
@@ -58,7 +65,12 @@ def main():
             with urllib.request.urlopen(req,timeout=45) as r:return json.load(r)
         except urllib.error.HTTPError as e:
             # Error body deliberately omitted from workflow logs.
-            raise RuntimeError("Publisher returned HTTP "+str(e.code)) from None
+            detail=""
+            try:
+                value=json.loads(e.read(4096)).get("error")
+                if value in ("workflow not authorized","publisher account disabled","publisher profile unavailable","invalid GitHub token","development project mismatch","invalid request","invalid post","invalid schema","unsupported image","image upload conflict or failure","image verification failed","post lookup failed","post insert failed; retry same request ID","publisher failure","storage unavailable"):detail=": "+value
+            except Exception:pass
+            raise RuntimeError("Publisher returned HTTP "+str(e.code)+detail) from None
     first=publish();second=publish()
     if first.get("id")!=m["id"] or second.get("id")!=m["id"] or second.get("already") is not True:raise RuntimeError("Idempotency verification failed")
     print("Verified post ID: "+m["id"]+" | image SHA-256: "+hashlib.sha256(img).hexdigest()+" | duplicate retry verified")
