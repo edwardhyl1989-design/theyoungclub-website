@@ -72,7 +72,7 @@ def main():
             except Exception:pass
             raise RuntimeError("Publisher returned HTTP "+str(e.code)+detail) from None
     first=publish();second=publish()
-    if first.get("id")!=m["id"] or second.get("id")!=m["id"] or second.get("already") is not True:raise RuntimeError("Idempotency verification failed")
-    print("Verified post ID: "+m["id"]+" | image SHA-256: "+hashlib.sha256(img).hexdigest()+" | duplicate retry verified")
+    if first.get("id")!=m["id"] or second.get("id")!=m["id"] or first.get("sha256")!=hashlib.sha256(img).hexdigest() or second.get("sha256")!=first.get("sha256") or second.get("media")!=first.get("media") or second.get("already") is not True:raise RuntimeError("Image verification or idempotency failed")
+    print("Verified upload ID: "+m["id"]+" | media: "+first["media"]+" | image SHA-256: "+hashlib.sha256(img).hexdigest()+" | duplicate retry verified")
 if __name__=="__main__":
     main()

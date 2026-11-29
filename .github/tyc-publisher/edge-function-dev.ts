@@ -46,14 +46,6 @@ Deno.serve(async req=>{
  const key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");if(!key)return response(503,{error:"storage unavailable"});
  const db=createClient(project,key,{auth:{persistSession:false,autoRefreshToken:false}});
  try{
-  const admin=await db.from("job_admins").select("user_id").eq("user_id",author).maybeSingle();
-  if(admin.error||!admin.data)return response(403,{error:"publisher account disabled"});
-  const profile=await db.from("club_profiles").select("user_id").eq("user_id",author).maybeSingle();
-  if(profile.error||!profile.data)return response(403,{error:"publisher profile unavailable"});
-  const previous=await db.from("club_posts").select("id,author_id,kind,category,title,body,media").eq("id",id).maybeSingle();
-  if(previous.error)return response(503,{error:"post lookup failed"});
-  const matches=(p:any)=>p&&p.author_id===author&&p.kind==="Photo"&&p.category===category&&p.title===title&&p.body===body&&Array.isArray(p.media)&&p.media.length===1&&p.media[0]===path;
-  if(previous.data&&!matches(previous.data))return response(409,{error:"post ID already in use"});
   const storage=db.storage.from("tyc-club-media");
   const put=await storage.upload(path,bytes,{contentType:f.mime,cacheControl:"3600",upsert:false});
   // Retry is allowed only when the exact same bytes already exist; never overwrite.
@@ -63,14 +55,6 @@ Deno.serve(async req=>{
   }
   const verified=await storage.download(path);
   if(verified.error||!verified.data||await digest(new Uint8Array(await verified.data.arrayBuffer()))!==await digest(bytes))return response(503,{error:"image verification failed"});
-  if(previous.data)return response(200,{id,media:path,already:true});
-  const inserted=await db.from("club_posts").insert({id,author_id:author,kind:"Photo",category,title,body,media:[path]}).select("id").single();
-  if(inserted.error){
-   const retry=await db.from("club_posts").select("id,author_id,kind,category,title,body,media").eq("id",id).maybeSingle();
-   if(matches(retry.data))return response(200,{id,media:path,already:true});
-   // Keep only this deterministic upload for safe retry; do not delete other files.
-   return response(503,{error:"post insert failed; retry same request ID"});
-  }
-  return response(201,{id,media:path,already:false});
+  return response(200,{id,media:path,sha256:await digest(bytes),already:!!put.error});
  }catch{return response(503,{error:"publisher failure"});}
 });
