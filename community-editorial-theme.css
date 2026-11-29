@@ -602,3 +602,21 @@ body.community-editorial .edit-topic-discard-dialog .topic-discard-keep{display:
 .community-study-tags>span{font:650 10px/1.3 Arial,sans-serif;letter-spacing:0;padding:2px 6px;background:#edf2e6;color:#355740;border:1px solid #d4dfce;border-radius:4px;white-space:nowrap}
 .community-study-downloads{margin:12px 0 16px;padding:13px;background:#f3f6ee;border:1px solid #d4dfcc;border-radius:8px;display:grid;gap:7px;color:#254f39}
 @media(max-width:600px){.community-study-fields-row{grid-template-columns:1fr}.community-study-panel{padding:10px}.community-study-heading{gap:4px}.community-study-heading strong{font-size:15px}}
+
+/* Stable pastel palettes for study subject and material type badges in both communities. */
+.community-study-tags>span[data-study-kind="subject"][data-study-value="Anatomy"],.community-study-chip[data-subject="Anatomy"]:not(.active){background:#e9eef8;color:#355586;border-color:#ccd9ed}
+.community-study-tags>span[data-study-kind="subject"][data-study-value="Kinesiology"],.community-study-chip[data-subject="Kinesiology"]:not(.active){background:#eee8f8;color:#63488a;border-color:#dcd0ee}
+.community-study-tags>span[data-study-kind="subject"][data-study-value="Musculoskeletal"],.community-study-chip[data-subject="Musculoskeletal"]:not(.active){background:#faeee0;color:#875422;border-color:#ead5bb}
+.community-study-tags>span[data-study-kind="subject"][data-study-value="Neurology"],.community-study-chip[data-subject="Neurology"]:not(.active){background:#eee6f5;color:#785087;border-color:#dfcee9}
+.community-study-tags>span[data-study-kind="subject"][data-study-value="Cardiopulmonary"],.community-study-chip[data-subject="Cardiopulmonary"]:not(.active){background:#f9e6e8;color:#943f50;border-color:#edc8ce}
+.community-study-tags>span[data-study-kind="subject"][data-study-value="Pathology"],.community-study-chip[data-subject="Pathology"]:not(.active){background:#e5f0e6;color:#356744;border-color:#c6dfc9}
+.community-study-tags>span[data-study-kind="subject"][data-study-value="Therapeutic Exercise"],.community-study-chip[data-subject="Therapeutic Exercise"]:not(.active){background:#e1f1ed;color:#25675b;border-color:#bedfd5}
+.community-study-tags>span[data-study-kind="subject"][data-study-value="Modalities"],.community-study-chip[data-subject="Modalities"]:not(.active){background:#e5f1f5;color:#326578;border-color:#c7e0e8}
+.community-study-tags>span[data-study-kind="subject"][data-study-value="NPTE Prep"],.community-study-chip[data-subject="NPTE Prep"]:not(.active){background:#f8edcf;color:#80621d;border-color:#e8d7a4}
+.community-study-tags>span[data-study-kind="subject"][data-study-value="Others"],.community-study-chip[data-subject="Others"]:not(.active){background:#ececea;color:#5e625d;border-color:#d9dcd5}
+.community-study-tags>span[data-study-kind="type"][data-study-value="Study Notes"]{background:#e9edf4;color:#4f607e;border-color:#d2dbea}
+.community-study-tags>span[data-study-kind="type"][data-study-value="PDF / Documents"]{background:#f5e6e1;color:#925443;border-color:#e7cdc4}
+.community-study-tags>span[data-study-kind="type"][data-study-value="Images"]{background:#f8e8f1;color:#8d4970;border-color:#ebcde0}
+.community-study-tags>span[data-study-kind="type"][data-study-value="Videos"]{background:#e8e5f9;color:#60528e;border-color:#d8d0f1}
+.community-study-tags>span[data-study-kind="type"][data-study-value="Quiz"]{background:#f6f0dd;color:#78652b;border-color:#e6dbb5}
+.community-study-tags>span[data-study-kind="type"][data-study-value="Links / Other"]{background:#e4edf0;color:#486875;border-color:#cedee4}
