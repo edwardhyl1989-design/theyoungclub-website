@@ -131,6 +131,40 @@ function initVerticalNewsCeu(){
   if(target===undefined)target=dir>0?list.scrollHeight-list.clientHeight:0;
   list.scrollTo({top:Math.max(0,Math.min(list.scrollHeight-list.clientHeight,target)),behavior:reduce.matches?'auto':'smooth'});
  }
+ // Desktop grab-to-scroll; touch devices retain native vertical swipe.
+ function enableVerticalDrag(list){
+  let press=null,suppressUntil=0;
+  const refresh=()=>list.classList.toggle('p-can-drag-y',list.scrollHeight>list.clientHeight+2);
+  list.addEventListener('pointerdown',e=>{
+   if(e.pointerType!=='mouse'||e.button!==0||list.scrollHeight<=list.clientHeight+2)return;
+   suppressUntil=0;press={id:e.pointerId,x:e.clientX,y:e.clientY,top:list.scrollTop,dragging:false};
+  });
+  window.addEventListener('pointermove',e=>{
+   if(!press||press.id!==e.pointerId)return;
+   if(!(e.buttons&1)){finish(e);return;}
+   const dx=e.clientX-press.x,dy=e.clientY-press.y;
+   if(!press.dragging){
+    if(Math.abs(dy)<6||Math.abs(dy)<Math.abs(dx))return;
+    press.dragging=true;list.classList.add('p-dragging-y');
+    try{list.setPointerCapture(e.pointerId);}catch{}
+   }
+   if(e.cancelable)e.preventDefault();
+   list.scrollTop=press.top-dy;
+  },{passive:false});
+  function finish(e){
+   if(!press||press.id!==e.pointerId)return;
+   if(press.dragging)suppressUntil=performance.now()+400;
+   press=null;list.classList.remove('p-dragging-y');
+  }
+  window.addEventListener('pointerup',finish);window.addEventListener('pointercancel',finish);
+  list.addEventListener('lostpointercapture',finish);
+  window.addEventListener('blur',()=>{press=null;list.classList.remove('p-dragging-y');});
+  list.addEventListener('click',e=>{if(e.detail!==0&&performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation();suppressUntil=0;}},true);
+  list.addEventListener('dragstart',e=>{if(press)e.preventDefault();});
+  if(typeof ResizeObserver==='function')new ResizeObserver(refresh).observe(list);
+  if(typeof MutationObserver==='function')new MutationObserver(refresh).observe(list,{childList:true});
+  refresh();
+ }
  function button(list,dir){
   const b=document.createElement('button');b.type='button';b.className='p-vertical-list-arrow';b.setAttribute('aria-label',(dir<0?'Previous ':'Next ')+(list===news?'news':'CEU courses'));b.setAttribute('aria-controls',list.id);
   b.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(dir<0?'M4 10l4-4 4 4':'M4 6l4 4 4-4')+'"/></svg>';
@@ -141,6 +175,7 @@ function initVerticalNewsCeu(){
   list.tabIndex=0;list.setAttribute('aria-label',list===news?'PTA News articles':'Continuing education courses');
   list.addEventListener('scroll',()=>update(list,up,down),{passive:true});
   list.addEventListener('keydown',e=>{if(e.target===list&&['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();step(list,e.key==='ArrowUp'?-1:1);}});
+  enableVerticalDrag(list);
   controls.push({list,up,down});
  }
  function setPreviewHeight(list){
