@@ -1,0 +1,23 @@
+name: TYC Club publisher (production)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/tyc-publisher/prod-request.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: tyc-club-publisher-prod
+  cancel-in-progress: false
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Authenticate and verify production image upload
+        run: python3 .github/tyc-publisher/publish-prod.py
