@@ -7,8 +7,8 @@ function initHomeCommunityTabs(){
  const switcher=tabs[0].tab.closest('.p-community-language-tabs');
  const svg=switcher?.querySelector('.p-community-wave-indicator svg'),motion=matchMedia('(prefers-reduced-motion: reduce)');
 
- const body=svg?.querySelector('[data-liquid-body]'),clip=svg?.querySelector('[data-liquid-clip]'),color=svg?.querySelector('[data-liquid-color]'),edge=svg?.querySelector('[data-liquid-edge]'),ripple=svg?.querySelector('[data-liquid-ripple]');
- const ribbons=svg?[...svg.querySelectorAll('[data-liquid-marble]')]:[];
+ const body=svg?.querySelector('[data-liquid-body]'),pool=svg?.querySelector('[data-liquid-pool]'),shape=svg?.querySelector('[data-liquid-shape]'),color=svg?.querySelector('[data-liquid-color]');
+ const lobes=svg?[...svg.querySelectorAll('[data-liquid-lobe]')]:[],pigments=svg?[...svg.querySelectorAll('[data-liquid-pigment]')]:[];
  const xs=[0,12,24,36,49,62,74,86,98.5,101.5,114,126,138,150,162,174,186,200];
  // Heights describe one connected pigment pool. The front slumps under gravity,
  // runs over the central seam along the floor, then banks up against the far wall.
@@ -33,12 +33,12 @@ function initHomeCommunityTabs(){
   let i=1;while(i<states.length-1&&t>states[i][0])i++;
   const [a,u]=states[i-1],[b,v]=states[i],k=clamp((t-a)/(b-a)),s=k*k*(3-2*k);
   const energy=Math.sin(Math.PI*t),raw=u.map((h,n)=>{
-   const base=mix(h,v[n],s),wave=Math.sin(xs[n]*.069-t*11)*2.6+Math.sin(xs[n]*.032+t*7)*1.05;
+   const base=mix(h,v[n],s),wave=Math.sin(xs[n]*.048-t*7.5)*3.0+Math.sin(xs[n]*.026+t*4)*1.2;
    return Math.max(0,Math.min(40,base+wave*energy*Math.min(1,base/5,(40-base)/4)));
   });
   // Round the crest and the leading toe without detaching the pool from the floor.
   // Preserve the exact resting halves by fading this blend in and out.
-  const soften=energy*.26;
+  const soften=energy*.48;
   const smooth=raw.map((h,n)=>n===0||n===raw.length-1?h:mix(h,(raw[n-1]+raw[n+1])/2,soften));
   // Preserve approximately the same volume: redistribute height only within wet cells.
   let lo=0,hi=4;for(let k=0;k<14;k++){const m=(lo+hi)/2;if(area(smooth.map(h=>Math.min(40,h*m)))<volume)lo=m;else hi=m;}
@@ -55,38 +55,37 @@ function initHomeCommunityTabs(){
   return d+' L'+coord(pts[pts.length-1]);
  }
  function render(t){
-  if(!body||!clip)return;
+  if(!body||!shape||!pool||!color)return;
   if(t<=0||t>=1){
-   const lang=(t>=1)!==mirror?'ko':'en',d=settledPath(lang);attr(body,{d,fill:'#315a49',transform:''});attr(clip,{d,transform:''});attr(color,{opacity:0});attr(edge,{opacity:0});attr(ripple,{opacity:0});
+   const lang=(t>=1)!==mirror?'ko':'en',d=settledPath(lang);
+   attr(body,{d,opacity:1});attr(color,{opacity:0});attr(pool,{transform:''});
    for(const item of tabs)item.tab.dataset.filled=String(item.lang===lang);
    return;
   }
-  const h=profile(t),energy=Math.sin(Math.PI*t),pts=points(h),surface=curve(pts),d=surface+' L200 40H0Z';
-  attr(body,{d,fill:'#315a49',transform:mirror?'translate(200 0) scale(-1 1)':''});attr(clip,{d,transform:mirror?'translate(200 0) scale(-1 1)':''});
-  attr(color,{opacity:Math.min(1,energy*2.5)});
-  const flip=mirror?'translate(200 0) scale(-1 1)':'';
-  attr(edge,{d:surface,transform:flip,opacity:energy*.65});attr(ripple,{d:curve(points(h,3)),transform:flip,opacity:energy*.32});
-  // Suspended pigment curls drift in the same current, sagging near the floor.
-  for(let i=0;i<ribbons.length;i++){
-   const x=-28+235*t+i*18,depth=12+5*i+12*Math.sin(Math.PI*t),w=24+i*5,a=7+4*i;
-   const y=depth+3*Math.sin(t*9+i),tail=x-w*1.7;
-   const pt=(a,b)=>fmt(a)+' '+fmt(b);
-   // Rounded, closed pigment folds, with soft caps instead of sharp ribbon tips.
-   const band='M'+pt(tail+7,y-5)+' C'+pt(tail+w*.55,y-14)+' '+pt(x-w*.4,y-10)+' '+pt(x,y+2)
-    +' S'+pt(x+w*.52,y+a)+' '+pt(x+w*.78,y-1)
-    +' C'+pt(x+w*1.12,y-9)+' '+pt(x+w*1.13,y+7)+' '+pt(x+w*.67,y+11)
-    +' C'+pt(x+w*.3,y+16)+' '+pt(x-w*.35,y+17)+' '+pt(x-w*.65,y+6)
-    +' S'+pt(tail+10,y+5)+' '+pt(tail+5,y+5)
-    +' C'+pt(tail-3,y+5)+' '+pt(tail-2,y-1)+' '+pt(tail+7,y-5)+'Z';
-   attr(ribbons[i],{d:band,transform:flip});
+  const h=profile(t),energy=Math.sin(Math.PI*t),flip=mirror?'translate(200 0) scale(-1 1)':'';
+  // A single soft mask joins the pool with two low, rounded lobes. No hard
+  // contour strokes or thin marble ribbons; all color blooms stay inside it.
+  const d=curve(points(h))+' L204 47H-4L0 40Z';
+  attr(shape,{d});attr(pool,{transform:flip});
+  let front=0;for(let i=0;i<h.length;i++)if(h[i]>5)front=xs[i];
+  const gate=Math.pow(Math.max(0,energy),.8);
+  for(let i=0;i<lobes.length;i++){
+   const rx=(i===0?15:21)*gate,ry=(i===0?10:13)*gate;
+   attr(lobes[i],{cx:Math.min(200,front-(i===0?4:20)),cy:40-ry*.52,rx,ry});
+  }
+  const blend=Math.min(1,energy*8);
+  attr(body,{d:settledPath((t>.5)!==mirror?'ko':'en'),opacity:1-blend});
+  attr(color,{opacity:blend});
+  // Large diffused highlights evoke thick paint under a soft studio light.
+  for(let i=0;i<pigments.length;i++){
+   const x=-25+245*t+i*38;
+   const y=14+i*9+7*Math.sin(Math.PI*t+i*.6);
+   attr(pigments[i],{cx:mirror?200-x:x,cy:y,rx:36+i*7,ry:15+i*2,opacity:energy*(i===0?.82:i===1?.64:.5)});
   }
   const heights=[h[4],h[13]];if(mirror)heights.reverse();
   tabs.forEach((item,i)=>{item.tab.dataset.filled=String(heights[i]>23);});
  }
- function settle(lang){selected=lang;mirror=false;progress=lang==='ko'?1:0;running=false;render(progress);
-  // Clear transforms after the mirrored animation, preserving the exact resting geometry.
-  attr(body,{transform:''});attr(clip,{transform:''});
- }
+ function settle(lang){selected=lang;mirror=false;progress=lang==='ko'?1:0;running=false;render(progress);}
  function flow(lang){
   if(lang===selected)return;
   const previous=selected;selected=lang;cancelAnimationFrame(frame);
