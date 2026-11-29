@@ -4,7 +4,9 @@ const fallback='media/what-is-a-physical-therapy-assistant-do.webp';
 function initHomeCommunityTabs(){
  const tabs=['en','ko'].map(lang=>({lang,tab:$('p-community-tab-'+lang),panel:$('p-community-panel-'+lang)}));
  if(tabs.some(x=>!x.tab||!x.panel))return;
+ const switcher=tabs[0].tab.closest('.p-community-language-tabs');
  function select(lang,focus=false){
+  if(switcher&&switcher.dataset.language!==lang){switcher.dataset.language=lang;switcher.dataset.motion=lang;}
   for(const {lang:key,tab,panel} of tabs){const active=key===lang;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;panel.hidden=!active;if(active&&focus)tab.focus();}
  }
  for(const {lang,tab} of tabs){
