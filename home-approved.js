@@ -26,7 +26,7 @@ if(valid){
   const rows=data.map(p=>{
    const a=E('a','p-feature');a.href='post.html?id='+encodeURIComponent(p.id);
    const frame=E('div','p-feature-image'),im=E('img');im.loading='lazy';im.decoding='async';im.src=cover(p.cover);im.alt='';im.onerror=()=>{im.onerror=null;im.src=fallback};frame.append(im);
-   if(p.is_featured)frame.append(E('span','p-feature-tag','★ Featured'));
+   if(p.is_featured){const tag=E('span','p-feature-tag'),star=E('span','p-feature-star','★');star.setAttribute('aria-hidden','true');tag.append(star,document.createTextNode(' Featured'));frame.append(tag);}
    const meta=E('span','p-blog-meta'),date=blogMetaItem('date',blogDate(p.date),'Published '+(p.date||'date unavailable'));if(p.date)date.querySelector('time').dateTime=p.date;meta.append(date,blogMetaItem('views','—','View count unavailable'),blogMetaItem('likes','—','Helpful count unavailable'));
    a.append(frame,E('strong','',S(p.title,'PTA Blog')),meta);return a
   });
