@@ -77,3 +77,19 @@ body.tyc-approved-home .p-editorial-grid .p-panel>.p-panel-head{padding-block:4p
 body.tyc-approved-home .p-editorial-grid .p-club-preview>.p-club-preview-head{padding-block:3px;min-height:27px;border-radius:6px}
 body.tyc-approved-home .p-editorial-grid .p-panel>.p-panel-head h2{line-height:1.15}
 body.tyc-approved-home .p-editorial-grid .p-panel>.p-panel-head .p-blog-heading-group{gap:2px}
+
+/* Gold trophy: soft glow and a traveling metallic highlight, icon only. */
+body.tyc-approved-home .p-editorial-grid .p-club-preview>.p-club-preview-head #p-club-challenges-heading::before{
+ background:linear-gradient(115deg,#d3a84c 0%,#f5d77f 35%,#fff8d4 47%,#fffdf1 51%,#edc36c 59%,#d7ad51 100%);
+ background-size:280% 100%;background-position:100% 50%;
+ filter:drop-shadow(0 0 1px #ffdc8299);
+ animation:tycHomeTrophySparkle 3.8s ease-in-out infinite;
+}
+@keyframes tycHomeTrophySparkle{
+ 0%,100%{background-position:100% 50%;filter:drop-shadow(0 0 1px #ffdc8299)}
+ 22%{background-position:55% 50%;filter:drop-shadow(0 0 3px #ffe69c) drop-shadow(0 0 5px #ffd26c88)}
+ 38%{background-position:0% 50%;filter:drop-shadow(0 0 1.5px #ffe3a1cc)}
+ 55%{background-position:0% 50%;filter:drop-shadow(0 0 1px #ffdc8299)}
+ 72%{background-position:50% 50%;filter:drop-shadow(0 0 2.5px #ffedb2)}
+}
+@media(prefers-reduced-motion:reduce){body.tyc-approved-home .p-editorial-grid .p-club-preview>.p-club-preview-head #p-club-challenges-heading::before{animation:none;background-position:50% 50%;filter:drop-shadow(0 0 1px #ffdc8299)}}
