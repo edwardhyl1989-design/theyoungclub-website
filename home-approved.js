@@ -113,6 +113,47 @@ function initHomeCommunityTabs(){
  select('en');
 }
 initHomeCommunityTabs();
+/* Fit only complete public preview rows into the Community panel. The list
+   is size-contained on desktop, so its contents cannot resize the Club card. */
+function initCommunityRowFit(){
+ const club=document.querySelector('.p-editorial-grid>.p-club-large');
+ const panel=document.querySelector('.p-left-stack>.p-community');
+ const lists=['en','ko'].map(lang=>$('p-community-'+lang+'-items')).filter(Boolean);
+ if(!club||!panel||!lists.length)return;
+ const desktop=matchMedia('(min-width:561px)');let frame=0;
+ function fit(){
+  frame=0;
+  for(const list of lists){
+   if(!desktop.matches){list.removeAttribute('data-fit-fill');for(const row of list.children)row.removeAttribute('data-fit-hidden');continue;}
+   if(!list.clientWidth||!list.clientHeight||list.closest('[hidden]'))continue;
+   const rows=[...list.children].filter(row=>row.classList.contains('p-row'));
+   if(!rows.length)continue;
+   // Temporarily restore the natural row sizes, without affecting panel height.
+   list.removeAttribute('data-fit-fill');
+   for(const row of rows)row.removeAttribute('data-fit-hidden');
+   const bounds=list.getBoundingClientRect(),style=getComputedStyle(list);
+   const bottom=bounds.bottom-(parseFloat(style.borderBottomWidth)||0)-(parseFloat(style.paddingBottom)||0);
+   let count=0;
+   for(const row of rows){if(row.getBoundingClientRect().bottom>bottom+.25)break;count++;}
+   for(let i=count;i<rows.length;i++)rows[i].setAttribute('data-fit-hidden','');
+   // Spread only the small leftover space when a further complete row
+   // would not fit. Do not stretch a sparse list into oversized rows.
+   if(count>0&&count<rows.length)list.setAttribute('data-fit-fill','');
+  }
+ }
+ function schedule(){if(!frame)frame=requestAnimationFrame(fit);}
+ if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(schedule);for(const node of [club,panel,...lists])ro.observe(node);}
+ if(typeof MutationObserver==='function'){
+  const content=new MutationObserver(schedule);
+  for(const list of lists)content.observe(list,{childList:true,subtree:true,characterData:true});
+  const tabs=new MutationObserver(schedule);
+  for(const list of lists){const group=list.closest('.p-community-group');if(group)tabs.observe(group,{attributes:true,attributeFilter:['hidden']});}
+ }
+ window.addEventListener('resize',schedule,{passive:true});document.fonts?.ready.then(schedule);
+ schedule();
+}
+initCommunityRowFit();
+
 function initVerticalNewsCeu(){
  const news=$('p-news-items'),ceu=$('p-ceu-items');if(!news||!ceu)return;
  const newsPanel=news.closest('.p-news'),ceuPanel=ceu.closest('.p-ceu');
