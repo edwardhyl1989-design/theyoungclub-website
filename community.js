@@ -426,7 +426,7 @@ function studyMatches(t,cat){return cat!==STUDY_CATEGORY||t.is_notice||((!studyS
 function studyTags(topic){
  if(topic.category!==STUDY_CATEGORY||(!topic.study_subject&&!topic.study_type))return null;
  const tags=make('span','community-study-tags');
- for(const value of [topic.study_subject,topic.study_type].filter(Boolean))tags.append(make('span','',value));
+ for(const [kind,value] of [['subject',topic.study_subject],['type',topic.study_type]]){if(!value)continue;const tag=make('span','',value);tag.dataset.studyKind=kind;tag.dataset.studyValue=value;tags.append(tag);}
  if(Array.isArray(topic.study_files)&&topic.study_files.length)tags.append(make('span','community-study-file-count','↓ '+topic.study_files.length+' '+(EN?'file(s)':'파일')));
  return tags;
 }
