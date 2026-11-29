@@ -1,6 +1,212 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),E=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
 const fallback='media/what-is-a-physical-therapy-assistant-do.webp';
+function initHomeCommunityTabs(){
+ const tabs=['en','ko'].map(lang=>({lang,tab:$('p-community-tab-'+lang),panel:$('p-community-panel-'+lang)}));
+ if(tabs.some(x=>!x.tab||!x.panel))return;
+ const switcher=tabs[0].tab.closest('.p-community-language-tabs');
+ const svg=switcher?.querySelector('.p-community-wave-indicator svg'),motion=matchMedia('(prefers-reduced-motion: reduce)');
+
+ const body=svg?.querySelector('[data-liquid-rest]'),pool=svg?.querySelector('[data-liquid-pool]'),shape=svg?.querySelector('[data-liquid-shape]'),color=svg?.querySelector('[data-liquid-color]');
+ const lobes=svg?[...svg.querySelectorAll('[data-liquid-lobe]')]:[],pigments=svg?[...svg.querySelectorAll('[data-liquid-pigment]')]:[];
+ const xs=[0,12,24,36,49,62,74,86,98.5,101.5,114,126,138,150,162,174,186,200];
+ // Heights describe one connected pigment pool. The front slumps under gravity,
+ // runs over the central seam along the floor, then banks up against the far wall.
+ const states=[
+  [0,[40,40,40,40,40,40,40,40,40,0,0,0,0,0,0,0,0,0]],
+  [.10,[34,36,38,40,40,40,38,32,24,19,7,1,0,0,0,0,0,0]],
+  [.24,[21,24,28,32,35,35,31,25,21,20,18,14,9,4,1,0,0,0]],
+  [.42,[8,11,15,19,23,26,27,27,26,26,28,29,25,20,14,7,2,0]],
+  [.57,[2,4,6,9,12,16,20,24,26,27,30,33,35,34,29,23,15,10]],
+  [.72,[0,0,0,1,3,5,8,12,16,19,26,32,36,38,39,40,40,38]],
+  [.86,[0,0,0,0,0,0,0,0,2,14,31,39,40,40,40,40,39,40]],
+  [.95,[0,0,0,0,0,0,0,0,0,35,40,39,40,40,40,39,40,40]],
+  [1,[0,0,0,0,0,0,0,0,0,40,40,40,40,40,40,40,40,40]]
+ ];
+ let progress=0,mirror=false,selected='en',frame=0,running=false;
+ const clamp=v=>Math.max(0,Math.min(1,v)),mix=(a,b,t)=>a+(b-a)*t;
+ const fmt=n=>Number(n.toFixed(2));
+ const attr=(el,props)=>{if(el)for(const [key,val] of Object.entries(props))el.setAttribute(key,String(val));};
+ function area(heights){let a=0;for(let i=1;i<xs.length;i++)a+=(xs[i]-xs[i-1])*(heights[i]+heights[i-1])/2;return a;}
+ const volume=3940;
+ function profile(t){
+  let i=1;while(i<states.length-1&&t>states[i][0])i++;
+  const [a,u]=states[i-1],[b,v]=states[i],k=clamp((t-a)/(b-a)),s=k*k*(3-2*k);
+  const energy=Math.sin(Math.PI*t),raw=u.map((h,n)=>{
+   const base=mix(h,v[n],s),wave=Math.sin(xs[n]*.048-t*7.5)*3.0+Math.sin(xs[n]*.026+t*4)*1.2;
+   return Math.max(0,Math.min(40,base+wave*energy*Math.min(1,base/5,(40-base)/4)));
+  });
+  // Round the crest and the leading toe without detaching the pool from the floor.
+  // Preserve the exact resting halves by fading this blend in and out.
+  const soften=energy*.48;
+  const smooth=raw.map((h,n)=>n===0||n===raw.length-1?h:mix(h,(raw[n-1]+raw[n+1])/2,soften));
+  // Preserve approximately the same volume: redistribute height only within wet cells.
+  let lo=0,hi=4;for(let k=0;k<14;k++){const m=(lo+hi)/2;if(area(smooth.map(h=>Math.min(40,h*m)))<volume)lo=m;else hi=m;}
+  return smooth.map(h=>Math.min(40,h*(lo+hi)/2));
+ }
+ function paintRest(lang,opacity){attr(body,{transform:lang==='ko'?'translate(101.5 0)':'translate(0 0)',opacity});attr(body?.querySelector('[data-flag-art]'),{href:'#p-community-flag-'+lang});}
+ function points(h,offset=0){return xs.map((x,i)=>[x,Math.max(0,Math.min(40,40-h[i]+offset))]);}
+ function curve(pts){
+  // Midpoint quadratic splines have continuous tangents and round off
+  // the pigment's crest and the nose where it meets the bottom.
+  const coord=p=>p.map(fmt).join(' '),mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  let d='M'+coord(pts[0])+' L'+coord(mid(pts[0],pts[1]));
+  for(let i=1;i<pts.length-1;i++)d+=' Q'+coord(pts[i])+' '+coord(mid(pts[i],pts[i+1]));
+  return d+' L'+coord(pts[pts.length-1]);
+ }
+ function render(t){
+  if(!body||!shape||!pool||!color)return;
+  if(t<=0||t>=1){
+   const lang=(t>=1)!==mirror?'ko':'en';
+   paintRest(lang,1);attr(color,{opacity:0});attr(pool,{transform:''});
+   for(const item of tabs)item.tab.dataset.filled=String(item.lang===lang);
+   return;
+  }
+  const h=profile(t),energy=Math.sin(Math.PI*t),flip=mirror?'translate(200 0) scale(-1 1)':'';
+  // A single soft mask joins the pool with two low, rounded lobes. No hard
+  // contour strokes or thin marble ribbons; all color blooms stay inside it.
+  const d=curve(points(h))+' L204 47H-4L0 40Z';
+  attr(shape,{d});attr(pool,{transform:flip});
+  let front=0;for(let i=0;i<h.length;i++)if(h[i]>5)front=xs[i];
+  const gate=Math.pow(Math.max(0,energy),.8);
+  for(let i=0;i<lobes.length;i++){
+   const rx=(i===0?15:21)*gate,ry=(i===0?10:13)*gate;
+   attr(lobes[i],{cx:Math.min(200,front-(i===0?4:20)),cy:40-ry*.52,rx,ry});
+  }
+  const blend=Math.min(1,energy*8);
+  paintRest((t>.5)!==mirror?'ko':'en',1-blend);
+  attr(color,{opacity:blend});
+  const koreanWeight=mirror?1-t:t;attr(color.querySelector('[data-flow-ko]'),{opacity:koreanWeight});
+  // Large diffused highlights evoke thick paint under a soft studio light.
+  for(let i=0;i<pigments.length;i++){
+   const x=-25+245*t+i*38;
+   const y=14+i*9+7*Math.sin(Math.PI*t+i*.6);
+   attr(pigments[i],{cx:mirror?200-x:x,cy:y,rx:36+i*7,ry:15+i*2,opacity:energy*(i===0?.82:i===1?.64:.5)});
+  }
+  const heights=[h[4],h[13]];if(mirror)heights.reverse();
+  tabs.forEach((item,i)=>{item.tab.dataset.filled=String(heights[i]>23);});
+ }
+ function settle(lang){selected=lang;mirror=false;progress=lang==='ko'?1:0;running=false;render(progress);}
+ function flow(lang){
+  if(lang===selected)return;
+  const previous=selected;selected=lang;cancelAnimationFrame(frame);
+  if(motion.matches||!body){settle(lang);return;}
+  if(!running){mirror=previous==='ko';progress=0;running=true;}
+  const target=(lang==='ko')!==mirror?1:0,from=progress,start=performance.now(),duration=Math.max(65,320*Math.abs(target-from));
+  function animate(now){
+   const t=clamp((now-start)/duration);
+   // Early acceleration, a long low flowing phase, and a gentle settling tail.
+   const eased=t*t*(3-2*t);progress=mix(from,target,eased);render(progress);
+   if(t<1)frame=requestAnimationFrame(animate);else{settle(lang);frame=0;}
+  }
+  frame=requestAnimationFrame(animate);
+ }
+ settle('en');
+ function select(lang,focus=false){
+  if(switcher&&switcher.dataset.language!==lang){switcher.dataset.language=lang;flow(lang);}
+  for(const {lang:key,tab,panel} of tabs){const active=key===lang;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;panel.hidden=!active;if(active&&focus)tab.focus();}
+ }
+ for(const {lang,tab} of tabs){
+  tab.addEventListener('click',()=>select(lang));
+  tab.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();select(e.key==='Home'?'en':e.key==='End'?'ko':lang==='en'?'ko':'en',true);});
+ }
+ select('en');
+}
+initHomeCommunityTabs();
+function initVerticalNewsCeu(){
+ const news=$('p-news-items'),ceu=$('p-ceu-items');if(!news||!ceu)return;
+ const newsPanel=news.closest('.p-news'),ceuPanel=ceu.closest('.p-ceu');
+ if(!newsPanel||!ceuPanel)return;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const lists=[news,ceu],controls=[];let queued=0;
+ const rows=list=>[...list.querySelectorAll(':scope > .p-row')];
+ function update(list,up,down){
+  const max=Math.max(0,list.scrollHeight-list.clientHeight);
+  up.disabled=list.scrollTop<=1;down.disabled=max-list.scrollTop<=1;
+ }
+ function step(list,dir){
+  const rs=rows(list),base=list.getBoundingClientRect().top-list.scrollTop;
+  const offsets=rs.map(r=>r.getBoundingClientRect().top-base);
+  const current=list.scrollTop;
+  let target=dir>0?offsets.find(v=>v>current+2):offsets.slice().reverse().find(v=>v<current-2);
+  if(target===undefined)target=dir>0?list.scrollHeight-list.clientHeight:0;
+  list.scrollTo({top:Math.max(0,Math.min(list.scrollHeight-list.clientHeight,target)),behavior:reduce.matches?'auto':'smooth'});
+ }
+ // Desktop grab-to-scroll; touch devices retain native vertical swipe.
+ function enableVerticalDrag(list){
+  let press=null,suppressUntil=0;
+  const refresh=()=>list.classList.toggle('p-can-drag-y',list.scrollHeight>list.clientHeight+2);
+  list.addEventListener('pointerdown',e=>{
+   if(e.pointerType!=='mouse'||e.button!==0||list.scrollHeight<=list.clientHeight+2)return;
+   suppressUntil=0;press={id:e.pointerId,x:e.clientX,y:e.clientY,top:list.scrollTop,dragging:false};
+  });
+  window.addEventListener('pointermove',e=>{
+   if(!press||press.id!==e.pointerId)return;
+   if(!(e.buttons&1)){finish(e);return;}
+   const dx=e.clientX-press.x,dy=e.clientY-press.y;
+   if(!press.dragging){
+    if(Math.abs(dy)<6||Math.abs(dy)<Math.abs(dx))return;
+    press.dragging=true;list.classList.add('p-dragging-y');
+    try{list.setPointerCapture(e.pointerId);}catch{}
+   }
+   if(e.cancelable)e.preventDefault();
+   list.scrollTop=press.top-dy;
+  },{passive:false});
+  function finish(e){
+   if(!press||press.id!==e.pointerId)return;
+   if(press.dragging)suppressUntil=performance.now()+400;
+   press=null;list.classList.remove('p-dragging-y');
+  }
+  window.addEventListener('pointerup',finish);window.addEventListener('pointercancel',finish);
+  list.addEventListener('lostpointercapture',finish);
+  window.addEventListener('blur',()=>{press=null;list.classList.remove('p-dragging-y');});
+  list.addEventListener('click',e=>{if(e.detail!==0&&performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation();suppressUntil=0;}},true);
+  list.addEventListener('dragstart',e=>{if(press)e.preventDefault();});
+  if(typeof ResizeObserver==='function')new ResizeObserver(refresh).observe(list);
+  if(typeof MutationObserver==='function')new MutationObserver(refresh).observe(list,{childList:true});
+  refresh();
+ }
+ function button(list,dir){
+  const b=document.createElement('button');b.type='button';b.className='p-vertical-list-arrow';b.setAttribute('aria-label',(dir<0?'Previous ':'Next ')+(list===news?'news':'CEU courses'));b.setAttribute('aria-controls',list.id);
+  b.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(dir<0?'M4 10l4-4 4 4':'M4 6l4 4 4-4')+'"/></svg>';
+  b.addEventListener('click',()=>step(list,dir));return b;
+ }
+ for(const list of lists){
+  const up=button(list,-1),down=button(list,1);list.before(up);list.after(down);
+  list.tabIndex=0;list.setAttribute('aria-label',list===news?'PTA News articles':'Continuing education courses');
+  list.addEventListener('scroll',()=>update(list,up,down),{passive:true});
+  list.addEventListener('keydown',e=>{if(e.target===list&&['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();step(list,e.key==='ArrowUp'?-1:1);}});
+  enableVerticalDrag(list);
+  controls.push({list,up,down});
+ }
+ function setPreviewHeight(list){
+  const rs=rows(list);if(!rs.length)return;
+  const first=rs[0].getBoundingClientRect(),last=rs[Math.min(5,rs.length-1)].getBoundingClientRect();
+  const height=Math.ceil(last.bottom-first.top);
+  if(height>0){const value=height+'px';if(list.style.getPropertyValue('--p-preview-height')!==value)list.style.setProperty('--p-preview-height',value);}
+ }
+ function sync(){
+  queued=0;
+  setPreviewHeight(ceu);
+  const n=newsPanel.getBoundingClientRect(),c=ceuPanel.getBoundingClientRect();
+  const paired=c.left>=n.right-1&&Math.abs(n.top-c.top)<2&&c.height>0;
+  if(paired){
+   const value=(c.bottom-n.top)+'px';
+   if(newsPanel.style.getPropertyValue('--p-news-ceiling')!==value)newsPanel.style.setProperty('--p-news-ceiling',value);
+   if(!newsPanel.hasAttribute('data-list-aligned'))newsPanel.setAttribute('data-list-aligned','');
+  }else{
+   if(newsPanel.hasAttribute('data-list-aligned'))newsPanel.removeAttribute('data-list-aligned');
+   setPreviewHeight(news);
+  }
+  for(const {list,up,down} of controls)update(list,up,down);
+ }
+ function schedule(){if(!queued)queued=requestAnimationFrame(sync);}
+ if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(schedule);for(const el of [ceuPanel,newsPanel,ceu,news])ro.observe(el);}
+ if(typeof MutationObserver==='function')for(const list of lists)new MutationObserver(()=>{list.scrollTop=0;schedule();}).observe(list,{childList:true});
+ window.addEventListener('resize',schedule,{passive:true});document.fonts?.ready.then(schedule);
+ sync();
+}
+initVerticalNewsCeu();
 const S=(v,f='')=>typeof v==='string'&&v.trim()?v:f;
 const fmt=x=>{if(!x)return '';const d=new Date(x);return Number.isNaN(+d)?'':d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/Los_Angeles'})};
 const arrow=()=>{const a=E('span','p-arrow','›');a.setAttribute('aria-hidden','true');return a};
@@ -81,7 +287,7 @@ if(valid){
    }
   }catch{/* Do not expose member information or interrupt public previews on access failure. */}
  };
- const loadNews=async()=>{const {data,error}=await db.from('pta_daily_news').select('id,title_en,category,article_published_at,source_name').eq('status','published').order('article_published_at',{ascending:false,nullsFirst:false}).limit(2);if(error)throw error;const rows=(data||[]).map(p=>line('news',S(p.title_en,'PTA News'),[S(p.source_name),fmt(p.article_published_at)].filter(Boolean).join(' · '),'pta-news.html#daily-briefing'));$('p-news-items').replaceChildren(...rows)};
+ const loadNews=async()=>{const {data,error}=await db.from('pta_daily_news').select('id,title_en,category,article_published_at,source_name').eq('status','published').not('title_en','ilike','[TEST]%').order('article_published_at',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false}).limit(50);if(error)throw error;const rows=(data||[]).slice(0,50).map(p=>line('news',S(p.title_en,'PTA News'),[S(p.source_name),fmt(p.article_published_at)].filter(Boolean).join(' · '),'pta-news.html#daily-briefing'));$('p-news-items').replaceChildren(...rows)};
  const loadJobs=async()=>{
   const target=$('p-jobs-items');if(!target)return;
   try{
