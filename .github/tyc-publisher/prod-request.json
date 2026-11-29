@@ -1,1 +1,9 @@
-{"smoke_test": true}
+{
+  "id": "b62148de-2f69-4ebf-86c5-27eef6d8e651",
+  "title": "Earthquake in the middle of my workout 😳",
+  "body": "Was working out when I suddenly felt everything shake. Took me a second to realize it was an earthquake lol. Looks like it was near Manhattan Beach. Anyone else in the LA area feel it? Hope everyone's okay.",
+  "category": "Lifestyle",
+  "image": {
+    "url": "https://earthquake.usgs.gov/pdl/products/urn%3Ausgs-product%3Aus%3Ashakemap%3Aus6000ue4x%3A1795894483846/contents/download/intensity.jpg"
+  }
+}

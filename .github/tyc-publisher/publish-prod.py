@@ -4,7 +4,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 LIMIT = 2_000_000
 ENDPOINT = "https://rtumpdvpbauuzionvphy.supabase.co/functions/v1/tyc-club-publisher-prod"
 AUDIENCE = "tyc-club-publisher-prod"
-ALLOWED_HOSTS = {"cdn.marvel.com", "upload.wikimedia.org", "image.tmdb.org", "images.unsplash.com"}
+ALLOWED_HOSTS = {"earthquake.usgs.gov", "cdn.marvel.com", "upload.wikimedia.org", "image.tmdb.org", "images.unsplash.com"}
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None
