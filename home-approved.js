@@ -179,10 +179,10 @@ if(valid){
     }
    }else if(autoAllowed(now)){
     normalize();
-    // Start one card transition every 3000 ms of unpaused viewing.
+    // Start one card transition every 5000 ms of unpaused viewing.
     carry+=dt;
-    if(carry>=3000){
-     carry-=3000;
+    if(carry>=5000){
+     carry-=5000;
      const x=track.scrollLeft, target=(Math.floor((x+1)/step)+1)*step;
      tween={from:x,to:target,start:now,duration:450,elapsed:0,auto:true};
     }
