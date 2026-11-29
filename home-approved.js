@@ -44,7 +44,7 @@ function initHomeCommunityTabs(){
   let lo=0,hi=4;for(let k=0;k<14;k++){const m=(lo+hi)/2;if(area(smooth.map(h=>Math.min(40,h*m)))<volume)lo=m;else hi=m;}
   return smooth.map(h=>Math.min(40,h*(lo+hi)/2));
  }
- function paintRest(lang,opacity){attr(body,{transform:lang==='ko'?'translate(101.5 0)':'translate(0 0)',opacity});}
+ function paintRest(lang,opacity){attr(body,{transform:lang==='ko'?'translate(101.5 0)':'translate(0 0)',opacity});attr(body?.querySelector('[data-flag-art]'),{href:'#p-community-flag-'+lang});}
  function points(h,offset=0){return xs.map((x,i)=>[x,Math.max(0,Math.min(40,40-h[i]+offset))]);}
  function curve(pts){
   // Midpoint quadratic splines have continuous tangents and round off
@@ -76,6 +76,7 @@ function initHomeCommunityTabs(){
   const blend=Math.min(1,energy*8);
   paintRest((t>.5)!==mirror?'ko':'en',1-blend);
   attr(color,{opacity:blend});
+  const koreanWeight=mirror?1-t:t;attr(color.querySelector('[data-flow-ko]'),{opacity:koreanWeight});
   // Large diffused highlights evoke thick paint under a soft studio light.
   for(let i=0;i<pigments.length;i++){
    const x=-25+245*t+i*38;
