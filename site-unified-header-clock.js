@@ -137,7 +137,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  const smooth=v=>{v=clamp(v);return v*v*(3-2*v)};
  const mix=(a,b,t)=>a+(b-a)*t;
 
- let headers=[],lastKey='',queued=0,observing=null;
+ let headers=[],lastKey='',queued=0,observing=null,lastDrawAt=0,drawCost=0;
  const cloudMotionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
  const canFloat=()=>!shopRoute&&!cloudMotionPreference.matches;
  const cloudEpoch=performance.now();
@@ -395,10 +395,11 @@ function volumetricCloud(colors,variant=0){
   const hour=hourNow(),key=hour.toFixed(4)+'|'+headers.map(e=>{const r=e.header.getBoundingClientRect(),b=e.brand.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height),Math.round(b.left-r.left)].join('x')}).join(';');
   const seconds=(performance.now()-cloudEpoch)/1000;
   const animated=canFloat()&&headers.some(e=>!e.header.matches(families.shop));
-  const frameKey=key+'|'+(animated?Math.floor(seconds*18):'static');
+  const frameKey=key+'|'+(animated?Math.floor(seconds*12):'static');
   if(frameKey===lastKey)return;lastKey=frameKey;
-  const style=getComputedStyle(root);
+  const style=getComputedStyle(root),drawStart=performance.now();
   for(const e of headers){try{render(e,hour,style,seconds);e.header.dataset.tycSkyReady='';saveSnapshot(e,key);}catch(err){console.warn('Header panorama unavailable',err);}}
+  lastDrawAt=performance.now();drawCost=lastDrawAt-drawStart;
  }
  function queue(){if(!queued)queued=requestAnimationFrame(renderAll);}
  function init(){
@@ -409,7 +410,7 @@ function volumetricCloud(colors,variant=0){
    header.prepend(layer);headers.push({header,brand,canvas:layer});
    if(typeof ResizeObserver==='function'){observing??=new ResizeObserver(queue);observing.observe(header);observing.observe(brand);}
   }
-  if(headers.length)renderAll();
+  if(headers.length)queue();
  }
  // Start as soon as the actual header exists, not after page-wide async scripts.
  const watch=new MutationObserver(()=>{if(!headers.length)init();if(headers.length)watch.disconnect();});
@@ -419,8 +420,8 @@ function volumetricCloud(colors,variant=0){
  window.addEventListener('focus',queue);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)queue();});
  setInterval(()=>{if(!document.hidden)queue();},15000);
- // Smooth, slow cloud drift at 18 fps in every sky phase; pause when hidden or reduced-motion.
- if(!shopRoute)setInterval(()=>{if(!document.hidden&&canFloat()&&headers.length)queue();},1000/18);
+ // Smooth, slow cloud drift at up to 12 fps with adaptive rendering in every sky phase; pause when hidden or reduced-motion.
+ if(!shopRoute)setInterval(()=>{if(!document.hidden&&canFloat()&&headers.length&&performance.now()-lastDrawAt>=Math.max(65,drawCost*2))queue();},1000/12);
  cloudMotionPreference.addEventListener?.('change',queue);
 })();
 
