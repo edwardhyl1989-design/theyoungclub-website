@@ -50,8 +50,8 @@ function renderHomeCourses(all){
  const groups=new Map();
  for(const course of all){if(!groups.has(course[0]))groups.set(course[0],[]);groups.get(course[0]).push(course);}
  const selected=[];
- while(selected.length<6&&[...groups.values()].some(g=>g.length)){
-  for(const g of groups.values()){if(g.length&&selected.length<6)selected.push(g.shift());}
+ while([...groups.values()].some(g=>g.length)){
+  for(const g of groups.values()){if(g.length)selected.push(g.shift());}
  }
  const rows=selected.map(c=>{
   const row=template.cloneNode(true);

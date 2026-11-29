@@ -112,40 +112,65 @@ function initHomeCommunityTabs(){
  select('en');
 }
 initHomeCommunityTabs();
-function initNewsFollowsCeu(){
- const news=document.querySelector('.p-middle>.p-news'),ceu=document.querySelector('.p-right-stack>.p-ceu'),list=$('p-news-items'),middle=news?.parentElement;
- if(!news||!ceu||!list||!middle)return;
- let queued=0;
+function initVerticalNewsCeu(){
+ const news=$('p-news-items'),ceu=$('p-ceu-items');if(!news||!ceu)return;
+ const newsPanel=news.closest('.p-news'),ceuPanel=ceu.closest('.p-ceu');
+ if(!newsPanel||!ceuPanel)return;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const lists=[news,ceu],controls=[];let queued=0;
+ const rows=list=>[...list.querySelectorAll(':scope > .p-row')];
+ function update(list,up,down){
+  const max=Math.max(0,list.scrollHeight-list.clientHeight);
+  up.disabled=list.scrollTop<=1;down.disabled=max-list.scrollTop<=1;
+ }
+ function step(list,dir){
+  const rs=rows(list),base=list.getBoundingClientRect().top-list.scrollTop;
+  const offsets=rs.map(r=>r.getBoundingClientRect().top-base);
+  const current=list.scrollTop;
+  let target=dir>0?offsets.find(v=>v>current+2):offsets.slice().reverse().find(v=>v<current-2);
+  if(target===undefined)target=dir>0?list.scrollHeight-list.clientHeight:0;
+  list.scrollTo({top:Math.max(0,Math.min(list.scrollHeight-list.clientHeight,target)),behavior:reduce.matches?'auto':'smooth'});
+ }
+ function button(list,dir){
+  const b=document.createElement('button');b.type='button';b.className='p-vertical-list-arrow';b.setAttribute('aria-label',(dir<0?'Previous ':'Next ')+(list===news?'news':'CEU courses'));b.setAttribute('aria-controls',list.id);
+  b.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(dir<0?'M4 10l4-4 4 4':'M4 6l4 4 4-4')+'"/></svg>';
+  b.addEventListener('click',()=>step(list,dir));return b;
+ }
+ for(const list of lists){
+  const up=button(list,-1),down=button(list,1);list.before(up);list.after(down);
+  list.tabIndex=0;list.setAttribute('aria-label',list===news?'PTA News articles':'Continuing education courses');
+  list.addEventListener('scroll',()=>update(list,up,down),{passive:true});
+  list.addEventListener('keydown',e=>{if(e.target===list&&['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();step(list,e.key==='ArrowUp'?-1:1);}});
+  controls.push({list,up,down});
+ }
+ function setPreviewHeight(list){
+  const rs=rows(list);if(!rs.length)return;
+  const first=rs[0].getBoundingClientRect(),last=rs[Math.min(5,rs.length-1)].getBoundingClientRect();
+  const height=Math.ceil(last.bottom-first.top);
+  if(height>0){const value=height+'px';if(list.style.getPropertyValue('--p-preview-height')!==value)list.style.setProperty('--p-preview-height',value);}
+ }
  function sync(){
   queued=0;
-  const n=news.getBoundingClientRect(),c=ceu.getBoundingClientRect();
+  setPreviewHeight(ceu);
+  const n=newsPanel.getBoundingClientRect(),c=ceuPanel.getBoundingClientRect();
   const paired=c.left>=n.right-1&&Math.abs(n.top-c.top)<2&&c.height>0;
-  const rows=[...list.querySelectorAll(':scope > .p-row')];
-  if(!paired){
-   if(middle.hasAttribute('data-news-follows-ceu')){middle.removeAttribute('data-news-follows-ceu');middle.style.removeProperty('--p-news-ceiling');}
-   for(const row of rows)row.hidden=false;
-   return;
+  if(paired){
+   const value=(c.bottom-n.top)+'px';
+   if(newsPanel.style.getPropertyValue('--p-news-ceiling')!==value)newsPanel.style.setProperty('--p-news-ceiling',value);
+   if(!newsPanel.hasAttribute('data-list-aligned'))newsPanel.setAttribute('data-list-aligned','');
+  }else{
+   if(newsPanel.hasAttribute('data-list-aligned'))newsPanel.removeAttribute('data-list-aligned');
+   setPreviewHeight(news);
   }
-  // The CEU column is never written to. NEWS is excluded from intrinsic row sizing.
-  const height=c.bottom-n.top;
-  middle.style.setProperty('--p-news-ceiling',height+'px');
-  middle.setAttribute('data-news-follows-ceu','');
-  // Re-read CEU after containment changes the intrinsic sizing of the middle column.
-  const target=ceu.getBoundingClientRect().bottom-news.getBoundingClientRect().top;
-  if(Math.abs(target-height)>.1)middle.style.setProperty('--p-news-ceiling',target+'px');
-  for(const row of rows)row.hidden=false;
-  const bottom=list.getBoundingClientRect().bottom;
-  let full=false;
-  for(const row of rows){if(full||row.getBoundingClientRect().bottom>bottom+.5){full=true;row.hidden=true;}}
+  for(const {list,up,down} of controls)update(list,up,down);
  }
  function schedule(){if(!queued)queued=requestAnimationFrame(sync);}
- if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(schedule);ro.observe(ceu);ro.observe(list);ro.observe(middle);}
- if(typeof MutationObserver==='function')new MutationObserver(schedule).observe(list,{childList:true});
- window.addEventListener('resize',schedule,{passive:true});
- document.fonts?.ready.then(schedule);
+ if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(schedule);for(const el of [ceuPanel,newsPanel,ceu,news])ro.observe(el);}
+ if(typeof MutationObserver==='function')for(const list of lists)new MutationObserver(()=>{list.scrollTop=0;schedule();}).observe(list,{childList:true});
+ window.addEventListener('resize',schedule,{passive:true});document.fonts?.ready.then(schedule);
  sync();
 }
-initNewsFollowsCeu();
+initVerticalNewsCeu();
 const S=(v,f='')=>typeof v==='string'&&v.trim()?v:f;
 const fmt=x=>{if(!x)return '';const d=new Date(x);return Number.isNaN(+d)?'':d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/Los_Angeles'})};
 const arrow=()=>{const a=E('span','p-arrow','›');a.setAttribute('aria-hidden','true');return a};
@@ -226,7 +251,7 @@ if(valid){
    }
   }catch{/* Do not expose member information or interrupt public previews on access failure. */}
  };
- const loadNews=async()=>{const {data,error}=await db.from('pta_daily_news').select('id,title_en,category,article_published_at,source_name').eq('status','published').not('title_en','ilike','[TEST]%').order('article_published_at',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false}).limit(20);if(error)throw error;const rows=(data||[]).slice(0,20).map(p=>line('news',S(p.title_en,'PTA News'),[S(p.source_name),fmt(p.article_published_at)].filter(Boolean).join(' · '),'pta-news.html#daily-briefing'));$('p-news-items').replaceChildren(...rows)};
+ const loadNews=async()=>{const {data,error}=await db.from('pta_daily_news').select('id,title_en,category,article_published_at,source_name').eq('status','published').not('title_en','ilike','[TEST]%').order('article_published_at',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false}).limit(50);if(error)throw error;const rows=(data||[]).slice(0,50).map(p=>line('news',S(p.title_en,'PTA News'),[S(p.source_name),fmt(p.article_published_at)].filter(Boolean).join(' · '),'pta-news.html#daily-briefing'));$('p-news-items').replaceChildren(...rows)};
  const loadJobs=async()=>{
   const target=$('p-jobs-items');if(!target)return;
   try{
