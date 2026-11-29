@@ -209,7 +209,7 @@ body.tyc-approved-home .p-left-stack>.p-blog{container-type:inline-size}
  body.tyc-approved-home .p-left-stack>.p-blog #p-blog-items .p-blog-meta{gap:3px 4px}
  body.tyc-approved-home .p-left-stack>.p-blog #p-blog-items .p-blog-meta-item+.p-blog-meta-item{padding-left:4px}
 }
-</style><link rel="stylesheet" href="home-club-top-links.css?v=1"><link rel="stylesheet" href="home-title-ribbons.css?v=6">
+</style><link rel="stylesheet" href="home-club-top-links.css?v=1"><link rel="stylesheet" href="home-title-ribbons.css?v=7-featured-star">
 <style id="tyc-home-infinite-club-rails">
 body.tyc-approved-home #p-club-featured-track.is-looping,body.tyc-approved-home #p-club-challenges-track.is-looping{scroll-snap-type:none;scroll-behavior:auto;overflow-anchor:none}
 body.tyc-approved-home #p-club-featured-track.is-looping .p-club-preview-card,body.tyc-approved-home #p-club-challenges-track.is-looping .p-club-preview-card{scroll-snap-align:none}
@@ -217,18 +217,6 @@ body.tyc-approved-home .p-club-preview-head>.p-club-rail-pause{margin-left:auto;
 body.tyc-approved-home .p-club-preview-head>.p-club-rail-pause[hidden]{display:none!important}
 body.tyc-approved-home .p-club-preview-head>.p-club-rail-pause:disabled{opacity:.45;cursor:default}
 body.tyc-approved-home .p-club-preview-head>.p-club-rail-pause:focus-visible{outline:2px solid #a18451}
-</style><style id="tyc-home-featured-star-twinkle">
-body.tyc-approved-home #p-blog-items .p-feature-tag .p-feature-star{display:inline-block;position:relative;transform-origin:center;color:#ffda70;text-shadow:0 0 2px #b78b38;animation:tycFeaturedStarTwinkle 2.4s ease-in-out infinite;will-change:transform,filter}
-body.tyc-approved-home #p-blog-items .p-feature-tag .p-feature-star::after{content:"✦";position:absolute;left:72%;top:-35%;font-size:7px;line-height:1;color:#fffbea;text-shadow:0 0 3px #fff,0 0 6px #ffdd6d;opacity:0;pointer-events:none;animation:tycFeaturedStarSpark 2.4s ease-in-out infinite}
-@keyframes tycFeaturedStarTwinkle{0%,100%{opacity:.72;transform:scale(.94);color:#dab259;text-shadow:none;filter:brightness(.85)}27%{opacity:1;transform:scale(1.32);color:#fff;text-shadow:0 0 2px #fff,0 0 5px #fff5bb,0 0 9px #ffd45c,0 0 13px #ffbf36;filter:brightness(1.35)}39%{opacity:1;transform:scale(1.24);color:#fff9d6;text-shadow:0 0 3px #fff,0 0 7px #ffe27a,0 0 11px #ffca44;filter:brightness(1.2)}60%{opacity:.78;transform:scale(1);color:#e2b65a;text-shadow:0 0 2px #d6aa55;filter:brightness(.95)}76%{opacity:1;transform:scale(1.28);color:#fffbe5;text-shadow:0 0 3px #fff,0 0 7px #fff0a1,0 0 12px #ffce43;filter:brightness(1.3)}}
-@keyframes tycFeaturedStarSpark{0%,12%,48%,60%,100%{opacity:0;transform:scale(.4)}27%,76%{opacity:1;transform:scale(1.15)}39%,85%{opacity:.6;transform:scale(.8)}}
-@media(prefers-reduced-motion:reduce){body.tyc-approved-home #p-blog-items .p-feature-tag .p-feature-star{animation:none;color:#ffe19a;filter:none;opacity:1}body.tyc-approved-home #p-blog-items .p-feature-tag .p-feature-star::after{animation:none;opacity:0}}
-
-/* Localized metallic light sweep over the HOME Featured badge only. */
-body.tyc-approved-home #p-blog-items .p-feature-tag{isolation:isolate;overflow:hidden}
-body.tyc-approved-home #p-blog-items .p-feature-tag::after{content:"";position:absolute;inset:-30% auto -30% 0;width:45%;pointer-events:none;background:linear-gradient(105deg,transparent 0%,rgba(255,225,150,.12) 20%,rgba(255,250,230,.85) 47%,rgba(255,255,255,.96) 51%,rgba(255,226,155,.23) 72%,transparent 100%);transform:translateX(-155%) skewX(-22deg);opacity:0;z-index:2;animation:tycFeaturedBadgeShine 3.4s ease-in-out infinite}
-@keyframes tycFeaturedBadgeShine{0%,18%{transform:translateX(-155%) skewX(-22deg);opacity:0}24%{opacity:.95}48%{opacity:.95}57%,100%{transform:translateX(355%) skewX(-22deg);opacity:0}}
-@media(prefers-reduced-motion:reduce){body.tyc-approved-home #p-blog-items .p-feature-tag::after{animation:none;opacity:0}}
 </style><style id="tyc-home-membership-polish">
 /* The approved green-and-gold membership banner. Container queries follow actual card width. */
 body.tyc-approved-home .p-community{container-type:inline-size;container-name:tyc-member-panel}
@@ -281,7 +269,7 @@ body.tyc-approved-home .p-community .p-member-action:focus-visible{outline:2px s
 
 
 
-<script defer src="shop-launch-gate.js?v=launch2028-1"></script><script defer src="home-approved.js?v=featured-star-twinkle-20261128"></script><script defer src="support-chat.js?v=chat-english-main1"></script><script defer src="home-shop-retro.js?v=1"></script><!-- HOME PTA BLOG: desktop row lift and persistent cover-image preview. -->
+<script defer src="shop-launch-gate.js?v=launch2028-1"></script><script defer src="home-approved.js?v=featured-heading-star-20261128"></script><script defer src="support-chat.js?v=chat-english-main1"></script><script defer src="home-shop-retro.js?v=1"></script><!-- HOME PTA BLOG: desktop row lift and persistent cover-image preview. -->
 <style id="tyc-home-blog-hover-preview">
 .tyc-blog-hover-preview{position:fixed;z-index:1200;width:min(360px,calc(100vw - 24px));padding:5px;box-sizing:border-box;background:#fff;border:1px solid rgba(73,66,52,.18);border-radius:12px;box-shadow:0 12px 34px rgba(37,31,22,.22);opacity:0;visibility:hidden;transform:translateY(5px) scale(.94);transform-origin:var(--preview-origin,center);transition:opacity .2s ease,transform .24s cubic-bezier(.2,.75,.25,1),visibility 0s linear .24s;pointer-events:none}
 .tyc-blog-hover-preview.is-visible{opacity:1;visibility:visible;transform:translateY(0) scale(1);transition-delay:0s}
