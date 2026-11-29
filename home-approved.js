@@ -91,7 +91,7 @@ function initHomeCommunityTabs(){
   const previous=selected;selected=lang;cancelAnimationFrame(frame);
   if(motion.matches||!body){settle(lang);return;}
   if(!running){mirror=previous==='ko';progress=0;running=true;}
-  const target=(lang==='ko')!==mirror?1:0,from=progress,start=performance.now(),duration=Math.max(110,720*Math.abs(target-from));
+  const target=(lang==='ko')!==mirror?1:0,from=progress,start=performance.now(),duration=Math.max(65,320*Math.abs(target-from));
   function animate(now){
    const t=clamp((now-start)/duration);
    // Early acceleration, a long low flowing phase, and a gentle settling tail.
