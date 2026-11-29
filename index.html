@@ -335,39 +335,18 @@ body.tyc-approved-home .p-community-language-tabs button[data-filled="true"],bod
 body.tyc-approved-home #p-news-items{display:flex;flex-direction:column;max-height:none;height:auto;overflow:visible;min-width:0}
 body.tyc-approved-home #p-news-items>.p-row{display:flex;flex:0 0 auto}
 body.tyc-approved-home #p-news-items>.p-row:nth-child(n+7){display:none}
-</style><style id="tyc-dev-news-ceu-aligned">
-/* Shared grid tracks make the top panels' bottom borders identical, independent of content height. */
-@media (min-width:1401px), (min-width:561px) and (max-width:1050px){
- body.tyc-approved-home .p-editorial-grid>.p-middle,
- body.tyc-approved-home .p-editorial-grid>.p-right-stack{
-  display:grid;grid-template-rows:subgrid;grid-row:span 2;gap:12px;align-self:stretch;min-width:0;
- }
- body.tyc-approved-home .p-editorial-grid>.p-middle>.p-news,
- body.tyc-approved-home .p-editorial-grid>.p-right-stack>.p-ceu{
-  grid-row:1;grid-column:1;align-self:stretch;min-height:0;
- }
- body.tyc-approved-home .p-editorial-grid>.p-middle>.p-jobs,
- body.tyc-approved-home .p-editorial-grid>.p-right-stack>.p-shop{
-  grid-row:2;grid-column:1;align-self:stretch;min-height:0;
- }
- body.tyc-approved-home .p-editorial-grid>.p-middle>.p-news>#p-news-items{flex:1 0 auto}
+</style><style id="tyc-dev-news-follows-ceu">
+/* Keep the right-hand CEU / SHOP layout untouched. Only NEWS follows CEU. */
+body.tyc-approved-home .p-editorial-grid>.p-middle[data-news-follows-ceu]{
+ contain:size;min-height:0;
 }
-@media(min-width:1401px){
- body.tyc-approved-home .p-editorial-grid>.p-left-stack{grid-column:1;grid-row:1/span 2}
- body.tyc-approved-home .p-editorial-grid>.p-club-large{grid-column:2;grid-row:1/span 2}
- body.tyc-approved-home .p-editorial-grid>.p-middle{grid-column:3;grid-row:1/span 2}
- body.tyc-approved-home .p-editorial-grid>.p-right-stack{grid-column:4;grid-row:1/span 2}
+body.tyc-approved-home .p-editorial-grid>.p-middle[data-news-follows-ceu]>.p-news{
+ box-sizing:border-box;height:var(--p-news-ceiling);min-height:0;max-height:var(--p-news-ceiling);flex:0 0 auto;overflow:hidden;
 }
-@media(min-width:561px) and (max-width:1050px){
- body.tyc-approved-home .p-editorial-grid>.p-middle{grid-column:1;grid-row:2/span 2}
- body.tyc-approved-home .p-editorial-grid>.p-right-stack{grid-column:2;grid-row:2/span 2}
-}
-@supports not (grid-template-rows:subgrid){
- @media (min-width:1401px), (min-width:561px) and (max-width:1050px){
-  body.tyc-approved-home .p-editorial-grid>.p-middle,
-  body.tyc-approved-home .p-editorial-grid>.p-right-stack{grid-template-rows:repeat(2,minmax(0,1fr))}
- }
-}
+body.tyc-approved-home .p-editorial-grid>.p-middle[data-news-follows-ceu]>.p-news>.p-panel-head{flex:0 0 auto}
+body.tyc-approved-home .p-editorial-grid>.p-middle[data-news-follows-ceu]>.p-news>#p-news-items{flex:1 1 0;min-height:0;height:auto;overflow:hidden}
+body.tyc-approved-home .p-editorial-grid>.p-middle[data-news-follows-ceu] #p-news-items>.p-row:nth-child(n+7){display:flex}
+body.tyc-approved-home #p-news-items>.p-row[hidden]{display:none!important}
 </style></head>
 <body class="tyc-approved-home tyc-unified-header">
 <header class="p-header tyc-site-header"><div class="p-header-inner tyc-header-inner"><a class="p-brand tyc-header-brand" href="index.html" aria-label="The PTA Club by The Young Club — Home"><span class="p-brand-mark"><img src="tyc-sprout-mark.svg" alt="" width="43" height="32"><img class="p-live-wing" src="tyc-gold-wing-star.svg?v=gold32" alt="" aria-hidden="true"></span><span class="p-brand-type"><strong>THE PTA CLUB</strong><small>BY THE YOUNG CLUB</small></span></a><nav class="p-nav tyc-header-nav" aria-label="Main navigation"><a href="index.html" aria-current="page">HOME</a><a href="blog.html">PTA BLOG</a><a href="community.html">PTA COMMUNITY</a><a href="the-club.html">THE CLUB</a><a href="pta-news.html">PTA NEWS</a><a href="jobs.html">JOBS</a><a href="shop.html">SHOP</a></nav><div class="p-account-slot"><span class="p-account blog-account" data-account-header data-next="index.html"><a class="blog-login-link" data-login-link href="auth.html?next=index.html"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2c0-4 4-6 9-6s9 2 9 6v2Z"/></svg><span>Log In</span></a><span class="blog-account-signed" data-account-signed hidden><button class="blog-account-trigger" data-account-trigger type="button" aria-haspopup="true" aria-expanded="false" aria-controls="p-account-menu"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2c0-4 4-6 9-6s9 2 9 6v2Z"/></svg><span>My Account</span><span aria-hidden="true">⌄</span></button><span class="blog-account-menu" id="p-account-menu" data-account-menu hidden><a href="profile.html">My Profile</a><button type="button" data-account-logout>Log Out</button></span></span></span></div></div></header>
@@ -392,7 +371,7 @@ body.tyc-approved-home #p-news-items>.p-row:nth-child(n+7){display:none}
 
 
 
-<script defer src="shop-launch-gate.js?v=launch2028-1"></script><script defer src="home-approved.js?v=dev-rounded-liquid-20261128"></script><script defer src="support-chat.js?v=chat-english-main1"></script><script defer src="home-shop-retro.js?v=1"></script><!-- HOME PTA BLOG: desktop row lift and persistent cover-image preview. -->
+<script defer src="shop-launch-gate.js?v=launch2028-1"></script><script defer src="home-approved.js?v=dev-news-follows-ceu-only-20261128"></script><script defer src="support-chat.js?v=chat-english-main1"></script><script defer src="home-shop-retro.js?v=1"></script><!-- HOME PTA BLOG: desktop row lift and persistent cover-image preview. -->
 <style id="tyc-home-blog-hover-preview">
 .tyc-blog-hover-preview{position:fixed;z-index:1200;width:min(360px,calc(100vw - 24px));padding:5px;box-sizing:border-box;background:#fff;border:1px solid rgba(73,66,52,.18);border-radius:12px;box-shadow:0 12px 34px rgba(37,31,22,.22);opacity:0;visibility:hidden;transform:translateY(5px) scale(.94);transform-origin:var(--preview-origin,center);transition:opacity .2s ease,transform .24s cubic-bezier(.2,.75,.25,1),visibility 0s linear .24s;pointer-events:none}
 .tyc-blog-hover-preview.is-visible{opacity:1;visibility:visible;transform:translateY(0) scale(1);transition-delay:0s}

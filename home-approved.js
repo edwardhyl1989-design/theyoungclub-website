@@ -113,6 +113,40 @@ function initHomeCommunityTabs(){
  select('en');
 }
 initHomeCommunityTabs();
+function initNewsFollowsCeu(){
+ const news=document.querySelector('.p-middle>.p-news'),ceu=document.querySelector('.p-right-stack>.p-ceu'),list=$('p-news-items'),middle=news?.parentElement;
+ if(!news||!ceu||!list||!middle)return;
+ let queued=0;
+ function sync(){
+  queued=0;
+  const n=news.getBoundingClientRect(),c=ceu.getBoundingClientRect();
+  const paired=c.left>=n.right-1&&Math.abs(n.top-c.top)<2&&c.height>0;
+  const rows=[...list.querySelectorAll(':scope > .p-row')];
+  if(!paired){
+   if(middle.hasAttribute('data-news-follows-ceu')){middle.removeAttribute('data-news-follows-ceu');middle.style.removeProperty('--p-news-ceiling');}
+   for(const row of rows)row.hidden=false;
+   return;
+  }
+  // The CEU column is never written to. NEWS is excluded from intrinsic row sizing.
+  const height=c.bottom-n.top;
+  middle.style.setProperty('--p-news-ceiling',height+'px');
+  middle.setAttribute('data-news-follows-ceu','');
+  // Re-read CEU after containment changes the intrinsic sizing of the middle column.
+  const target=ceu.getBoundingClientRect().bottom-news.getBoundingClientRect().top;
+  if(Math.abs(target-height)>.1)middle.style.setProperty('--p-news-ceiling',target+'px');
+  for(const row of rows)row.hidden=false;
+  const bottom=list.getBoundingClientRect().bottom;
+  let full=false;
+  for(const row of rows){if(full||row.getBoundingClientRect().bottom>bottom+.5){full=true;row.hidden=true;}}
+ }
+ function schedule(){if(!queued)queued=requestAnimationFrame(sync);}
+ if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(schedule);ro.observe(ceu);ro.observe(list);ro.observe(middle);}
+ if(typeof MutationObserver==='function')new MutationObserver(schedule).observe(list,{childList:true});
+ window.addEventListener('resize',schedule,{passive:true});
+ document.fonts?.ready.then(schedule);
+ sync();
+}
+initNewsFollowsCeu();
 const S=(v,f='')=>typeof v==='string'&&v.trim()?v:f;
 const fmt=x=>{if(!x)return '';const d=new Date(x);return Number.isNaN(+d)?'':d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/Los_Angeles'})};
 const arrow=()=>{const a=E('span','p-arrow','›');a.setAttribute('aria-hidden','true');return a};
@@ -193,7 +227,7 @@ if(valid){
    }
   }catch{/* Do not expose member information or interrupt public previews on access failure. */}
  };
- const loadNews=async()=>{const {data,error}=await db.from('pta_daily_news').select('id,title_en,category,article_published_at,source_name').eq('status','published').not('title_en','ilike','[TEST]%').order('article_published_at',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false}).limit(6);if(error)throw error;const rows=(data||[]).slice(0,6).map(p=>line('news',S(p.title_en,'PTA News'),[S(p.source_name),fmt(p.article_published_at)].filter(Boolean).join(' · '),'pta-news.html#daily-briefing'));$('p-news-items').replaceChildren(...rows)};
+ const loadNews=async()=>{const {data,error}=await db.from('pta_daily_news').select('id,title_en,category,article_published_at,source_name').eq('status','published').not('title_en','ilike','[TEST]%').order('article_published_at',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false}).limit(20);if(error)throw error;const rows=(data||[]).slice(0,20).map(p=>line('news',S(p.title_en,'PTA News'),[S(p.source_name),fmt(p.article_published_at)].filter(Boolean).join(' · '),'pta-news.html#daily-briefing'));$('p-news-items').replaceChildren(...rows)};
  const loadJobs=async()=>{
   const target=$('p-jobs-items');if(!target)return;
   try{
