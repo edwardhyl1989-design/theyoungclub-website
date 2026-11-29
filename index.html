@@ -370,8 +370,10 @@ body.tyc-approved-home .p-editorial-grid .p-vertical-list-arrow:focus-visible{ou
  body.tyc-approved-home .p-editorial-grid>.p-left-stack>.p-community>.p-community-groups{display:flex;flex-direction:column;flex:1 1 0;min-height:0}
  body.tyc-approved-home .p-editorial-grid>.p-left-stack>.p-community .p-community-groups>.p-community-group:not([hidden]){display:flex;flex-direction:column;flex:1 1 0;min-height:0}
  body.tyc-approved-home .p-editorial-grid>.p-left-stack>.p-community .p-community-language-title{flex:0 0 auto}
- body.tyc-approved-home .p-editorial-grid>.p-left-stack>.p-community .p-community-group>.p-panel-content{flex:1 1 0;min-height:0;contain:size;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#c7cdbb transparent}
+ body.tyc-approved-home .p-editorial-grid>.p-left-stack>.p-community .p-community-group>.p-panel-content{flex:1 1 0;min-height:0;contain:size;overflow:hidden;scrollbar-width:none}
  body.tyc-approved-home .p-editorial-grid>.p-left-stack>.p-community .p-community-group>.p-panel-content>.p-row{flex:0 0 auto}
+ body.tyc-approved-home .p-editorial-grid>.p-left-stack>.p-community .p-community-group>.p-panel-content>.p-row[data-fit-hidden]{display:none!important}
+ body.tyc-approved-home .p-editorial-grid>.p-left-stack>.p-community .p-community-group>.p-panel-content[data-fit-fill]>.p-row:not([data-fit-hidden]){flex:1 0 auto}
 }
 @media(max-width:560px){
  body.tyc-approved-home .p-left-stack>.p-community .p-community-group>.p-panel-content>.p-row:nth-child(n+6){display:none}
@@ -428,7 +430,7 @@ body.tyc-approved-home .p-editorial-grid .p-vertical-list-arrow:focus-visible{ou
 
 
 
-<script defer src="shop-launch-gate.js?v=launch2028-1"></script><script defer src="home-approved.js?v=community-club-bottom-align-20261128"></script><script defer src="support-chat.js?v=chat-english-main1"></script><script defer src="home-shop-retro.js?v=1"></script><!-- HOME PTA BLOG: desktop row lift and persistent cover-image preview. -->
+<script defer src="shop-launch-gate.js?v=launch2028-1"></script><script defer src="home-approved.js?v=community-fit-whole-rows-20261128"></script><script defer src="support-chat.js?v=chat-english-main1"></script><script defer src="home-shop-retro.js?v=1"></script><!-- HOME PTA BLOG: desktop row lift and persistent cover-image preview. -->
 <style id="tyc-home-blog-hover-preview">
 .tyc-blog-hover-preview{position:fixed;z-index:1200;width:min(360px,calc(100vw - 24px));padding:5px;box-sizing:border-box;background:#fff;border:1px solid rgba(73,66,52,.18);border-radius:12px;box-shadow:0 12px 34px rgba(37,31,22,.22);opacity:0;visibility:hidden;transform:translateY(5px) scale(.94);transform-origin:var(--preview-origin,center);transition:opacity .2s ease,transform .24s cubic-bezier(.2,.75,.25,1),visibility 0s linear .24s;pointer-events:none}
 .tyc-blog-hover-preview.is-visible{opacity:1;visibility:visible;transform:translateY(0) scale(1);transition-delay:0s}
