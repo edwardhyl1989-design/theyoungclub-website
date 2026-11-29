@@ -12,3 +12,34 @@
   Cache-Control: no-store
 /site-unified-header.css
   Cache-Control: no-store
+
+# Public, bundled challenge cover artwork only; no member uploads or API responses.
+/challenge-covers/*
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/header-account.js
+  Cache-Control: no-cache
+
+/site-visits.css
+  Cache-Control: no-cache
+
+/home-visitor-stats.js
+  Cache-Control: no-cache
+
+/site-visits-v13.js
+  Cache-Control: no-cache
+
+/site-visits-v15.js
+  Cache-Control: no-cache
+
+/site-visitor-stars.js
+  Cache-Control: no-cache
+
+/site-visits.js
+  Cache-Control: no-cache
+
+/site-visits-v14.js
+  Cache-Control: no-cache
+
+/editor-color-palette.js
+  Cache-Control: no-cache

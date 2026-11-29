@@ -26,3 +26,13 @@
 .tyc-inline-reply-actions{display:flex;align-items:center;gap:12px}
 .tyc-inline-reply-actions .tyc-cancel-reply{border:0;background:transparent;color:#526758;padding:8px;cursor:pointer;font:inherit;font-size:13px}
 @media(max-width:540px){.tyc-replies{margin-left:5px;padding-left:7px}}
+
+/* Signed-in authors and compact reply controls. */
+.tyc-comment-author,.tyc-comment-identity{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+.tyc-comment-as{font-size:12px;color:#68766b}
+.tyc-comment-identity{font-size:14px}
+.tyc-comments .tyc-blog-badge{font-size:10px;line-height:1.2;padding:2px 5px;flex-shrink:0}
+.tyc-comments .tyc-blog-badge::before{width:11px;height:12px;flex-basis:11px}
+.tyc-comments-status:empty{display:none}
+.tyc-inline-reply-actions{flex-wrap:wrap;justify-content:flex-start}
+.tyc-inline-reply-actions button{margin:0}

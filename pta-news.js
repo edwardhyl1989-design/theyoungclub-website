@@ -46,7 +46,23 @@
     del.disabled=true;const {error}=await db.from('pta_daily_news').delete().eq('id',p.id);
     if(error)alert('Deletion failed: '+error.message);await load();
    });
-   controls.append(hide,del);card.append(controls);
+   const edit=create('button','pta-news-admin-btn','Edit');edit.type='button';
+   edit.addEventListener('click',()=>{
+    if(!admin)return;
+    const dialog=create('dialog','pta-news-edit-dialog'),form=create('form','');
+    dialog.style.cssText='width:min(540px,calc(100% - 24px));max-height:90dvh;overflow:auto;padding:20px;border:1px solid #d9ded8;border-radius:12px;background:#fffdf8;color:#193a2d';
+    form.style.cssText='display:grid;gap:12px';form.append(create('h3','','Edit news'));
+    const fields={};
+    for(const [key,label] of [['title_en','English headline'],['title_ko','Korean headline'],['summary_en','English summary'],['summary_ko','Korean summary']]){
+     const wrap=create('label','',label),input=create(key.startsWith('summary')?'textarea':'input','');
+     input.value=p[key]||'';input.required=key.startsWith('title');input.style.cssText='display:block;box-sizing:border-box;width:100%;margin-top:5px;padding:9px;border:1px solid #ccc;border-radius:6px;font-size:16px';if(input.tagName==='TEXTAREA')input.rows=4;wrap.append(input);form.append(wrap);fields[key]=input;
+    }
+    const note=create('p','','');note.setAttribute('role','status');const actions=create('div','pta-news-admin-actions'),save=create('button','pta-news-admin-btn','Save changes'),cancel=create('button','pta-news-admin-btn','Cancel');save.type='submit';cancel.type='button';cancel.onclick=()=>dialog.close();actions.append(save,cancel);form.append(note,actions);dialog.append(form);document.body.append(dialog);
+    let saving=false;dialog.addEventListener('cancel',e=>{if(saving)e.preventDefault();});dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+    form.onsubmit=async e=>{e.preventDefault();if(saving||!admin)return;saving=true;save.disabled=cancel.disabled=true;try{const patch=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value.trim()]));if(!patch.title_en||!patch.title_ko)throw Error('Both headlines are required.');const {data,error}=await db.from('pta_daily_news').update(patch).eq('id',p.id).select('id');if(error||!data?.length)throw Error(error?.message||'Permission denied');dialog.close();await load();}catch(err){note.textContent=err.message;}finally{saving=false;save.disabled=cancel.disabled=false;}};
+    dialog.showModal();
+   });
+   controls.append(edit,hide,del);card.append(controls);
   }
   if(p.status==='hidden')card.classList.add('is-hidden');
   return card;

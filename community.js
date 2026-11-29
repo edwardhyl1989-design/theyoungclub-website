@@ -5,7 +5,37 @@ const boardFor=language=>language==='en'?'community-en.html':'community-ko.html'
 const noticeDestinationLabel=language=>({ko:'Korean Community',en:'English Community',both:'Both communities'})[language]||'Korean Community';
 function noticeDestinationControl(value){const wrap=make('div','community-notice-destination');const label=make('label','',EN?'Publish notice to':'공지 게시 대상 / Publish notice to');const select=make('select');select.setAttribute('aria-label','Notice destination');for(const [key,caption] of [['ko','🇰🇷 Korean Community only'],['en','🇺🇸 English Community only'],['both','🇰🇷 🇺🇸 Both communities']]){const opt=make('option','',caption);opt.value=key;select.append(opt);}select.value=['ko','en','both'].includes(value)?value:communityLanguage;label.append(select);wrap.append(label,make('small','',EN?'Both shares one notice, including its replies and likes.':'Both 선택 시 하나의 공지와 댓글·좋아요를 두 게시판에서 공유합니다.'));return {wrap,select};}
 let composeNoticeDestination=null;
-function syncComposeNoticeDestination(){if(!composeNoticeDestination)return;const enabled=isAdmin&&$('topicIsNotice').checked;composeNoticeDestination.wrap.hidden=!enabled;composeNoticeDestination.select.disabled=!enabled;}
+const noticeDurations=[['week','1 Week'],['month','1 Month'],['permanent','Permanent']];
+const noticeExpired=t=>!!t.is_notice&&!!t.notice_expires_at&&Date.parse(t.notice_expires_at)<=Date.now();
+const noticeInAll=t=>!!t.notice_published_at&&Date.now()<Date.parse(t.notice_published_at)+7*86400000&&!noticeExpired(t)&&!t.is_hidden&&!t.is_deleted;
+const noticeVisible=(t,cat,sort)=>!t.is_notice||(!['liked','popular','hall'].includes(sort)&&(cat?isAdmin||!noticeExpired(t):noticeInAll(t)));
+function noticeDurationControl(value='permanent'){
+ const wrap=make('div','community-notice-duration'),label=make('strong','',EN?'Announcement duration':'공지 게시 기간'),choices=make('div','community-duration-options'),hint=make('small','',EN?'New notices appear in ALL for 7 days at most. The selected duration controls visibility in the original category.':'새 공지는 ALL에서 최대 7일간 표시됩니다. 선택한 기간은 원래 카테고리의 게시 기간입니다.');
+ let selected=noticeDurations.some(x=>x[0]===value)?value:'permanent';
+ function sync(){for(const b of choices.children){const on=b.dataset.duration===selected;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}}
+ for(const [key,caption] of noticeDurations){const b=button(caption,()=>{selected=key;sync();});b.dataset.duration=key;choices.append(b);}
+ wrap.append(label,choices,hint);sync();return {wrap,get value(){return selected},set value(v){selected=v;sync();}};
+}
+let composeNoticeDuration=null,noticeExpiryTimer=null;
+function refreshNoticeDirectory(){const opened=activeTopic;if(opened&&!isAdmin&&noticeExpired(opened)){clearTopicRoute();renderTopics();return;}renderTopics();if(opened){activeTopic=opened;show('detail',true);$('topics').closest('.community-discussions')?.classList.add('community-reading-mode');for(const row of $('topics').querySelectorAll('.community-board-row')){const current=row.dataset.topicId===opened.id;row.classList.toggle('community-current-topic',current);if(current)row.querySelector('.community-board-title')?.setAttribute('aria-current','true');}}}
+function scheduleNoticeRefresh(){
+ clearTimeout(noticeExpiryTimer);const now=Date.now();let next=Infinity;
+ for(const t of topics){if(!t.is_notice)continue;for(const time of [t.notice_expires_at?Date.parse(t.notice_expires_at):NaN,t.notice_published_at?Date.parse(t.notice_published_at)+7*86400000:NaN])if(time>now)next=Math.min(next,time);}
+ if(Number.isFinite(next))noticeExpiryTimer=setTimeout(()=>{if(!document.hidden)refreshNoticeDirectory();else scheduleNoticeRefresh();},Math.min(2147483647,Math.max(100,next-now+50)));
+}
+function noticeSection(root,count){
+ const box=make('section','community-announcements'),head=button('',()=>setOpen(!opened)),name=make('strong','',EN?'Official Announcements':'Official Announcements · 공지사항'),n=make('span','community-announcement-count',count),chevron=make('span','community-announcement-chevron'),body=make('div','community-announcement-body'),collapse=button(EN?'Collapse announcements ⌃':'공지 접기 ⌃',()=>{setOpen(false);head.focus();});
+ const key='tyc-community-announcements-open:'+communityLanguage;let opened=true;try{opened=localStorage.getItem(key)!=='0'}catch{}
+ head.className='community-announcement-toggle';head.append(make('span','community-announcement-icon','◈'),name,n,chevron);body.id='community-announcement-body';head.setAttribute('aria-controls',body.id);collapse.className='community-announcement-collapse';
+ function setOpen(on){opened=on;head.setAttribute('aria-expanded',String(on));body.hidden=!on;collapse.hidden=!on;chevron.textContent=on?'⌃':'⌄';try{localStorage.setItem(key,on?'1':'0')}catch{}}
+ box.append(head,body,collapse);root.append(box);setOpen(opened);return body;
+}
+function noticeScheduleAction(topic){
+ const b=button(EN?'Notice duration / renew':'공지 기간 설정 / 갱신',()=>{if(!isAdmin||!topic.is_notice)return;const dialog=make('dialog','community-notice-schedule-dialog'),form=make('form','stack'),duration=noticeDurationControl(topic.notice_duration),note=make('p','meta'),save=make('button','btn primary',EN?'Save & republish':'저장 및 다시 게시'),cancel=button(EN?'Cancel':'취소',()=>dialog.close());
+ save.type='submit';form.append(make('h2','',EN?'Announcement duration':'공지 게시 기간'),duration.wrap,make('small','',EN?'Saving restarts the notice period and the 7-day ALL window, and unhides the notice.':'저장하면 게시 기간 및 ALL 7일 노출이 다시 시작되고 공지가 다시 공개됩니다.'),note,save,cancel);dialog.append(form);document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});form.onsubmit=async e=>{e.preventDefault();save.disabled=true;const r=await db.from('pta_topics').update({notice_duration:duration.value,notice_published_at:new Date().toISOString(),is_hidden:false}).eq('id',topic.id).eq('is_notice',true).select('id,notice_duration,notice_published_at,notice_expires_at,is_hidden').maybeSingle();if(r.error||!r.data){note.textContent=r.error?errorMessage(r.error):'Permission denied';save.disabled=false;return;}Object.assign(topic,r.data);dialog.close();refreshNoticeDirectory();if(activeTopic?.id===topic.id)openTopic(topic);};dialog.showModal();});b.className='topic-notice-action community-notice-schedule-action';return b;
+}
+
+function syncComposeNoticeDestination(){if(!composeNoticeDestination)return;const enabled=isAdmin&&$('topicIsNotice').checked;composeNoticeDestination.wrap.hidden=!enabled;composeNoticeDestination.select.disabled=!enabled;if(composeNoticeDuration)composeNoticeDuration.wrap.hidden=!enabled;}
 const $=id=>document.getElementById(id), text=(id,v)=>{$(id).textContent=v??''}, show=(id,on)=>$(id).classList.toggle('hidden',!on);
 const make=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=String(txt);return x};
 const button=(caption,cb,primary=false)=>{const b=make('button','btn'+(primary?' primary':''),caption);b.type='button';b.onclick=cb;return b;};
@@ -64,7 +94,7 @@ function displayName(id){return members.get(id)||'PTA Member'}
 function verifiedBadge(id){
  const role=verifiedMemberRoles.get(id);
  if(role!=='PTA'&&role!=='SPTA')return null;
- const badge=make('span','community-verified-role'+(role==='SPTA'?' is-spta':''),'✓ VERIFIED '+role);
+ const badge=make('span','community-verified-role'+(role==='SPTA'?' is-spta':''),role);
  badge.setAttribute('aria-label','Verified '+(role==='PTA'?'Physical Therapist Assistant':'Physical Therapist Assistant student'));
  // SPTA never receives a license-experience number.
  if(role==='SPTA')return badge;
@@ -78,14 +108,47 @@ function verifiedBadge(id){
  number.setAttribute('role','img');
  number.setAttribute('aria-label',(EN?"Years since initial PTA licensure: ":'PTA 면허 발급 기준 ')+years+(EN?" years":'년차'));
  number.title='Verified PTA · '+years+(EN?' years':'년차')+' (since initial license)';
- number.append(digit);
+ const lightning=make('span','community-pta-exp-lightning');lightning.setAttribute('aria-hidden','true');
+ for(const side of ['upper-left','upper-right','lower-right','lower-left'])lightning.append(make('span','community-pta-exp-spark spark-'+side));
+ number.append(lightning,digit);
  group.append(badge,number);
  return group;
 }
 async function logout(){const {error}=await db.auth.signOut();if(error){status(errorMessage(error),true);return;}await refresh();}
-async function refresh(){const heroApproved=$('communityHeroStatus');if(heroApproved)heroApproved.hidden=true;const res=await db.auth.getUser();user=res.data?.user||null;isAdmin=false;isMember=false;memberRow=null;show('loginArea',!user);show('requestArea',false);show('verifyArea',false);show('memberArea',false);show('accountArea',!!user);if(!user){weeklyStats=new Map();replyCountMap=new Map();topics=[];status((EN?"This is a private community. Sign in with an approved account to read discussions.":'비공개 커뮤니티입니다. 로그인한 승인 회원만 글을 볼 수 있습니다.'));return;}
+let upgradeMode=false,upgradePending=false,upgradeEligible=false;
+function resetUpgradeForm(){
+ upgradeMode=false;
+ const name=$('displayName');name.readOnly=false;name.maxLength=40;
+ $('checkNickname').hidden=false;
+ $('nicknameCheckStatus').hidden=false;
+}
+function openUpgrade(){
+ if(!user||!upgradeEligible||upgradePending||memberRow?.member_type!=='SPTA'||memberRow?.membership_status!=='approved')return;
+ upgradeMode=true;$('memberType').value='PTA';applicantTypeChanged();
+ const name=$('displayName');name.maxLength=55;name.value=memberRow.display_name||'';name.readOnly=true;
+ $('checkNickname').hidden=true;$('nicknameCheckStatus').hidden=true;
+ $('legalFirstName').value=memberRow.legal_first_name||'';$('legalLastName').value=memberRow.legal_last_name||'';
+ $('ptaResidenceState').value=memberRow.residence_state||memberRow.student_state||'';$('licenseState').value='';$('licenseNumber').value='';$('statement').value='';
+ $('verifyFormTitle').textContent=EN?'PTA License Verification · Membership Upgrade':'PTA 면허 인증 · 회원 유형 전환';
+ show('verifyArea',false);show('memberArea',false);show('requestArea',true);
+ $('requestArea').scrollIntoView({block:'start'});$('licenseState').focus({preventScroll:true});
+}
+async function refreshUpgradeCard(){
+ const card=$('ptaUpgradeCard'),btn=$('ptaUpgradeButton');
+ if(!card||!btn)return;
+ card.hidden=true;upgradePending=false;upgradeEligible=false;
+ if(!user||memberRow?.member_type!=='SPTA'||memberRow?.membership_status!=='approved')return;
+ const uid=user.id;
+ const {data,error}=await db.from('pta_license_upgrades').select('id').eq('user_id',uid).eq('status','pending').limit(1);
+ if(error||user?.id!==uid||memberRow?.member_type!=='SPTA'||memberRow?.membership_status!=='approved')return;
+ upgradeEligible=true;upgradePending=!!data?.length;
+ $('ptaUpgradeTitle').textContent=upgradePending?(EN?'PTA verification pending':'PTA 면허 인증 심사 중'):(EN?'Earned your PTA license?':'PTA 면허를 취득하셨나요?');
+ $('ptaUpgradeDescription').textContent=upgradePending?(EN?'Your SPTA membership stays active during review.':'심사 중에도 기존 SPTA 회원 자격은 유지됩니다.'):(EN?'Verify your license and get your PTA badge.':'면허 인증을 받고 PTA 배지로 전환하세요.');
+ btn.hidden=upgradePending;btn.onclick=openUpgrade;card.hidden=false;
+}
+async function refresh(){resetUpgradeForm();upgradeEligible=false;upgradePending=false;if($('ptaUpgradeCard'))$('ptaUpgradeCard').hidden=true;const heroApproved=$('communityHeroStatus');if(heroApproved)heroApproved.hidden=true;const res=await db.auth.getUser();user=res.data?.user||null;isAdmin=false;isMember=false;memberRow=null;show('loginArea',!user);show('requestArea',false);show('verifyArea',false);show('memberArea',false);show('accountArea',!!user);if(!user){weeklyStats=new Map();replyCountMap=new Map();topics=[];status((EN?"This is a private community. Sign in with an approved account to read discussions.":'비공개 커뮤니티입니다. 로그인한 승인 회원만 글을 볼 수 있습니다.'));return;}
 text('identity',`Signed in: ${user.email}`);
-const [a,m]=await Promise.all([db.rpc('tyc_has_staff_scope',{p_scope:'community'}),db.from('pta_members').select('user_id,display_name,membership_status').eq('user_id',user.id).maybeSingle()]);
+const [a,m]=await Promise.all([db.rpc('tyc_has_staff_scope',{p_scope:'community'}),db.from('pta_members').select('user_id,display_name,membership_status,member_type,legal_first_name,legal_last_name,residence_state,student_state').eq('user_id',user.id).maybeSingle()]);
 if(a.error||m.error){status((EN?"Unable to load membership information. Please contact an administrator.":'회원 정보를 조회할 수 없습니다. 관리자에게 문의해 주세요.'),true);return;}
 isAdmin=!!a.data;memberRow=m.data;isMember=isAdmin||m.data?.membership_status==='approved';
 $('message').classList.toggle('community-review-pending',!isMember&&memberRow?.membership_status==='pending');
@@ -93,7 +156,7 @@ $('topicNoticeArea').hidden=!isAdmin;if(!isAdmin)$('topicIsNotice').checked=fals
 
 if(!isMember){if(!memberRow){show('verifyArea',true);status((EN?"Choose your member type to get verified.":'PTA 또는 SPTA를 선택해 회원 인증을 시작해 주세요. / Choose your member type to get verified.'));}
 else status(memberRow.membership_status==='pending'?(EN?"Your application is under review. Access will be available once approved.":'가입 신청을 검토 중입니다. 승인 후 열람할 수 있어요.'):(EN?"Your application was not approved. Please contact an administrator.":'가입 신청이 승인되지 않았습니다. 관리자에게 문의해 주세요.'));return;}
-show('memberArea',true);if(heroApproved)heroApproved.hidden=false;status('');await loadTopics();}
+show('memberArea',true);if(heroApproved)heroApproved.hidden=false;status('');await Promise.all([loadTopics(),refreshUpgradeCard()]);}
 let proofPreviewUrl=null;
 function proofFileChanged(){
  const file=$('studentProof').files[0],preview=$('studentProofPreview');
@@ -107,7 +170,7 @@ function proofFileChanged(){
 function applicantTypeChanged(){
  const student=$('memberType').value==='SPTA';
  show('ptaLicenseFields',!student);show('sptaFields',student);
- $('licenseState').required=!student;$('studentState').required=student;
+ $('licenseState').required=!student;$('ptaResidenceState').required=!student;$('licenseNumber').required=!student;$('studentState').required=student;
  $('studentSchool').required=student;$('studentProgram').required=student;$('studentProof').required=student;
 }
 let confirmedNickname='';
@@ -144,6 +207,8 @@ async function apply(event){
   legal_last_name:$('legalLastName').value.trim(),
   license_state:student?null:$('licenseState').value,
   student_state:student?$('studentState').value:null,
+  residence_state:student?$('studentState').value:$('ptaResidenceState').value,
+  student_expected_graduation:student&&/^\d{4}-\d{2}$/.test($('studentExpectedGraduation').value)?$('studentExpectedGraduation').value+'-01':null,
   license_number:student?null:($('licenseNumber').value.trim()||null),
   statement:$('statement').value.trim(),
   member_type:student?'SPTA':'PTA',
@@ -154,10 +219,11 @@ async function apply(event){
  };
  if(!payload.legal_first_name||!payload.legal_last_name){status((EN?"Enter your legal name.":'Legal Name을 입력해 주세요.'),true);return;}
  if(!student&&!states.includes(payload.license_state)){status((EN?"Select your PTA state of licensure.":'PTA 면허 발급 주를 선택해 주세요.'),true);return;}
+ if(!student&&(!states.includes(payload.residence_state)||!payload.license_number)){status(EN?'Select your current state and enter your PTA license number.':'현재 거주 주와 PTA 면허번호를 입력해 주세요.',true);return;}
  if(student&&!states.includes(payload.student_state)){status((EN?"Select your current state.":'현재 거주하는 주(State)를 선택해 주세요. / Select your current state.'),true);$('studentState').focus();return;}
- if(payload.display_name.length<2||payload.display_name.length>40){status('Nickname must be 2–40 characters.',true);return;}
- if(!isAdmin&&window.TYC_NicknameRules?.isReserved(payload.display_name)){status(window.TYC_NicknameRules.message,true);return;}
- if(confirmedNickname!==payload.display_name && !(await checkNickname())){status((EN?"Please choose an available nickname first.":'Please choose an available nickname first. / 닉네임 중복 확인을 해주세요.'),true);return;}
+ if(!upgradeMode&&(payload.display_name.length<2||payload.display_name.length>40)){status('Nickname must be 2–40 characters.',true);return;}
+ if(!upgradeMode&&!isAdmin&&window.TYC_NicknameRules?.isReserved(payload.display_name)){status(window.TYC_NicknameRules.message,true);return;}
+ if(!upgradeMode&&confirmedNickname!==payload.display_name && !(await checkNickname())){status((EN?"Please choose an available nickname first.":'Please choose an available nickname first. / 닉네임 중복 확인을 해주세요.'),true);return;}
  if(student&&(!payload.student_school||!payload.student_program)){status((EN?"Enter your school and PTA program.":'학교명과 PTA 프로그램명을 입력해 주세요.'),true);return;}
  const accepted={'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif'};
  if(student&&(!file||!accepted[file.type]||!file.size||file.size>5242880)){status((EN?"Upload enrollment proof (PDF, JPG, PNG or WebP, up to 5 MB).":'SPTA 재학 증빙 PDF/JPG/PNG/WebP 파일(5MB 이하)을 첨부해 주세요.'),true);return;}
@@ -171,10 +237,10 @@ async function apply(event){
    if(r.error)throw r.error;
    payload.student_proof_path=uploaded;
   }
-  const r=await db.from('pta_members').insert(payload).select('user_id');
+  const r=upgradeMode?await db.from('pta_license_upgrades').insert({user_id:user.id,legal_first_name:payload.legal_first_name,legal_last_name:payload.legal_last_name,license_state:payload.license_state,residence_state:payload.residence_state,license_number:payload.license_number,statement:payload.statement}):await db.from('pta_members').insert(payload).select('user_id');
   if(r.error)throw r.error;
   uploaded=null;
-  await refresh();
+  const wasUpgrade=upgradeMode;await refresh();if(wasUpgrade)status(EN?'PTA license verification submitted. Your SPTA membership stays active until approval.':'PTA 면허 인증을 신청했습니다. 승인 전까지 SPTA 자격은 유지됩니다.');
  }catch(error){
   if(uploaded)await db.storage.from('tyc-student-verification').remove([uploaded]);
   status((EN?"Application failed: ":'가입 신청 실패: ')+errorMessage(error),true);
@@ -287,13 +353,105 @@ function honorBadge(topic){
  const label=make('span','community-hall-badge','🏆 HALL OF FAME · PINNED UNTIL '+until);
  return label;
 }
+
+const STUDY_CATEGORY='Study Materials';
+const studySubjects=['Anatomy','Kinesiology','Musculoskeletal','Neurology','Cardiopulmonary','Pathology','Therapeutic Exercise','Modalities','NPTE Prep','Others'];
+const studyTypes=['Study Notes','PDF / Documents','Images','Videos','Quiz','Links / Other'];
+const studyBucket='tyc-study-materials';
+let composeStudyPicker=null,studySubjectFilter='',studyTypeFilter='',studyFilterPanel=null;
+function studySelect(values,placeholder){
+ const s=make('select');const all=make('option','',placeholder);all.value='';s.append(all);
+ for(const v of values){const o=make('option','',v);o.value=v;s.append(o);}
+ return s;
+}
+function mountStudyPicker(category,initial={}){
+ const field=make('fieldset','community-study-fields');
+ const subject=studySelect(studySubjects,EN?'Select a subject':'과목 선택'),type=studySelect(studyTypes,EN?'Select material type':'자료 유형 선택');
+ subject.value=initial.study_subject||'';type.value=initial.study_type||'';
+ const row=make('div','community-study-fields-row');
+ const sl=make('label','',EN?'Subject':'Subject / 과목'),tl=make('label','',EN?'Material type':'Material type / 자료 유형');
+ sl.append(subject);tl.append(type);row.append(sl,tl);
+ const desc=make('p','community-study-guide',EN?'Share your own notes, original practice questions, or materials you have permission to share. Do not upload copyrighted course slides, textbooks, actual NPTE/PEAT questions, or patient identifiers.':'직접 만든 학습 노트, 연습문제 또는 공유 허가를 받은 자료만 올려 주세요. 저작권이 있는 강의 자료·교재, 실제 NPTE/PEAT 문항 및 환자 식별 정보는 올리지 마세요.');
+ const file=make('input');file.type='file';file.multiple=true;file.accept='.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+ const fl=make('label','',EN?'Attach PDF / DOCX (optional)':'PDF / DOCX 첨부 (선택)');fl.append(file);
+ const hint=make('small','',EN?'Up to 5 files, 15 MB each. Members-only downloads. Use the existing editor for images and video links.':'최대 5개, 파일당 15MB. 승인 회원 전용 다운로드입니다. 이미지 및 영상 링크는 기존 본문 편집기를 사용하세요.');
+ const list=make('div','community-study-file-list'),msg=make('p','community-study-file-message');msg.setAttribute('role','status');
+ let entries=(Array.isArray(initial.study_files)?initial.study_files:[]).map(f=>({name:f.name,path:f.path})),locked=false;
+ const canUpload=!initial.author_id||initial.author_id===user?.id;
+ function redraw(){
+  list.replaceChildren();
+  for(const item of entries){const line=make('div','community-study-file');line.append(make('span','',item.name));const rm=make('button','',EN?'Remove':'삭제');rm.type='button';rm.disabled=locked;rm.onclick=()=>{entries=entries.filter(x=>x!==item);redraw();};line.append(rm);list.append(line);}
+ }
+ function sync(){const active=category.value===STUDY_CATEGORY;field.hidden=!active;field.disabled=!active||locked;subject.required=type.required=active;file.disabled=!canUpload||locked;fl.hidden=!canUpload;}
+ file.addEventListener('change',()=>{
+  msg.textContent='';const rejected=[];
+  for(const f of Array.from(file.files||[])){
+   const ext=f.name.toLowerCase().split('.').pop();const mime=ext==='pdf'?'application/pdf':ext==='docx'?'application/vnd.openxmlformats-officedocument.wordprocessingml.document':'';
+   if(!mime||(f.type&&f.type!==mime&&f.type!=='application/octet-stream')||f.size<=0||f.size>15728640||entries.length>=5){rejected.push(f.name);continue;}
+   entries.push({name:f.name.slice(0,160),file:f,ext,mime});
+  }
+  file.value='';if(rejected.length)msg.textContent=(EN?'Unsupported file or limit exceeded: ':'지원하지 않는 형식 또는 용량·개수 초과: ')+rejected.join(', ');redraw();
+ });
+ field.append(row,desc,fl,hint,list,msg);category.closest('label').insertAdjacentElement('afterend',field);
+ category.addEventListener('change',sync);redraw();sync();
+ return {sync,reset(){entries=[];subject.value='';type.value='';file.value='';msg.textContent='';redraw();sync();},async payload(){
+  if(category.value!==STUDY_CATEGORY)return {study_subject:null,study_type:null,study_files:[]};
+  if(!subject.value||!type.value)throw Error(EN?'Choose a study subject and material type.':'과목과 자료 유형을 선택해 주세요.');
+  const values={study_subject:subject.value,study_type:type.value};locked=true;sync();redraw();
+  try{
+   for(const item of entries){if(item.path)continue;msg.textContent=(EN?'Uploading: ':'업로드 중: ')+item.name;
+    const path=user.id+'/'+crypto.randomUUID()+'.'+item.ext;
+    const result=await db.storage.from(studyBucket).upload(path,item.file,{contentType:item.mime,upsert:false});
+    if(result.error)throw result.error;item.path=path;
+   }
+   msg.textContent='';return {...values,study_files:entries.map(({name,path})=>({name,path}))};
+  }finally{locked=false;sync();redraw();}
+ }};
+}
+function renderStudyFilters(cat){
+ if(!studyFilterPanel){
+  const panel=make('section','community-study-panel');panel.setAttribute('aria-label','Study Materials filters');
+  const head=make('div','community-study-heading');head.append(make('strong','','Study Materials'),make('span','',EN?'Share knowledge. Study together. Grow together.':'공부자료를 나누고 함께 성장하는 공간입니다.'));
+  const subjects=make('div','community-study-subjects');subjects.setAttribute('aria-label','Study subjects');
+  for(const v of ['',...studySubjects]){const b=make('button','community-study-chip',v||'All');b.type='button';b.dataset.subject=v;b.onclick=()=>{studySubjectFilter=v;renderTopics();};subjects.append(b);}
+  const type=studySelect(studyTypes,EN?'All material types':'모든 자료 유형');type.setAttribute('aria-label',EN?'Filter by material type':'자료 유형 필터');type.onchange=()=>{studyTypeFilter=type.value;renderTopics();};
+  panel.append(head,subjects,type);$('community-category-tabs').closest('.community-compact-category-row').insertAdjacentElement('afterend',panel);studyFilterPanel=panel;
+ }
+ studyFilterPanel.hidden=cat!==STUDY_CATEGORY;
+ if(cat!==STUDY_CATEGORY){studySubjectFilter='';studyTypeFilter='';}
+ studyFilterPanel.querySelectorAll('[data-subject]').forEach(b=>{const active=b.dataset.subject===studySubjectFilter;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+ studyFilterPanel.querySelector('select').value=studyTypeFilter;
+}
+function studyMatches(t,cat){return cat!==STUDY_CATEGORY||t.is_notice||((!studySubjectFilter||t.study_subject===studySubjectFilter)&&(!studyTypeFilter||t.study_type===studyTypeFilter));}
+function studyTags(topic){
+ if(topic.category!==STUDY_CATEGORY||(!topic.study_subject&&!topic.study_type))return null;
+ const tags=make('span','community-study-tags');
+ for(const [kind,value] of [['subject',topic.study_subject],['type',topic.study_type]]){if(!value)continue;const tag=make('span','',value);tag.dataset.studyKind=kind;tag.dataset.studyValue=value;tags.append(tag);}
+ if(Array.isArray(topic.study_files)&&topic.study_files.length)tags.append(make('span','community-study-file-count','↓ '+topic.study_files.length+' '+(EN?'file(s)':'파일')));
+ return tags;
+}
+function showStudyFiles(topic){
+ const body=$('detailBody');body.parentElement.querySelector('.community-study-downloads')?.remove();
+ if(topic.category!==STUDY_CATEGORY||!Array.isArray(topic.study_files)||!topic.study_files.length||topic.is_hidden||topic.is_deleted)return;
+ const section=make('section','community-study-downloads');section.append(make('strong','',EN?'Study attachments':'Study attachments / 학습자료 다운로드'));
+ for(const item of topic.study_files){
+  if(typeof item.path!=='string'||typeof item.name!=='string')continue;
+  const row=make('div','community-study-download');row.append(make('span','',item.name));const b=make('button','',EN?'Download':'다운로드');b.type='button';
+  b.onclick=async()=>{b.disabled=true;try{const {data,error}=await db.storage.from(studyBucket).download(item.path);if(error)throw error;
+    const url=URL.createObjectURL(data),a=make('a');a.href=url;a.download=item.name;a.style.display='none';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+   }catch(err){status((EN?'Download failed: ':'다운로드 실패: ')+errorMessage(err),true);}finally{b.disabled=false;}};
+  row.append(b);section.append(row);
+ }
+ body.insertAdjacentElement('afterend',section);
+}
+
 function categoryTabs(){
  const bar=$('community-category-tabs');if(!bar)return;
  const previousScroll=bar.scrollLeft;
  const focused=document.activeElement?.closest?.('#community-category-tabs button')?.dataset.tabKey;
  bar.replaceChildren();
  const currentSort=$('topicSort').value,currentCategory=$('filter').value;
- const visible=topics.filter(t=>isAdmin||(!t.is_hidden&&!t.is_deleted));
+ const visible=topics.filter(t=>isAdmin||(!t.is_hidden&&!t.is_deleted&&!noticeExpired(t)));const rankable=visible.filter(t=>!t.is_notice&&!t.is_hidden&&!t.is_deleted);
  function ranking(item){
   const active=currentSort===item.id&&currentCategory==='';
   const b=make('button','community-category-tab community-ranking-tab community-ranking-'+item.id+(active?' active':''));
@@ -306,19 +464,19 @@ function categoryTabs(){
   b.onclick=()=>{$('filter').value='';$('topicSort').value=item.id;renderTopics();};
   bar.append(b);
  }
- ranking({id:'liked',name:'Most Liked',icon:'♥',count:visible.filter(t=>Number(weekly(t.id).week_likes||0)>0).length});
- ranking({id:'popular',name:'Most Viewed',icon:'👑',count:visible.filter(t=>Number(weekly(t.id).week_views||0)>0).length});
+ ranking({id:'liked',name:'Most Liked',icon:'♥',count:rankable.filter(t=>Number(weekly(t.id).week_likes||0)>0).length});
+ ranking({id:'popular',name:'Most Viewed',icon:'👑',count:rankable.filter(t=>Number(weekly(t.id).week_views||0)>0).length});
  for(const opt of $('filter').options){
   const value=opt.value;
   const active=currentCategory===value&&(value!==''||!['popular','liked','hall'].includes(currentSort));
   const b=make('button','community-category-tab'+(active?' active':''),value||'ALL');
   b.type='button';b.dataset.tabKey='category:'+value;b.setAttribute('aria-pressed',String(active));
-  const n=value?visible.filter(t=>t.category===value).length:visible.length;
+  const n=visible.filter(t=>(!value||t.category===value)&&noticeVisible(t,value,'newest')).length;
   b.append(make('span','',String(n)));
   b.onclick=()=>{$('filter').value=value;$('topicSort').value='newest';renderTopics();};
   bar.append(b);
  }
- ranking({id:'hall',name:'Hall of Fame',icon:'🏆',count:visible.filter(t=>honorActive(t.id)).length});
+ ranking({id:'hall',name:'Hall of Fame',icon:'🏆',count:rankable.filter(t=>honorActive(t.id)).length});
  bar.scrollLeft=previousScroll;
  if(focused){const next=Array.from(bar.querySelectorAll('button')).find(b=>b.dataset.tabKey===focused);next?.focus({preventScroll:true});}
 }
@@ -332,7 +490,7 @@ async function loadReplyCounts(){
     replyCountMap=new Map();
   }
 }
-async function loadTopics(){if(!isMember)return;const [r]=await Promise.all([db.from('pta_topics').select('id,author_id,category,title,body,created_at,is_hidden,is_deleted,edited_at,post_number,community_post_number,is_notice,is_exam_pass,show_siren_badge,public_preview_enabled,public_preview_text,community_language').in('community_language',[communityLanguage,'both']).order('created_at',{ascending:false}),loadMemberNames()]);if(r.error){status((EN?"Could not load discussions: ":'토론을 불러올 수 없습니다: ')+errorMessage(r.error),true);return;}topics=r.data||[];await Promise.all([loadBookmarks(),loadWeeklyStats(),loadReplyCounts()]);renderTopics();
+async function loadTopics(){if(!isMember)return;const [r]=await Promise.all([db.from('pta_topics').select('id,author_id,category,title,body,created_at,is_hidden,is_deleted,edited_at,post_number,community_post_number,is_notice,is_exam_pass,show_siren_badge,public_preview_enabled,public_preview_text,community_language,notice_duration,notice_published_at,notice_expires_at,study_subject,study_type,study_files').in('community_language',[communityLanguage,'both']).order('created_at',{ascending:false}),loadMemberNames()]);if(r.error){status((EN?"Could not load discussions: ":'토론을 불러올 수 없습니다: ')+errorMessage(r.error),true);return;}topics=r.data||[];await Promise.all([loadBookmarks(),loadWeeklyStats(),loadReplyCounts()]);renderTopics();
 if(window.TYC_Views){try{topicViewMap=await window.TYC_Views.counts('community',topics.map(t=>t.id));renderTopics()}catch(error){console.warn('Community view counts unavailable',error)}}
 const deepId=new URLSearchParams(location.search).get('topic');
 if(deepId&&/^[0-9a-f-]{36}$/i.test(deepId)){
@@ -364,11 +522,12 @@ function renderTopics(){
   show('detail',false);$('topics').classList.remove('hidden');
   $('topics').closest('.community-discussions')?.classList.remove('community-reading-mode');
   const root=$('topics'),q=$('search').value.toLowerCase().trim(),cat=$('filter').value;
+  renderStudyFilters(cat);
   if(!root){status((EN?"Could not find the discussion list. Please refresh.":'게시글 목록을 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.'),true);return;}
   root.replaceChildren();
-  const selected=topics.filter(t=>(isAdmin||(!t.is_hidden&&!t.is_deleted))&&(!cat||t.category===cat)&&(!q||`${t.title} ${t.body}`.toLowerCase().includes(q))&&(!$('savedOnly').checked||bookmarks.has(t.id)));
   const sort=$('topicSort').value;
-  if(sort==='hall')selected.splice(0,selected.length,...selected.filter(t=>t.is_notice||honorActive(t.id)));
+  const selected=topics.filter(t=>(isAdmin||(!t.is_hidden&&!t.is_deleted&&!noticeExpired(t)))&&noticeVisible(t,cat,sort)&&(!cat||t.category===cat)&&studyMatches(t,cat)&&(!q||`${t.title} ${t.body} ${t.study_subject||''} ${t.study_type||''} ${(t.study_files||[]).map(f=>f.name).join(' ')}`.toLowerCase().includes(q))&&(!$('savedOnly').checked||bookmarks.has(t.id)));
+  if(sort==='hall')selected.splice(0,selected.length,...selected.filter(t=>!t.is_notice&&honorActive(t.id)));
  selected.sort((a,b)=>{
   if(!!a.is_notice!==!!b.is_notice)return a.is_notice?-1:1;
   if(a.is_notice&&b.is_notice)return new Date(b.created_at)-new Date(a.created_at);
@@ -380,15 +539,20 @@ function renderTopics(){
   if(sort==='hall')return new Date(weekly(b.id).hall_until)-new Date(weekly(a.id).hall_until);
   return newest();
  });
-  categoryTabs();
-  text('communityTopicCount',selected.length+' TOPICS');
+  categoryTabs();scheduleNoticeRefresh();
+  const notices=selected.filter(t=>t.is_notice),discussionsOnly=selected.filter(t=>!t.is_notice);
+  text('communityTopicCount',discussionsOnly.length+' TOPICS');
   if(!selected.length){root.append(make('p','meta',(EN?"No discussions yet, or no matching results.":'아직 게시글이 없거나 검색 결과가 없습니다.')));return;}
   const heading=make('div','community-board-head');
   for(const label of ['NO.','CATEGORY','DISCUSSION','ID / NAME','POSTED','VIEWS','LIKES'])heading.append(make('span','',label));
   const saveHeading=make('span','community-board-save-heading');
   saveHeading.append(make('span','','SAVE'));
   heading.append(saveHeading);
-  root.append(heading);
+  const noticeBody=notices.length?noticeSection(root,notices.length):null;
+  if(noticeBody){const label=make('div','community-discussion-section-heading');label.append(make('strong','',EN?'COMMUNITY DISCUSSIONS':'COMMUNITY DISCUSSIONS · 게시판'),make('span','',discussionsOnly.length+' TOPICS'));root.append(label);}
+  if(discussionsOnly.length)root.append(heading);
+  const regularBody=make('div','community-regular-discussions');root.append(regularBody);
+  if(!discussionsOnly.length)regularBody.append(make('p','meta',EN?'No discussions yet.':'아직 게시글이 없습니다.'));
   for(const x of selected){
     const wrapper=make('article','topic-entry community-board-row'+(x.is_hidden?' topic-hidden':'')+(honorActive(x.id)?' community-honored-topic':'')+(x.is_notice?' community-notice-row':''));wrapper.dataset.topicId=x.id;
     const postNumber=make('span','community-board-number'+(x.is_notice?' is-notice':''),x.is_notice?'NOTICE':String(x.community_post_number??x.post_number??'—'));
@@ -413,7 +577,7 @@ function renderTopics(){
       headingText.append(badge);
     }
     if(isAdmin&&x.edited_at)headingText.append(make('small','community-board-edited','Edited'));
-    b.append(headingText);
+    b.append(headingText);const materialTags=studyTags(x);if(materialTags)b.append(materialTags);
     // A plain-text excerpt only: never interpret user-authored HTML in a hover preview.
     const excerpt=window.TYC_CommunityRich.plain(x.body).replace(/\s+/g,' ').trim();
     if(excerpt||/data-tyc-(?:path|giphy)/.test(String(x.body))){
@@ -427,7 +591,7 @@ function renderTopics(){
     const author=make('span','community-board-author');const authorName=make('span','',displayName(x.author_id));if(!x.is_deleted){authorName.dataset.tycMember=x.author_id;authorName.tabIndex=0;authorName.setAttribute('role','button');}author.append(authorName);
     const listBadge=verifiedBadge(x.author_id);
     if(listBadge)author.append(' ',listBadge);
-    const posted=make('time','community-board-date',niceDate(x.created_at));posted.dateTime=x.created_at;
+    const posted=make('time','community-board-date');posted.dateTime=x.created_at;posted.title=niceDate(x.created_at);posted.append(make('span','community-date-full',niceDate(x.created_at)),make('span','community-date-short',new Date(x.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})));
     const views=make('div','community-board-views');
     const totalViews=topicViewMap.get(x.id);
     const viewMain=make('span','community-board-metric',totalViews==null?'—':Number(totalViews).toLocaleString('en-US'));
@@ -450,13 +614,14 @@ function renderTopics(){
     toggle.setAttribute('title',(EN?"More actions":'More actions / 설정'));
     const panel=make('div','community-board-menu');
     if(!x.is_deleted&&!x.is_hidden)panel.append(reportButton('topic',x.id));
-    if(isAdmin&&!x.is_deleted){panel.append(noticeActionButton(x));if(x.is_notice)panel.append(sirenActionButton(x));panel.append(topicVisibilityButton(x));}
+    if(isAdmin&&!x.is_deleted){panel.append(noticeActionButton(x));if(x.is_notice)panel.append(noticeScheduleAction(x),sirenActionButton(x));panel.append(topicVisibilityButton(x));}
     if(isAdmin&&x.is_deleted)panel.append(topicRestoreButton(x),topicPermanentDeleteButton(x));
     if(!x.is_deleted&&(isAdmin||x.author_id===user?.id))panel.append(topicOwnerActions(x));
     actions.append(toggle,panel);
     controls.append(actions);
-    wrapper.append(postNumber,category,b,author,posted,views,likes,controls);
-    root.append(wrapper);
+    const meta=make('div','community-board-mobile-meta');meta.append(author,posted,views,likes);wrapper.append(postNumber,category,b,meta,controls);
+    if(x.is_notice&&isAdmin){const schedule=make('span','community-notice-schedule-label',noticeExpired(x)?'Expired':x.is_hidden?'Hidden':x.notice_duration==='week'?'1 Week':x.notice_duration==='month'?'1 Month':'Permanent');schedule.title=x.notice_expires_at?'Expires '+niceDate(x.notice_expires_at):'Permanent';category.append(schedule);}
+    (x.is_notice?noticeBody:regularBody).append(wrapper);
   }
 }
 function reportButton(type,id){
@@ -497,10 +662,10 @@ async function setTopicNotice(topic,makeNotice){
  const label=makeNotice?'Pin this post as an official notice?':'Remove notice status from this post?';
  if(!confirm(label))return;
  const patch={is_notice:makeNotice,show_siren_badge:makeNotice?!!topic.show_siren_badge:false};if(!makeNotice&&topic.community_language==='both')patch.community_language=communityLanguage;
- const r=await db.from('pta_topics').update(patch).eq('id',topic.id).select('id,is_notice,show_siren_badge,community_language').maybeSingle();
+ const r=await db.from('pta_topics').update(patch).eq('id',topic.id).select('id,is_notice,show_siren_badge,community_language,notice_duration,notice_published_at,notice_expires_at').maybeSingle();
  if(r.error||!r.data){status('Notice update failed: '+(r.error?errorMessage(r.error):'Check administrator permissions'),true);return;}
  topic.is_notice=r.data.is_notice;topic.community_language=r.data.community_language;
- topic.show_siren_badge=r.data.show_siren_badge;
+ topic.show_siren_badge=r.data.show_siren_badge;Object.assign(topic,{notice_duration:r.data.notice_duration,notice_published_at:r.data.notice_published_at,notice_expires_at:r.data.notice_expires_at});
  status(makeNotice?'Official notice published.':'Notice status removed.');
  if(activeTopic?.id===topic.id)openTopic(topic);else renderTopics();
 }
@@ -512,7 +677,7 @@ function topicVisibilityButton(topic){
 }
 function topicOwnerActions(topic){
   const row=make('div','owner-actions');
-  if(topic.author_id===user?.id||(isAdmin&&topic.is_notice)){
+  if(isAdmin||topic.author_id===user?.id){
    const edit=button((EN?"Edit":'Edit / 수정'),()=>editTopic(topic));
    edit.classList.add('topic-edit-action');row.append(edit);
   }
@@ -568,8 +733,48 @@ function createPreviewEditor(checked=false){
  return {wrap,enabled,payload:body=>publicPreviewPayload(enabled.checked,body)};
 }
 // Both the new-post and edit forms use the same persisted rich-text body limit.
+// Intervention subcategories are persisted as the canonical title prefix.
+const interventionTypes=['Therapeutic Exercise','Manual Therapy','Neuromuscular Re-education','Therapeutic Activities','Gait Training','Modalities','Patient Education & HEP','Other'];
+function splitInterventionTitle(value){
+ const title=String(value||'').trim();
+ const type=interventionTypes.find(t=>title.startsWith('['+t+']'));
+ return {type:type||'',title:type?title.slice(type.length+2).trim():title};
+}
+function interventionTitle(type,title){return '['+type+'] '+splitInterventionTitle(title).title;}
+function mountInterventionPicker(category,input,initialTitle=''){
+ const field=make('label','intervention-picker',EN?'Intervention Type':'Intervention Type / 치료 유형');
+ const select=make('select');select.setAttribute('aria-label',EN?'Intervention Type':'Intervention Type / 치료 유형');
+ const placeholder=make('option','',EN?'Select an intervention type':'치료 유형을 선택하세요');placeholder.value='';select.append(placeholder);
+ for(const type of interventionTypes){const o=make('option','',type);o.value=type;select.append(o);}
+ field.append(select);
+ const preview=make('div','intervention-title-preview');preview.setAttribute('aria-live','polite');
+ const guidance=make('small','',EN?'The selected type is automatically added before your title.':'선택한 치료 유형이 제목 앞에 자동으로 추가됩니다.');
+ const example=make('strong','');preview.append(guidance,example);
+ const privacy=make('small','intervention-privacy',EN?'Share treatment approaches within the PT’s plan of care. Do not include patient identifiers.':'PT가 수립한 치료 계획 범위 내에서 치료 방법을 공유해 주세요. 환자 식별 정보는 포함하지 마세요.');
+ preview.append(privacy);
+ category.closest('label').insertAdjacentElement('afterend',field);
+ input.closest('label').insertAdjacentElement('afterend',preview);
+ if(category.value==='Interventions'){const parsed=splitInterventionTitle(initialTitle);select.value=parsed.type;input.value=parsed.title;}
+ function sync(){
+  const active=category.value==='Interventions';field.hidden=preview.hidden=!active;select.disabled=!active;select.required=active;
+  const prefix=active&&select.value?'['+select.value+'] ':'';
+  input.maxLength=150-prefix.length;
+  const entered=active?splitInterventionTitle(input.value).title:input.value.trim();
+  example.textContent=prefix+(entered||(EN?'Your discussion title':'게시글 제목'));
+  input.setCustomValidity(entered.length>input.maxLength?(EN?'Shorten the title to fit the 150-character limit including its intervention type.':'치료 유형을 포함한 제목은 150자 이내여야 합니다.'):'');
+ }
+ function finalTitle(){
+  sync();
+  return category.value==='Interventions'?interventionTitle(select.value,input.value):input.value.trim();
+ }
+ category.addEventListener('change',sync);select.addEventListener('change',sync);input.addEventListener('input',sync);
+ input.form?.addEventListener('reset',()=>queueMicrotask(sync));
+ sync();return {sync,finalTitle,select};
+}
+let composeInterventionPicker=null;
 function topicBodyValidation(title,html,editor){
- if(Array.from(title.trim()).length<4)return EN?'Enter a title of at least 4 characters.':'제목을 4자 이상 입력해 주세요.';
+ if(Array.from(splitInterventionTitle(title).title).length<4)return EN?'Enter a title of at least 4 characters.':'제목을 4자 이상 입력해 주세요.';
+ if(Array.from(title.trim()).length>150)return EN?'Title must be 150 characters or fewer, including the intervention type.':'치료 유형을 포함한 제목은 150자 이내여야 합니다.';
  if(editor.busy())return EN?'Finish image uploads before saving.':'이미지 업로드를 완료한 후 저장해 주세요.';
  if(!editor.plain()&&!html.includes('data-tyc-path')&&!html.includes('data-tyc-giphy'))return EN?'Enter content or add an image or GIF.':'본문을 입력하거나 이미지 또는 GIF를 추가해 주세요.';
  const length=Array.from(html.trim()).length;
@@ -578,17 +783,44 @@ function topicBodyValidation(title,html,editor){
  return '';
 }
 function editTopic(topic){
-  if(!user||(! (isAdmin&&topic.is_notice)&&topic.author_id!==user.id)||topic.is_deleted)return;
+  if(!user||(!isAdmin&&topic.author_id!==user.id)||topic.is_deleted)return;
   const dialog=make('dialog','edit-topic-dialog');
   const form=make('form','stack');
   const title=make('h2','',(EN?"Edit Discussion":'Edit Discussion / 게시글 수정'));
-  const top=make('div','edit-topic-top');const topActions=make('div','edit-topic-top-actions');
-  const topSave=make('button','btn primary edit-topic-top-save',(EN?"Save Changes":'Save Changes / 수정 완료'));topSave.type='submit';
-  const close=make('button','edit-topic-top-close','×');close.type='button';close.setAttribute('aria-label',(EN?"Close editor":'Close editor / 닫기'));close.onclick=()=>dialog.close();
-  topActions.append(topSave,close);top.append(title,topActions);
+  title.id='communityEditHeading';dialog.setAttribute('aria-labelledby',title.id);
+  const top=make('div','edit-topic-top');
+  const topSave=make('button','topic-compose-button topic-compose-post edit-topic-top-save',EN?'SAVE CHANGES':'SAVE CHANGES');topSave.type='submit';
+  const cancel=make('button','topic-compose-button topic-compose-cancel edit-topic-top-cancel','CANCEL');cancel.type='button';
+  if(!EN){topSave.setAttribute('aria-label','Save Changes / 수정 완료');cancel.setAttribute('aria-label','Cancel / 수정 취소');}
+  top.append(cancel,title,topSave);
+  const discard=make('dialog','edit-topic-discard-dialog');
+  const discardTitle=make('h2','',EN?'Unsaved changes':'저장하지 않은 변경사항');discardTitle.id='communityEditDiscardTitle';
+  const discardMessage=make('p','',EN?'Keep editing, save your changes, or discard them. Your original post will not be deleted.':'계속 수정하거나 변경사항을 저장 또는 취소할 수 있습니다. 기존 게시글은 삭제되지 않습니다.');discardMessage.id='communityEditDiscardDescription';
+  discard.setAttribute('aria-labelledby',discardTitle.id);discard.setAttribute('aria-describedby',discardMessage.id);
+  const discardActions=make('div','topic-discard-actions');
+  const savePrompt=make('button','topic-compose-button topic-compose-post','SAVE CHANGES');savePrompt.type='button';
+  const discardPrompt=make('button','topic-compose-button topic-compose-cancel',EN?'DISCARD CHANGES':'수정사항 버리기');discardPrompt.type='button';
+  const keep=make('button','topic-discard-keep',EN?'Keep editing':'계속 수정하기');keep.type='button';keep.autofocus=true;
+  discardActions.append(savePrompt,discardPrompt);discard.append(discardTitle,discardMessage,discardActions,keep);
+  let outsidePressed=false,saving=false;
+  function askDismiss(){
+   if(saving||!dialog.open||discard.open)return;
+   if(body?.busy()){note.textContent=EN?'Please wait for image uploads to finish.':'이미지 업로드가 끝날 때까지 기다려 주세요.';note.scrollIntoView({block:'center'});return;}
+   discard.showModal();
+  }
+  function outside(e){const r=dialog.getBoundingClientRect();return e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom);}
+  cancel.onclick=askDismiss;
+  dialog.addEventListener('cancel',e=>{e.preventDefault();askDismiss();});
+  dialog.addEventListener('pointerdown',e=>{outsidePressed=e.button===0&&outside(e);});
+  dialog.addEventListener('pointercancel',()=>{outsidePressed=false;});
+  dialog.addEventListener('click',e=>{const dismiss=outsidePressed&&outside(e);outsidePressed=false;if(dismiss)askDismiss();});
+  keep.onclick=()=>discard.close();
+  discard.addEventListener('cancel',e=>{e.preventDefault();discard.close();});
+  discardPrompt.onclick=()=>{if(!saving&&!body?.busy()){discard.close();dialog.close();}};
+  savePrompt.onclick=()=>{if(!saving){discard.close();form.requestSubmit(topSave);}};
   const categoryLabel=make('label','',(EN?"Category":'Category / 카테고리'));
   const category=make('select');
-  for(const name of ['General','PTA Career','PT/PTA School','Compensation & Benefits','License & Exam','CEU','Clinical Discussion','Resources']){
+  for(const name of ['General','PTA Career','PT/PTA School','Study Materials','Compensation & Benefits','License & Exam','CEU','Clinical Discussion','Interventions','Resources']){
     const option=make('option','',name);option.value=name;category.append(option);
   }
   category.value=topic.category;categoryLabel.append(category);
@@ -597,20 +829,21 @@ function editTopic(topic){
   category.onchange=syncExamOption;syncExamOption();
   const titleLabel=make('label','',(EN?"Title":'Title / 제목'));const titleInput=make('input');
   titleInput.required=true;titleInput.minLength=4;titleInput.maxLength=150;titleInput.value=topic.title;titleLabel.append(titleInput);
-  const bodyLabel=make('div','community-compose-field');const bodyName=make('label','',(EN?"Content":'Content / 내용'));const bodyHost=make('div');bodyLabel.append(bodyName,bodyHost);const body=window.TYC_CommunityRich.mount(bodyHost,topic.body,db,user);
+  const bodyLabel=make('div','community-compose-field');const bodyName=make('label','',(EN?"Content":'Content / 내용'));const bodyHost=make('div');bodyLabel.append(bodyName,bodyHost);let body;
   const previewEditor=createPreviewEditor(topic.public_preview_enabled);
   const destination=isAdmin&&topic.is_notice?noticeDestinationControl(topic.community_language):null;
-  const actions=make('div','actions');const save=make('button','btn primary',(EN?"Save Changes":'Save Changes / 저장'));save.type='submit';
-  const cancel=button((EN?"Cancel":'Cancel / 취소'),()=>dialog.close());actions.append(save,cancel);
-  const note=make('p','meta');note.setAttribute('role','status');form.append(top,categoryLabel,examOption.wrap,titleLabel);if(destination)form.append(destination.wrap);form.append(bodyLabel,previewEditor.wrap,actions,note);
+  // The sticky header provides cancel and save; no duplicate footer.
+  const note=make('p','meta');note.setAttribute('role','status');form.append(top,categoryLabel,examOption.wrap,titleLabel);const interventionPicker=mountInterventionPicker(category,titleInput,topic.title);const studyPicker=mountStudyPicker(category,topic);if(destination)form.append(destination.wrap);form.append(bodyLabel,previewEditor.wrap,note);
   form.onsubmit=async e=>{
-    e.preventDefault();if(save.disabled||!form.reportValidity())return;
-    const newTitle=titleInput.value.trim(),newBody=body.value();
-    const validation=topicBodyValidation(newTitle,newBody,body);if(validation){note.textContent=validation;return;}
-    save.disabled=topSave.disabled=true;
+    e.preventDefault();if(saving||topSave.disabled||!form.reportValidity())return;
+    const newTitle=interventionPicker.finalTitle(),newBody=body.value();
+    const validation=topicBodyValidation(newTitle,newBody,body);if(validation){note.textContent=validation;note.scrollIntoView({block:'center'});return;}
+    saving=true;topSave.disabled=cancel.disabled=true;
     const patch={category:category.value,title:newTitle,body:newBody,is_exam_pass:category.value==='License & Exam'&&examOption.box.checked,...previewEditor.payload(newBody)};if(destination)patch.community_language=destination.select.value;
-    let query=db.from('pta_topics').update(patch).eq('id',topic.id).eq('is_deleted',false);if(!(isAdmin&&topic.is_notice))query=query.eq('author_id',user.id);const r=await query.select('id,community_language');
-    if(r.error||!r.data?.length){note.textContent=(EN?"Edit failed: ":'수정 실패: ')+(r.error?errorMessage(r.error):(EN?"Check your editing permission.":'수정 권한을 확인해 주세요.'));save.disabled=topSave.disabled=false;return;}
+    let r;
+    try{Object.assign(patch,await studyPicker.payload());let query=db.from('pta_topics').update(patch).eq('id',topic.id).eq('is_deleted',false);if(!isAdmin)query=query.eq('author_id',user.id);r=await query.select('id,community_language');}
+    catch(err){r={error:err};}
+    if(r.error||!r.data?.length){note.textContent=(EN?"Edit failed: ":'수정 실패: ')+(r.error?errorMessage(r.error):(EN?"Check your editing permission.":'수정 권한을 확인해 주세요.'));saving=false;topSave.disabled=cancel.disabled=false;note.scrollIntoView({block:'center'});return;}
     dialog.close();
     const target=r.data[0].community_language;if(destination&&target!==communityLanguage&&target!=='both'){const u=new URL(location.href);u.searchParams.delete('topic');history.replaceState(null,'',u);await loadTopics();status((EN?'Notice moved to ':'공지를 다음 게시판으로 이동했습니다: ')+noticeDestinationLabel(target));return;}
     status((EN?"Discussion updated.":'게시글을 수정했습니다.'));
@@ -619,7 +852,23 @@ function editTopic(topic){
     if(updatedTopic)await openTopic(updatedTopic);
     else status((EN?"Saved, but the discussion could not reopen. Refresh the list.":'게시글은 저장되었지만 상세 화면을 다시 열지 못했습니다. 목록을 새로고침해 주세요.'),true);
   };
-  dialog.append(form);document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
+  dialog.append(form);document.body.append(dialog,discard);body=window.TYC_CommunityRich.mount(bodyHost,topic.body,db,user);
+  const toolbar=bodyHost.querySelector('.community-rich-toolbar');
+  if(toolbar){
+    toolbar.id='communityEditFormattingTools';
+    const toggle=make('button','edit-format-toggle');toggle.type='button';
+    toggle.setAttribute('aria-controls',toolbar.id);
+    const setTools=expanded=>{
+      toolbar.hidden=!expanded;
+      toggle.setAttribute('aria-expanded',String(expanded));
+      toggle.textContent=expanded?(EN?'Formatting tools  ▴':'편집 도구 접기  ▴'):(EN?'Formatting tools  ▾':'편집 도구 펼치기  ▾');
+    };
+    toolbar.before(toggle);
+    setTools(!window.matchMedia('(max-width: 760px)').matches);
+    toggle.addEventListener('pointerdown',e=>e.preventDefault());
+    toggle.addEventListener('click',()=>setTools(toolbar.hidden));
+  }
+  dialog.addEventListener('close',()=>{if(discard.open)discard.close();discard.remove();dialog.remove();},{once:true});dialog.showModal();
 }
 async function deleteTopic(topic){
   if(!user||topic.is_deleted||(!isAdmin&&topic.author_id!==user.id))return;
@@ -645,17 +894,17 @@ async function setTopicVisibility(topic,hidden){
     ? (EN?"Hide this discussion and its replies from members? It can be restored later.":'이 게시글을 숨길까요? 일반 회원에게는 보이지 않지만 글과 댓글은 그대로 보관되며 다시 공개할 수 있습니다.')
     : (EN?"Make this discussion and its replies visible again?":'이 게시글을 다시 공개할까요? 글과 댓글이 회원들에게 다시 표시됩니다.');
   if(!confirm(question))return;
-  const r=await db.from('pta_topics').update({is_hidden:hidden}).eq('id',topic.id).select('id,is_hidden').maybeSingle();
+  const r=await db.from('pta_topics').update({is_hidden:hidden}).eq('id',topic.id).select('id,is_hidden,notice_duration,notice_published_at,notice_expires_at').maybeSingle();
   if(r.error){status((EN?"Could not change discussion visibility: ":'게시글 상태 변경 실패: ')+errorMessage(r.error),true);return;}
   if(!r.data){status((EN?"Could not change discussion visibility. Check administrator permissions.":'게시글을 변경하지 못했습니다. Supabase 관리자 권한과 SQL 정책을 확인해 주세요.'),true);return;}
-  topic.is_hidden=r.data.is_hidden;
+  Object.assign(topic,r.data);
   status(hidden?(EN?"Discussion hidden. It can be restored anytime.":'게시글을 숨겼습니다. 언제든 다시 공개할 수 있습니다.'):(EN?"Discussion is visible again.":'게시글을 다시 공개했습니다.'));
   if(activeTopic?.id===topic.id){
     openTopic(topic);
   }else renderTopics();
 }
 async function openTopic(x,addHistory=false){
-  if((x.is_hidden||x.is_deleted)&&!isAdmin){status((EN?"This discussion is unavailable.":'열람할 수 없는 게시글입니다.'),true);return;}
+  if((x.is_hidden||x.is_deleted||noticeExpired(x))&&!isAdmin){status((EN?"This discussion is unavailable.":'열람할 수 없는 게시글입니다.'),true);return;}
   if(addHistory)pushTopicRoute(x.id);
   activeTopic=x;
   const discussions=$('topics').closest('.community-discussions');
@@ -691,22 +940,34 @@ async function openTopic(x,addHistory=false){
    link.href='discussion.html?id='+encodeURIComponent(x.id);
    $('detailTitle').insertAdjacentElement('afterend',link);
   }
-  text('detailMeta',`${x.is_notice?'NOTICE':'#'+(x.community_post_number??x.post_number)} · ${x.category} · `);const detailName=make('span','',displayName(x.author_id));if(!x.is_deleted){detailName.dataset.tycMember=x.author_id;detailName.tabIndex=0;detailName.setAttribute('role','button');}$('detailMeta').append(detailName);
+  const meta=$('detailMeta');meta.replaceChildren();
+  const classification=make('span','topic-meta-classification');
+  classification.append(make('span','topic-meta-number',x.is_notice?'NOTICE':'#'+(x.community_post_number??x.post_number)),document.createTextNode(' · '),make('span','topic-meta-category',x.category));
+  const author=make('span','topic-meta-author');
+  const detailName=make('span','',displayName(x.author_id));if(!x.is_deleted){detailName.dataset.tycMember=x.author_id;detailName.tabIndex=0;detailName.setAttribute('role','button');}author.append(detailName);
+  meta.append(classification,make('span','topic-meta-separator',' · '),author);
   const detailBadge=verifiedBadge(x.author_id);
-  if(detailBadge)$('detailMeta').append(' ',detailBadge);
-  $('detailMeta').append(document.createTextNode(` · ${niceDate(x.created_at)}${isAdmin&&x.edited_at?' · (Edited)':''}${x.is_deleted?(EN?" · Deleted":' · Deleted / 삭제됨'):x.is_hidden?(EN?" · Hidden":' · Hidden / 숨김'):''}`));
-  window.TYC_CommunityRich.render($('detailBody'),x.body,db);const oldNotice=$('detail').querySelector('.topic-detail-notice');if(oldNotice)oldNotice.remove();const priorLike=$('detail').querySelector('.topic-detail-like');if(priorLike)priorLike.remove();const priorHonor=$('detail').querySelector('.topic-detail-honor');if(priorHonor)priorHonor.remove();if(honorActive(x.id)){const badge=honorBadge(x);badge.classList.add('topic-detail-honor');$('detailMeta').insertAdjacentElement('beforebegin',badge);}if(!x.is_hidden&&!x.is_deleted)$('detailMeta').insertAdjacentElement('afterend',likeButton(x,true));const priorBookmark=$('detail').querySelector('.topic-detail-bookmark');if(priorBookmark)priorBookmark.remove();if(!x.is_hidden&&!x.is_deleted){$('detailMeta').insertAdjacentElement('afterend',bookmarkButton(x,true));}let viewEl=$('detail').querySelector('.tyc-topic-detail-views');if(!viewEl){viewEl=make('span','tyc-view-count tyc-view-count-detail tyc-topic-detail-views');$('detailMeta').insertAdjacentElement('afterend',viewEl)}viewEl.textContent=window.TYC_Views?.label(topicViewMap.get(x.id))||'— views';if(window.TYC_Views)window.TYC_Views.record('community',x.id).then(n=>{if(n!==null){topicViewMap.set(x.id,n);if(activeTopic?.id===x.id)viewEl.textContent=window.TYC_Views.label(n)}});if(!x.is_hidden&&!x.is_deleted)db.rpc('pta_track_weekly_topic_view',{p_topic_id:x.id}).then(({error})=>{if(error)console.warn('Weekly view recording unavailable',error.message);});
+  if(detailBadge)author.append(' ',detailBadge);
+  meta.append(make('span','topic-meta-separator',' · '),make('span','topic-meta-date',`${niceDate(x.created_at)}${isAdmin&&x.edited_at?' · (Edited)':''}${x.is_deleted?(EN?" · Deleted":' · Deleted / 삭제됨'):x.is_hidden?(EN?" · Hidden":' · Hidden / 숨김'):''}`));
+  window.TYC_CommunityRich.render($('detailBody'),x.body,db);showStudyFiles(x);const priorStudyTags=$('detailMeta').querySelector('.community-study-tags');if(priorStudyTags)priorStudyTags.remove();const materialTags=studyTags(x);if(materialTags)$('detailMeta').append(' ',materialTags);const oldNotice=$('detail').querySelector('.topic-detail-notice');if(oldNotice)oldNotice.remove();const priorLike=$('detail').querySelector('.topic-detail-like');if(priorLike)priorLike.remove();const priorHonor=$('detail').querySelector('.topic-detail-honor');if(priorHonor)priorHonor.remove();if(honorActive(x.id)){const badge=honorBadge(x);badge.classList.add('topic-detail-honor');$('detailMeta').insertAdjacentElement('beforebegin',badge);}if(!x.is_hidden&&!x.is_deleted)$('detailMeta').insertAdjacentElement('afterend',likeButton(x,true));const priorBookmark=$('detail').querySelector('.topic-detail-bookmark');if(priorBookmark)priorBookmark.remove();if(!x.is_hidden&&!x.is_deleted){$('detailMeta').insertAdjacentElement('afterend',bookmarkButton(x,true));}let viewEl=$('detail').querySelector('.tyc-topic-detail-views');if(!viewEl){viewEl=make('span','tyc-view-count tyc-view-count-detail tyc-topic-detail-views');$('detailMeta').insertAdjacentElement('afterend',viewEl)}viewEl.textContent=window.TYC_Views?.label(topicViewMap.get(x.id))||'— views';if(window.TYC_Views)window.TYC_Views.record('community',x.id).then(n=>{if(n!==null){topicViewMap.set(x.id,n);if(activeTopic?.id===x.id)viewEl.textContent=window.TYC_Views.label(n)}});if(!x.is_hidden&&!x.is_deleted)db.rpc('pta_track_weekly_topic_view',{p_topic_id:x.id}).then(({error})=>{if(error)console.warn('Weekly view recording unavailable',error.message);});
   // Insert the moderation control without changing community.html.
   const detail=$('detail'),old=detail.querySelector('.topic-detail-visibility');if(old)old.remove();const oldReport=detail.querySelector('.topic-detail-report');if(oldReport)oldReport.remove();
   if(!x.is_hidden&&!x.is_deleted){const report=reportButton('topic',x.id);report.classList.add('topic-detail-report');$('detailBody').insertAdjacentElement('afterend',report);}
   if(isAdmin){const action=x.is_deleted?topicRestoreButton(x):topicVisibilityButton(x);action.classList.add('topic-detail-visibility');
-    const body=$('detailBody');body.insertAdjacentElement('afterend',action);const oldDelete=detail.querySelector('.topic-detail-permanent-delete');if(oldDelete)oldDelete.remove();if(x.is_deleted){const hardDelete=topicPermanentDeleteButton(x);hardDelete.classList.add('topic-detail-permanent-delete');body.insertAdjacentElement('afterend',hardDelete);}const oldNoticeAction=detail.querySelector('.topic-detail-notice-action');if(oldNoticeAction)oldNoticeAction.remove();const oldSirenAction=detail.querySelector('.topic-detail-siren-action');if(oldSirenAction)oldSirenAction.remove();if(!x.is_deleted){const notice=noticeActionButton(x);notice.classList.add('topic-detail-notice-action');body.insertAdjacentElement('afterend',notice);if(x.is_notice){const siren=sirenActionButton(x);siren.classList.add('topic-detail-siren-action');body.insertAdjacentElement('afterend',siren);}}}
+    const body=$('detailBody');body.insertAdjacentElement('afterend',action);const oldDelete=detail.querySelector('.topic-detail-permanent-delete');if(oldDelete)oldDelete.remove();if(x.is_deleted){const hardDelete=topicPermanentDeleteButton(x);hardDelete.classList.add('topic-detail-permanent-delete');body.insertAdjacentElement('afterend',hardDelete);}detail.querySelectorAll('.topic-detail-notice-action').forEach(n=>n.remove());const oldSirenAction=detail.querySelector('.topic-detail-siren-action');if(oldSirenAction)oldSirenAction.remove();if(!x.is_deleted){const notice=noticeActionButton(x);notice.classList.add('topic-detail-notice-action');body.insertAdjacentElement('afterend',notice);if(x.is_notice){const siren=sirenActionButton(x);siren.classList.add('topic-detail-siren-action');body.insertAdjacentElement('afterend',siren);const schedule=noticeScheduleAction(x);schedule.classList.add('topic-detail-notice-action');body.insertAdjacentElement('afterend',schedule);}}}
   // Both action rows use the existing ownership checks and edit/delete handlers.
   detail.querySelectorAll('.topic-detail-owner').forEach(row=>row.remove());
   if(user&&!x.is_deleted&&(isAdmin||x.author_id===user.id)){
     const actions=topicOwnerActions(x);actions.classList.add('topic-detail-owner');$('detailBody').insertAdjacentElement('afterend',actions);
     const toolbar=detail.querySelector('.topic-detail-toolbar');
     if(toolbar){const topActions=topicOwnerActions(x);topActions.classList.add('topic-detail-owner','topic-detail-owner-top');toolbar.append(topActions);}
+  }
+  // Keep existing action nodes and handlers; CSS compacts them only on mobile.
+  let metrics=detail.querySelector('.topic-detail-metrics');
+  if(!metrics){metrics=make('div','topic-detail-metrics');}
+  meta.insertAdjacentElement('afterend',metrics);
+  for(const selector of ['.tyc-topic-detail-views','.topic-detail-bookmark','.topic-detail-like']){
+    const action=detail.querySelector(selector);if(action)metrics.append(action);
   }
   requestAnimationFrame(()=>detail.scrollIntoView({behavior:'auto',block:'start'}));await loadReplies();
 }
@@ -868,15 +1129,15 @@ async function saveReply(body,parentId=null){
   const r=await db.from('pta_replies').insert({topic_id:activeTopic.id,author_id:user.id,body:content,parent_id:parentId});
   return r.error?errorMessage(r.error):null;
 }
-function composeMessage(message=''){const el=$('topicComposeMessage');el.textContent=message;el.hidden=!message;}
+function composeMessage(message=''){const el=$('topicComposeMessage');el.textContent=message;el.hidden=!message;if(message&&$('topicDialog').open)el.scrollIntoView({block:'center'});}
 function setComposePublishing(busy){
  composePublishing=busy;
- for(const id of ['topicTopPost','topicBottomPost','topicTopCancel','topicBottomCancel','topicDiscardPost','topicDiscardCancel'])$(id).disabled=busy;
+ for(const id of ['topicTopPost','topicTopCancel','topicDiscardPost','topicDiscardCancel'])$(id).disabled=busy;
 }
 function resetTopicComposer(){
- $('topicForm').reset();show('topicExamPassArea',false);show('compensationHint',false);
+ $('topicForm').reset();composeInterventionPicker?.sync();composeStudyPicker?.reset();show('topicExamPassArea',false);show('compensationHint',false);
  $('topicSirenBadge').disabled=true;
- if(composeNoticeDestination){composeNoticeDestination.select.value=communityLanguage;syncComposeNoticeDestination();}
+ if(composeNoticeDestination){composeNoticeDestination.select.value=communityLanguage;if(composeNoticeDuration)composeNoticeDuration.value='permanent';syncComposeNoticeDestination();}
  composeRich?.set('');composeMessage();
 }
 function setupTopicComposerDismissal(){
@@ -888,28 +1149,30 @@ function setupTopicComposerDismissal(){
   if(!confirm.open)confirm.showModal();
  }
  function outside(e){const r=dialog.getBoundingClientRect();return e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom);}
- for(const id of ['topicTopCancel','topicBottomCancel'])$(id).addEventListener('click',ask);
+ $('topicTopCancel').addEventListener('click',ask);
  dialog.addEventListener('cancel',e=>{e.preventDefault();ask();});
  dialog.addEventListener('pointerdown',e=>{outsidePressed=e.button===0&&outside(e);});
  dialog.addEventListener('pointercancel',()=>{outsidePressed=false;});
  dialog.addEventListener('click',e=>{const dismiss=outsidePressed&&outside(e);outsidePressed=false;if(dismiss&&dialog.open)ask();});
  $('topicDiscardKeep').addEventListener('click',()=>confirm.close());
  $('topicDiscardCancel').addEventListener('click',()=>{if(composePublishing||composeRich?.busy())return;confirm.close();resetTopicComposer();dialog.close();});
- $('topicDiscardPost').addEventListener('click',()=>{if(composePublishing)return;confirm.close();form.requestSubmit($('topicBottomPost'));});
+ $('topicDiscardPost').addEventListener('click',()=>{if(composePublishing)return;confirm.close();form.requestSubmit($('topicTopPost'));});
  confirm.addEventListener('cancel',e=>{e.preventDefault();confirm.close();});
  dialog.addEventListener('close',()=>{outsidePressed=false;if(confirm.open)confirm.close();});
 }
 async function newTopic(e){
 e.preventDefault();if(!isMember||!composeRich||composePublishing)return;
 composeMessage();
-const title=$('topicTitle').value.trim(),body=composeRich.value();
+if(!e.currentTarget.reportValidity())return;
+const title=composeInterventionPicker.finalTitle(),body=composeRich.value();
 const validation=topicBodyValidation(title,body,composeRich);if(validation){composeMessage(validation);return;}
 setComposePublishing(true);
 try{
 const previewChoice=$('topicPreviewEnabled').checked;
 const createPayload={community_language:communityLanguage,author_id:user.id,category:$('topicCategory').value,title,body,is_exam_pass:$('topicCategory').value==='License & Exam'&&$('topicExamPass').checked,...publicPreviewPayload(previewChoice,body)};
-if(isAdmin){createPayload.is_notice=$('topicIsNotice').checked;createPayload.show_siren_badge=createPayload.is_notice&&$('topicSirenBadge').checked;if(createPayload.is_notice&&composeNoticeDestination)createPayload.community_language=composeNoticeDestination.select.value;}
-const r=await db.from('pta_topics').insert(createPayload).select('id,author_id,category,title,body,created_at,is_hidden,is_deleted,edited_at,post_number,community_post_number,is_notice,is_exam_pass,show_siren_badge,public_preview_enabled,public_preview_text,community_language').single();
+if(isAdmin){createPayload.is_notice=$('topicIsNotice').checked;createPayload.show_siren_badge=createPayload.is_notice&&$('topicSirenBadge').checked;if(createPayload.is_notice&&composeNoticeDestination){createPayload.community_language=composeNoticeDestination.select.value;createPayload.notice_duration=composeNoticeDuration?.value||'permanent';}}
+Object.assign(createPayload,await composeStudyPicker.payload());
+const r=await db.from('pta_topics').insert(createPayload).select('id,author_id,category,title,body,created_at,is_hidden,is_deleted,edited_at,post_number,community_post_number,is_notice,is_exam_pass,show_siren_badge,public_preview_enabled,public_preview_text,community_language,notice_duration,notice_published_at,notice_expires_at,study_subject,study_type,study_files').single();
 if(r.error)throw r.error;
 const published=r.data;
 $('topicDialog').close();resetTopicComposer();
@@ -965,9 +1228,9 @@ function setupDiscussionMenuDismissal(){
   });
  },true);
 }
-async function init(){setupDiscussionMenuDismissal();const stateEl=$('licenseState'),studentStateEl=$('studentState');for(const code of states){const label=stateNames[code]+' ('+code+')';const licenseOption=make('option','',label);licenseOption.value=code;stateEl.append(licenseOption);const studentOption=make('option','',label);studentOption.value=code;studentStateEl.append(studentOption)}stateEl.value='';studentStateEl.value='';if(!valid){status((EN?"Public connection configuration is unavailable. Do not enter a secret key.":'Supabase 공개 연결 설정을 확인해 주세요. Secret Key는 입력하면 안 됩니다.'),true);return;}db=window.supabase.createClient(projectURL,pubkey);
-function openVerification(type){if(!user||memberRow||isAdmin)return;$('memberType').value=type;applicantTypeChanged();$('verifyFormTitle').textContent=type+' Verification / '+(type==='PTA'?(EN?"License verification":'면허 인증'):(EN?"Enrollment verification":'재학 인증'));$('verifyPTA').setAttribute('aria-pressed',String(type==='PTA'));$('verifySPTA').setAttribute('aria-pressed',String(type==='SPTA'));show('verifyArea',false);show('requestArea',true);$('requestArea').scrollIntoView({block:'start'});$('displayName').focus({preventScroll:true});}if($('verifyPTA'))$('verifyPTA').onclick=()=>openVerification('PTA');if($('verifySPTA'))$('verifySPTA').onclick=()=>openVerification('SPTA');if($('verifyBack'))$('verifyBack').onclick=()=>{show('requestArea',false);show('verifyArea',true);$('verifyPTA').focus();};
-$('displayName').addEventListener('input',clearNicknameCheck);$('checkNickname').addEventListener('click',checkNickname);$('memberType').onchange=applicantTypeChanged;$('studentProof').addEventListener('change',proofFileChanged);applicantTypeChanged();$('requestForm').onsubmit=apply;composeNoticeDestination=noticeDestinationControl(communityLanguage);$('topicNoticeArea').append(composeNoticeDestination.wrap);syncComposeNoticeDestination();$('composeBtn').onclick=()=>{$('topicNoticeArea').hidden=!isAdmin;$('topicIsNotice').checked=false;$('topicSirenBadge').checked=false;$('topicSirenBadge').disabled=true;composeNoticeDestination.select.value=communityLanguage;syncComposeNoticeDestination();$('topicExamPass').checked=false;$('topicPreviewEnabled').checked=false;show('topicExamPassArea',$('topicCategory').value==='License & Exam');composeRich=window.TYC_CommunityRich.mount($('topicRichHost'),'',db,user);composeMessage();$('topicDialog').showModal();};$('topicForm').onsubmit=newTopic;setupTopicComposerDismissal();$('topicIsNotice').addEventListener('change',()=>{const checked=$('topicIsNotice').checked;$('topicSirenBadge').disabled=!checked;if(!checked)$('topicSirenBadge').checked=false;syncComposeNoticeDestination();});
+async function init(){setupDiscussionMenuDismissal();const stateEl=$('licenseState'),studentStateEl=$('studentState'),residenceEl=$('ptaResidenceState');for(const code of states){const label=stateNames[code]+' ('+code+')';const licenseOption=make('option','',label);licenseOption.value=code;stateEl.append(licenseOption);const studentOption=make('option','',label);studentOption.value=code;studentStateEl.append(studentOption);residenceEl.append(studentOption.cloneNode(true))}stateEl.value='';studentStateEl.value='';residenceEl.value='';if(!valid){status((EN?"Public connection configuration is unavailable. Do not enter a secret key.":'Supabase 공개 연결 설정을 확인해 주세요. Secret Key는 입력하면 안 됩니다.'),true);return;}db=window.supabase.createClient(projectURL,pubkey);
+function openVerification(type){if(!user||memberRow||isAdmin)return;$('memberType').value=type;applicantTypeChanged();$('verifyFormTitle').textContent=type+' Verification / '+(type==='PTA'?(EN?"License verification":'면허 인증'):(EN?"Enrollment verification":'재학 인증'));$('verifyPTA').setAttribute('aria-pressed',String(type==='PTA'));$('verifySPTA').setAttribute('aria-pressed',String(type==='SPTA'));show('verifyArea',false);show('requestArea',true);$('requestArea').scrollIntoView({block:'start'});$('displayName').focus({preventScroll:true});}if($('verifyPTA'))$('verifyPTA').onclick=()=>openVerification('PTA');if($('verifySPTA'))$('verifySPTA').onclick=()=>openVerification('SPTA');if($('verifyBack'))$('verifyBack').onclick=()=>{if(upgradeMode){resetUpgradeForm();show('requestArea',false);show('memberArea',true);$('ptaUpgradeButton')?.focus();return;}show('requestArea',false);show('verifyArea',true);$('verifyPTA').focus();};
+$('displayName').addEventListener('input',clearNicknameCheck);$('checkNickname').addEventListener('click',checkNickname);$('memberType').onchange=applicantTypeChanged;$('studentProof').addEventListener('change',proofFileChanged);applicantTypeChanged();$('requestForm').onsubmit=apply;composeNoticeDestination=noticeDestinationControl(communityLanguage);composeNoticeDuration=noticeDurationControl();$('topicNoticeArea').append(composeNoticeDestination.wrap,composeNoticeDuration.wrap);syncComposeNoticeDestination();$('composeBtn').onclick=()=>{$('topicNoticeArea').hidden=!isAdmin;$('topicIsNotice').checked=false;$('topicSirenBadge').checked=false;$('topicSirenBadge').disabled=true;composeNoticeDestination.select.value=communityLanguage;if(composeNoticeDuration)composeNoticeDuration.value='permanent';syncComposeNoticeDestination();$('topicExamPass').checked=false;$('topicPreviewEnabled').checked=false;show('topicExamPassArea',$('topicCategory').value==='License & Exam');composeRich=window.TYC_CommunityRich.mount($('topicRichHost'),'',db,user);if($('filter').value===STUDY_CATEGORY){$('topicCategory').value=STUDY_CATEGORY;$('topicCategory').dispatchEvent(new Event('change'));}composeInterventionPicker?.sync();composeStudyPicker?.sync();composeMessage();$('topicDialog').showModal();};composeInterventionPicker=mountInterventionPicker($('topicCategory'),$('topicTitle'));composeStudyPicker=mountStudyPicker($('topicCategory'));$('topicForm').onsubmit=newTopic;setupTopicComposerDismissal();$('topicIsNotice').addEventListener('change',()=>{const checked=$('topicIsNotice').checked;$('topicSirenBadge').disabled=!checked;if(!checked)$('topicSirenBadge').checked=false;syncComposeNoticeDestination();});
 $('topicCategory').addEventListener('change',()=>{
   const exam=$('topicCategory').value==='License & Exam';show('topicExamPassArea',exam);if(!exam)$('topicExamPass').checked=false;
   const compensation=$('topicCategory').value==='Compensation & Benefits';
@@ -1000,9 +1263,10 @@ window.addEventListener('popstate',()=>{
   renderTopics();
   requestAnimationFrame(()=>$('topics').scrollIntoView({behavior:'auto',block:'start'}));
  }
-});$('search').oninput=renderTopics;$('filter').onchange=renderTopics;$('topicSort').onchange=renderTopics;$('savedOnly').onchange=renderTopics;$('logoutBtn').onclick=logout;$('accountLogout').onclick=logout;
+});$('search').oninput=renderTopics;$('filter').onchange=()=>{if(matchMedia('(max-width:760px)').matches)$('topicSort').value='newest';renderTopics();};$('topicSort').onchange=renderTopics;$('savedOnly').onchange=renderTopics;$('logoutBtn').onclick=logout;$('accountLogout').onclick=logout;
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden){
+  if(isMember)refreshNoticeDirectory();
   refreshWeekIfNeeded();
   document.querySelectorAll('.community-new-badge[data-expiry]').forEach(badge=>{
    if(Date.now()>=Number(badge.dataset.expiry))badge.remove();

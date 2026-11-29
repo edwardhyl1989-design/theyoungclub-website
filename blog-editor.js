@@ -1,3 +1,8 @@
+/* Mobile editor v7: first tap outside image dismisses menu without keyboard. */
+/* Compact mobile editor v6: collapsible tools, single top action bar. */
+/* Mobile image tap v5: dismiss text keyboard on image selection. */
+/* Editor exit v4: return to the published story being edited. */
+/* Mobile image menu v3: Edit / Crop / Replace / Delete; anchored to selected image. */
 /* Inline PTA BLOG admin editor. Security is enforced by Supabase RLS. */
 (()=>{'use strict';
  const $=id=>document.getElementById(id);
@@ -5,7 +10,7 @@
  if(!access||!dialog)return;
  const form=$('blog-editor-form'),list=$('blog-editor-list'),msg=$('blog-editor-message'),body=$('blog-editor-body');
  let db=null,admin=false,editing=null,entries=[],busy=false,editingPublished=false;
- let bodyUploading=0,editorGeneration=0;
+ let bodyUploading=0,editorGeneration=0,loadingStoryId=null;
  const topSave=$('blog-editor-top-save');
  const validImage={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif'};
  const node=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=String(value);return n};
@@ -32,15 +37,16 @@
  }
 
  function reset(){
-  ++editorGeneration;
+  ++editorGeneration;loadingStoryId=null;
   editing=null;editingPublished=false;if(topSave)topSave.hidden=true;form.reset();$('blog-editor-featured').checked=false;setBody('');$('blog-editor-id').value='';$('blog-editor-date').value=today();
   $('blog-editor-heading').textContent='Create a Story';
   $('blog-editor-delete').hidden=true;$('blog-editor-preview').hidden=true;
   list.hidden=true;setMessage('');
   $('blog-editor-cover-image').value='';$('blog-editor-image').value='';showStoredCover();
+  dialog.dispatchEvent(new Event('tyc-blog-loaded'));
  }
  function fill(post){
-  ++editorGeneration;
+  ++editorGeneration;loadingStoryId=null;
   editing=post.id;editingPublished=!!post.published;if(topSave)topSave.hidden=false;$('blog-editor-id').value=post.id;
   $('blog-editor-title').value=post.title||'';$('blog-editor-date').value=post.date||today();
   const select=$('blog-editor-category');
@@ -55,6 +61,7 @@
   $('blog-editor-delete').hidden=false;
   $('blog-editor-preview').hidden=true;list.hidden=true;
   setMessage(post.published?'Editing a published story. Save Draft will temporarily unpublish it.':'This story is currently a draft.');
+  dialog.dispatchEvent(new Event('tyc-blog-loaded'));
  }
  const rich=$('blog-editor-rich'), sourceLabel=$('blog-editor-source-label'), sourceToggle=$('blog-editor-source-toggle');
  let editingHtml=false,savedFontRange=null;
@@ -290,16 +297,19 @@ function normalizePostSpacing(root){
  async function editPostById(id){
   if(!admin||!id||busy)return;
   reset();
+  loadingStoryId=id;
+  const generation=editorGeneration;
   dialog.showModal();
   setMessage('Loading selected story…');
   try{
    const {data,error}=await db.from('tyc_blog_posts')
     .select('id,title,date,category,summary,body,cover,published,is_featured')
     .eq('id',id).maybeSingle();
+   if(generation!==editorGeneration||!dialog.open)return;
    if(error)throw error;
-   if(!data){setMessage('This story could not be found.',true);return;}
+   if(!data){loadingStoryId=null;setMessage('This story could not be found.',true);return;}
    fill(data);
-  }catch(error){setMessage('Could not open this story: '+(error.message||'Unknown error'),true);}
+  }catch(error){if(generation===editorGeneration&&dialog.open){loadingStoryId=null;setMessage('Could not open this story: '+(error.message||'Unknown error'),true);}}
  }
  async function manage(){
   if(!admin)return;
@@ -335,6 +345,7 @@ function normalizePostSpacing(root){
    if(r.error)throw r.error;
    if(!r.data?.length)throw Error('Administrator permission was not granted.');
    editing=id;editingPublished=published;if(topSave)topSave.hidden=false;
+   dialog.dispatchEvent(new Event('tyc-blog-saved'));
    setMessage(published?'Published successfully. The blog will show your story after refresh.':'Draft saved. Only administrators can see the draft.');
    // On publish, open the just-saved story directly. The clean article URL
    // has no ?edit parameter, so the editor cannot automatically reopen.
@@ -381,6 +392,7 @@ function normalizePostSpacing(root){
   placeholder.contentEditable='false';
   placeholder.textContent='Uploading image… / 이미지 업로드 중…';
   const selection=window.getSelection();
+  if(savedFontRange&&selection&&!(selection.rangeCount&&rich.contains(selection.getRangeAt(0).commonAncestorContainer))&&rich.contains(savedFontRange.commonAncestorContainer)){selection.removeAllRanges();selection.addRange(savedFontRange);}
   if(selection?.rangeCount&&rich.contains(selection.getRangeAt(0).commonAncestorContainer)){
    const range=selection.getRangeAt(0);
    range.deleteContents();
@@ -491,6 +503,235 @@ function normalizePostSpacing(root){
    // Keep the chosen filename visible. It is reset only when editing another story.
   }
  }
+
+ function setupMobileBlogEditor(userId){
+  const media=matchMedia('(max-width:760px)'),tools=dialog.querySelector('.blog-editor-tools'),fields=dialog.querySelector('.blog-editor-fields');
+  const actions=dialog.querySelector('.blog-editor-actions'),top=dialog.querySelector('.blog-editor-top-actions');
+  const make=(name,text,cls)=>{const b=node('button',cls,text);b.type='button';b.setAttribute('aria-label',name);b.title=name;return b;};
+  const title=$('blog-editor-title').closest('label');title.classList.add('tyc-m-title');
+  for(const el of [...fields.children]){if(el===tools||el===title||el===rich||el===sourceLabel||el.id==='blog-editor-preview'||el.classList.contains('tyc-image-edit-bar')||el.getAttribute('for')==='blog-editor-rich')continue;el.classList.add('tyc-m-meta');}
+  const settings=make('Story settings / 게시글 설정','⋯','tyc-m-only tyc-m-header-btn');
+  const focus=make('Focus mode / 전체 편집','⛶','tyc-m-only tyc-m-header-btn');
+  const primary=make('Save changes','Save','tyc-m-only tyc-m-primary');
+  const overflow=node('div','tyc-m-overflow');overflow.hidden=true;overflow.setAttribute('role','group');overflow.setAttribute('aria-label','Story actions');
+  top.prepend(settings,focus,primary);dialog.querySelector('.blog-editor-top').append(overflow);
+  const closeOverflow=()=>{overflow.hidden=true;settings.setAttribute('aria-expanded','false');};
+  const toggleSettings=()=>{const open=dialog.classList.toggle('tyc-m-settings');if(open){dialog.classList.remove('tyc-m-focus');focus.setAttribute('aria-pressed','false');fields.scrollTop=0;}};
+  const submitStory=(id)=>{if(busy||coverUploading||bodyUploading){setMessage('Please finish saving or uploading first.',true);return;}closeOverflow();if(id==='blog-editor-save-draft'&&editingPublished&&!confirm('Save as draft and temporarily unpublish this story? / 임시저장하면 게시글이 비공개됩니다.'))return;form.requestSubmit($(id));};
+  primary.onclick=()=>submitStory(!editing||editingPublished?'blog-editor-publish':'blog-editor-save-draft');
+  function menuAction(label,fn,cls=''){const b=make(label,label,cls);b.onclick=()=>{closeOverflow();fn();};overflow.append(b);return b;}
+  const metadata=menuAction('Story settings / 게시글 설정',toggleSettings);
+  const draft=menuAction('Save as draft / 임시저장',()=>submitStory('blog-editor-save-draft'));
+  const publish=menuAction('Publish story / 발행',()=>submitStory('blog-editor-publish'));
+  const newStory=menuAction('New story / 새 글',()=>{if(confirm('Start a new story? Unsaved edits will be left in the local backup.')){backup();$('blog-editor-new').click();}});
+  const deleteStory=menuAction('Delete story / 게시글 삭제',()=>$('blog-editor-delete').click(),'tyc-m-danger');
+  function refreshActions(){
+   const label=editing?(editingPublished?'Save':'Save draft'):'Publish';
+   primary.textContent=label;primary.setAttribute('aria-label',editing?(editingPublished?'Save changes / 수정 완료':'Save draft / 임시저장'):'Publish story / 발행');
+   primary.disabled=busy||!!loadingStoryId;
+   draft.hidden=!!editing&&!editingPublished;publish.hidden=!editing||editingPublished;
+   newStory.hidden=!editing;deleteStory.hidden=!editing||$('blog-editor-delete').hidden;
+   for(const b of [draft,publish,newStory,deleteStory])b.disabled=busy||!!loadingStoryId;
+   metadata.textContent=dialog.classList.contains('tyc-m-settings')?'Hide settings / 설정 닫기':'Story settings / 게시글 설정';
+  }
+  settings.setAttribute('aria-expanded','false');focus.setAttribute('aria-pressed','false');
+  settings.onclick=()=>{if(!overflow.hidden){closeOverflow();return;}refreshActions();overflow.hidden=false;settings.setAttribute('aria-expanded','true');};
+  dialog.addEventListener('pointerdown',e=>{if(!overflow.hidden&&!overflow.contains(e.target)&&!settings.contains(e.target))closeOverflow();});
+  new MutationObserver(refreshActions).observe(topSave,{attributes:true,attributeFilter:['disabled','hidden']});
+  new MutationObserver(refreshActions).observe($('blog-editor-delete'),{attributes:true,attributeFilter:['hidden','disabled']});
+  focus.onclick=()=>{const open=dialog.classList.toggle('tyc-m-focus');focus.setAttribute('aria-pressed',String(open));if(open){dialog.classList.remove('tyc-m-settings');settings.setAttribute('aria-expanded','false');}};
+  const tabbar=node('div','tyc-m-only tyc-m-tabs');tabbar.setAttribute('role','group');tabbar.setAttribute('aria-label','Mobile formatting categories');
+  const tabs=new Map();
+  const selectTab=key=>{tools.dataset.mobileTab=key;for(const [k,b] of tabs)b.setAttribute('aria-pressed',String(k===key));};
+  const toggle=make('Expand formatting tools','⌄','tyc-m-toggle');
+  function collapseTools(collapsed){tools.classList.toggle('tyc-m-collapsed',collapsed);toggle.textContent=collapsed?'⌄':'⌃';toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Expand formatting tools / 도구 펼치기':'Collapse formatting tools / 도구 접기');toggle.title=toggle.getAttribute('aria-label');}
+  toggle.addEventListener('mousedown',e=>e.preventDefault());toggle.onclick=()=>collapseTools(!tools.classList.contains('tyc-m-collapsed'));
+  for(const [key,label] of [['text','T Text'],['media','▧ Media'],['layout','▤ Layout'],['insert','＋ Insert']]){const b=make(label,label,'');b.addEventListener('pointerdown',rememberFontSelection);b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>{const same=tools.dataset.mobileTab===key,wasCollapsed=tools.classList.contains('tyc-m-collapsed');selectTab(key);collapseTools(same&&!wasCollapsed);};tabs.set(key,b);tabbar.append(b);}
+  for(const el of [...tools.children]){
+   let group='text',cmd=el.dataset.command,wrap=el.dataset.wrap;
+   if(['justifyLeft','justifyCenter','justifyRight','insertUnorderedList','insertOrderedList'].includes(cmd)||['h2','blockquote'].includes(wrap)||el.id==='blog-insert-paragraph')group='layout';
+   if(['blog-insert-link','blog-preview-toggle','blog-editor-source-toggle'].includes(el.id)||el.querySelector('.tyc-blog-reaction-top'))group='insert';
+   el.dataset.mobileGroup=group;
+  }
+  tabbar.append(toggle);tools.prepend(tabbar);selectTab('text');collapseTools(true);
+  function proxy(label,group,handler){const b=make(label,label,'tyc-m-only');b.dataset.mobileGroup=group;b.addEventListener('pointerdown',rememberFontSelection);b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=handler;tools.append(b);return b;}
+  proxy('＋ Body image','media',()=>{if(!editingHtml&&savedFontRange&&rich.contains(savedFontRange.commonAncestorContainer)){rich.focus({preventScroll:true});const sel=window.getSelection();sel.removeAllRanges();sel.addRange(savedFontRange);} $('blog-editor-image').click();});
+  proxy('Cover image','media',()=>{dialog.classList.add('tyc-m-settings');closeOverflow();$('blog-editor-cover-drop').scrollIntoView({block:'center'});});
+  proxy('Paragraph','text',()=>format('p'));
+  proxy('Undo','text',()=>editorCommand('undo'));
+  proxy('Redo','layout',()=>editorCommand('redo'));
+  const status=node('div','tyc-m-only tyc-m-status'),stamp=node('span','','Ready / 편집 준비'),counts=node('span','','');
+  const recover=make('Restore local backup','Restore backup','tyc-m-recover');recover.hidden=true;status.append(stamp,recover,counts);actions.before(status);
+  const key=()=> 'tyc-blog-editor-v2:'+userId+':'+(editing||'new');
+  let timer=0,base='',lastKey='',pendingBackup=null;
+  const snapshot=()=>({title:$('blog-editor-title').value,date:$('blog-editor-date').value,category:$('blog-editor-category').value,summary:$('blog-editor-summary').value,cover:$('blog-editor-cover').value,featured:$('blog-editor-featured').checked,body:getBody()});
+  function updateCounts(){const txt=editingHtml?new DOMParser().parseFromString(body.value,'text/html').body.textContent:rich.textContent;const s=(txt||'').trim();counts.textContent='Words: '+(s?s.split(/\s+/).length:0)+' · Chars: '+Array.from(s).length;}
+  function startBackup(){clearTimeout(timer);base=JSON.stringify(snapshot());lastKey=key();pendingBackup=null;recover.hidden=true;stamp.textContent=editing?(editingPublished?'Published':'Draft'):'New story';updateCounts();
+   try{const saved=JSON.parse(sessionStorage.getItem(lastKey)||'null');if(saved?.base===base&&saved.data&&JSON.stringify(saved.data)!==base){pendingBackup=saved.data;recover.hidden=false;}}catch{}
+  }
+  function backup(){if(!media.matches||!dialog.open||busy||bodyUploading||coverUploading)return;updateCounts();if(lastKey!==key()){startBackup();return;}const data=snapshot();if(JSON.stringify(data)===base)return;try{sessionStorage.setItem(lastKey,JSON.stringify({base,data}));stamp.textContent='Local backup '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});}catch{stamp.textContent='Local backup unavailable';}}
+  function schedule(){if(!media.matches||!dialog.open)return;updateCounts();clearTimeout(timer);timer=setTimeout(backup,500);}
+  recover.onclick=()=>{if(!pendingBackup||!confirm('Restore unsaved changes from this browser tab?'))return;const d=pendingBackup;for(const [k,id] of [['title','title'],['date','date'],['category','category'],['summary','summary'],['cover','cover']])$('blog-editor-'+id).value=d[k];$('blog-editor-featured').checked=!!d.featured;setBody(d.body);showStoredCover();recover.hidden=true;schedule();};
+  form.addEventListener('input',schedule);form.addEventListener('change',schedule);tools.addEventListener('click',()=>setTimeout(schedule,0));
+  const heading=$('blog-editor-heading');
+  new MutationObserver(()=>{if(!media.matches||!dialog.open)return;if(heading.textContent==='Edit Existing Story')heading.textContent='Edit Story';}).observe(heading,{childList:true});
+  const layoutReset=()=>{dialog.classList.remove('tyc-m-settings','tyc-m-focus');closeOverflow();focus.setAttribute('aria-pressed','false');selectTab('text');collapseTools(true);fields.scrollTop=0;refreshActions();};
+  const compactMessage=()=>{msg.classList.toggle('tyc-m-routine',/^(Editing a published story\.|This story is currently a draft\.)/.test(msg.textContent||''));refreshActions();};
+  new MutationObserver(compactMessage).observe(msg,{childList:true,characterData:true,subtree:true});compactMessage();
+  dialog.addEventListener('tyc-blog-before-exit',()=>{clearTimeout(timer);backup();});
+  dialog.addEventListener('close',()=>{clearTimeout(timer);layoutReset();});
+  dialog.addEventListener('tyc-blog-loaded',()=>{layoutReset();startBackup();});
+  dialog.addEventListener('tyc-blog-saved',()=>{clearTimeout(timer);try{sessionStorage.removeItem(lastKey);}catch{}startBackup();stamp.textContent='Saved to server';});
+  new MutationObserver(()=>{if(dialog.open){layoutReset();startBackup();}}).observe(dialog,{attributes:true,attributeFilter:['open']});
+  const viewport=()=>{const v=window.visualViewport;if(!media.matches)return;dialog.style.setProperty('--tyc-editor-vh',Math.round(v?.height||innerHeight)+'px');dialog.style.setProperty('--tyc-editor-vtop',Math.round(v?.offsetTop||0)+'px');dialog.classList.toggle('tyc-m-keyboard',!!v&&innerHeight-v.height>140);};
+  window.visualViewport?.addEventListener('resize',viewport);window.visualViewport?.addEventListener('scroll',viewport);window.addEventListener('resize',viewport);viewport();
+  fields.addEventListener('scroll',()=>rich.dispatchEvent(new Event('scroll')),{passive:true});
+  $('blog-preview-toggle').addEventListener('click',()=>{if(media.matches&&!$('blog-editor-preview').hidden)$('blog-editor-preview').scrollIntoView({block:'start'});});
+
+
+  // Mobile Safari focuses the contenteditable before a normal image click.
+  // Make the images non-editable islands and handle a tap before its default
+  // focus action. Leave swipes alone so the long article remains scrollable.
+  const imageFrom=e=>{const img=e.target?.closest?.('img');return img&&rich.contains(img)?img:null;};
+  const syncImageIslands=()=>{for(const img of rich.querySelectorAll('img')){
+   if(media.matches)img.setAttribute('contenteditable','false');
+   else img.removeAttribute('contenteditable');
+  }};
+  const dismissTextKeyboard=()=>{
+   if(document.activeElement===rich||rich.contains(document.activeElement))document.activeElement.blur();
+   const selection=window.getSelection();
+   if(selection?.rangeCount&&rich.contains(selection.getRangeAt(0).commonAncestorContainer))selection.removeAllRanges();
+   savedFontRange=null;
+  };
+  syncImageIslands();
+  new MutationObserver(syncImageIslands).observe(rich,{childList:true,subtree:true});
+  if(media.addEventListener)media.addEventListener('change',syncImageIslands);
+  else media.addListener(syncImageIslands);
+  // A first tap outside a selected image dismisses image tools only.
+  // Do not consume Move/Copy placement targets or ordinary text taps.
+  const dismissOnly=e=>media.matches&&!imageFrom(e)&&
+   !!rich.querySelector('img[data-tyc-image-selected]')&&
+   !rich.classList.contains('tyc-image-placement-active');
+  let imageTap=null;
+  rich.addEventListener('touchstart',e=>{
+   const img=imageFrom(e),dismiss=dismissOnly(e);
+   if(!media.matches||(!img&&!dismiss)||e.touches.length!==1){imageTap=null;return;}
+   const t=e.touches[0];imageTap={target:img||e.target,dismiss,id:t.identifier,x:t.clientX,y:t.clientY};
+  },{capture:true,passive:true});
+  rich.addEventListener('touchmove',e=>{
+   if(!imageTap)return;
+   const t=Array.from(e.touches).find(t=>t.identifier===imageTap.id);
+   if(!t||e.touches.length!==1||Math.hypot(t.clientX-imageTap.x,t.clientY-imageTap.y)>10)imageTap=null;
+  },{capture:true,passive:true});
+  rich.addEventListener('touchcancel',()=>{imageTap=null;},{capture:true,passive:true});
+  rich.addEventListener('touchend',e=>{
+   const tap=imageTap;imageTap=null;
+   if(!media.matches||!tap||!rich.contains(tap.target)||!e.cancelable)return;
+   const t=Array.from(e.changedTouches).find(t=>t.identifier===tap.id);
+   if(!t||Math.hypot(t.clientX-tap.x,t.clientY-tap.y)>10)return;
+   if(tap.dismiss&&!dismissOnly(e))return;
+   // Suppress the native compatibility mouse events and caret activation.
+   e.preventDefault();
+   dismissTextKeyboard();
+   // The existing image-tools click handler selects an image or clears its
+   // selection when a non-image target is clicked. Pre-cancel the synthetic
+   // click so its default action cannot focus the editable text or a link.
+   const click=new MouseEvent('click',{bubbles:true,cancelable:true,clientX:t.clientX,clientY:t.clientY});
+   click.preventDefault();
+   tap.target.dispatchEvent(click);
+  },{capture:true,passive:false});
+  rich.addEventListener('mousedown',e=>{
+   if(media.matches&&(imageFrom(e)||dismissOnly(e))){e.preventDefault();dismissTextKeyboard();}
+  },true);
+  // Capture on the ancestor BEFORE the shared image click handler clears
+  // the selection. Do not stop propagation: that handler must still dismiss.
+  dialog.addEventListener('click',e=>{
+   if(media.matches&&rich.contains(e.target)&&(imageFrom(e)||dismissOnly(e))){
+    e.preventDefault();dismissTextKeyboard();
+   }
+  },true);
+  rich.addEventListener('tyc-image-selection',()=>{
+   if(media.matches&&rich.querySelector('img[data-tyc-image-selected]'))dismissTextKeyboard();
+  });
+  const bar=fields.querySelector('.tyc-image-edit-bar');
+  if(bar){
+   const selected=()=>rich.querySelector('img[data-tyc-image-selected]');
+   const menu=node('div','tyc-m-only tyc-m-image-menu'),cropPanel=node('div','tyc-m-only tyc-m-crop-menu');
+   menu.hidden=true;cropPanel.hidden=true;menu.setAttribute('role','group');menu.setAttribute('aria-label','Selected image actions');
+   cropPanel.setAttribute('role','group');cropPanel.setAttribute('aria-label','Crop aspect ratio');
+   const icons={
+    Edit:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/>',
+    Crop:'<path d="M6 2v16h16M2 6h16v16"/>',
+    Replace:'<path d="M20 7v5h-5M4 17v-5h5M20 12a8 8 0 0 0-14-5M4 12a8 8 0 0 0 14 5"/>',
+    Delete:'<path d="M3 6h18M8 6V3h8v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/>'
+   };
+   function action(name,handler){
+    const b=make(name+' selected image',name,'');
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg><span>'+name+'</span>';
+    b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=handler;menu.append(b);return b;
+   }
+   let target=null,generation=0,activeImage=null,details=false,frame=0,cropOpen=false;
+   const file=node('input','');file.type='file';file.accept='image/jpeg,image/png,image/webp,image/avif';file.hidden=true;form.append(file);
+   const closeDetails=()=>{details=false;cropOpen=false;bar.classList.remove('tyc-m-image-details');cropPanel.hidden=true;edit.setAttribute('aria-expanded','false');crop.setAttribute('aria-expanded','false');};
+   function position(){
+    frame=0;
+    const img=selected();
+    if(!media.matches||!dialog.open||!img||bar.hidden||rich.hidden){menu.hidden=true;closeDetails();activeImage=null;return;}
+    if(activeImage!==img){closeDetails();activeImage=img;}
+    const d=dialog.getBoundingClientRect(),f=fields.getBoundingClientRect(),r=img.getBoundingClientRect();
+    const toolbar=tools.getBoundingClientRect(),toolVisible=tools.getClientRects().length&&toolbar.bottom>f.top&&toolbar.top<f.bottom;
+    const top=Math.max(d.top,f.top,toolVisible?toolbar.bottom+3:f.top)+3,bottom=Math.min(d.bottom,f.bottom)-5;
+    const left=Math.max(d.left,f.left)+8,right=Math.min(d.right,f.right)-8;
+    if(bottom-top<65||right-left<100||r.bottom<=top||r.top>=bottom||r.right<=left||r.left>=right){menu.hidden=true;closeDetails();return;}
+    const width=Math.min(292,right-left),x=Math.max(left,Math.min(right-width,(r.left+r.right-width)/2));
+    const y=Math.max(top,Math.min(bottom-64,r.bottom-12));
+    menu.style.setProperty('--tyc-m-image-width',width+'px');menu.style.setProperty('--tyc-m-image-left',Math.round(x)+'px');menu.style.setProperty('--tyc-m-image-top',Math.round(y)+'px');menu.hidden=false;
+    const panel=details?bar:cropOpen?cropPanel:null;
+    if(panel){
+     const pw=Math.min(344,right-left),px=Math.max(left,Math.min(right-pw,(r.left+r.right-pw)/2));
+     const above=y-top-7,below=bottom-y-71;
+     const useAbove=above>=below,space=Math.max(50,useAbove?above:below);
+     panel.style.setProperty('--tyc-m-details-width',pw+'px');panel.style.setProperty('--tyc-m-details-left',Math.round(px)+'px');panel.style.setProperty('--tyc-m-details-max',space+'px');
+     const ph=Math.min(panel.scrollHeight||120,space);
+     panel.style.setProperty('--tyc-m-details-top',Math.round(useAbove?Math.max(top,y-ph-7):y+71)+'px');
+    }
+   }
+   function queue(){if(!frame)frame=requestAnimationFrame(position);}
+   const edit=action('Edit',()=>{const open=!details;closeDetails();details=open;bar.classList.toggle('tyc-m-image-details',open);edit.setAttribute('aria-expanded',String(open));queue();});
+   const crop=action('Crop',()=>{const img=selected();if(!img)return;if(/\.gif(?:[?#]|$)|giphy\.com/i.test(img.src)){setMessage('Animated GIFs cannot be cropped without losing animation.',true);return;}const open=!cropOpen;closeDetails();cropOpen=open;cropPanel.hidden=!open;crop.setAttribute('aria-expanded',String(open));queue();});
+   action('Replace',()=>{target=selected();generation=editorGeneration;if(target){closeDetails();file.value='';file.click();}});
+   action('Delete',()=>{const img=selected();if(img&&confirm('Delete this image from the article? / 본문에서 이미지를 삭제할까요?')){closeDetails();bar.querySelector('.tyc-image-delete')?.click();queue();}});
+   edit.setAttribute('aria-expanded','false');crop.setAttribute('aria-expanded','false');
+   file.onchange=()=>{if(file.files?.[0]&&generation===editorGeneration&&target&&rich.contains(target))void replaceBlogImage(target,file.files[0]);file.value='';};
+   cropPanel.append(node('strong','','Center crop / 가운데 기준 자르기'));
+   for(const [label,ratio] of [['1:1',1],['4:3',4/3],['16:9',16/9],['3:4',3/4]]){
+    const b=make('Crop '+label,label,'');b.onclick=async()=>{const img=selected();if(!img)return;const gen=editorGeneration;closeDetails();queue();
+     try{const original=new Image();original.crossOrigin='anonymous';original.src=img.src;await original.decode();if(gen!==editorGeneration||!rich.contains(img))return;
+      const w=original.naturalWidth,h=original.naturalHeight,cw=Math.min(w,h*ratio),ch=Math.min(h,w/ratio),scale=Math.min(1,1800/Math.max(cw,ch));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(cw*scale));canvas.height=Math.max(1,Math.round(ch*scale));canvas.getContext('2d').drawImage(original,(w-cw)/2,(h-ch)/2,cw,ch,0,0,canvas.width,canvas.height);
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.9));if(!blob)throw Error('Could not create crop');if(gen===editorGeneration&&rich.contains(img))await replaceBlogImage(img,new File([blob],'cropped-image.jpg',{type:'image/jpeg'}));
+     }catch(e){setMessage('Crop unavailable for this image (image access or format). Use Replace to upload a cropped copy.',true);}
+    };cropPanel.append(b);
+   }
+   const cancel=make('Cancel crop','Cancel / 취소','');cancel.onclick=()=>{closeDetails();queue();};cropPanel.append(cancel);
+   dialog.append(menu,cropPanel);
+   rich.addEventListener('tyc-image-selection',queue);rich.addEventListener('input',queue);rich.addEventListener('load',queue,true);
+   fields.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',queue,{passive:true});window.visualViewport?.addEventListener('resize',queue);window.visualViewport?.addEventListener('scroll',queue);
+   tools.addEventListener('click',queue);dialog.addEventListener('tyc-blog-loaded',()=>{menu.hidden=true;closeDetails();activeImage=null;queue();});
+   dialog.addEventListener('close',()=>{menu.hidden=true;closeDetails();activeImage=null;});
+   new MutationObserver(queue).observe(dialog,{attributes:true,attributeFilter:['class','open']});
+   new MutationObserver(queue).observe(rich,{attributes:true,attributeFilter:['hidden']});
+   if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(queue);ro.observe(fields);ro.observe(tools);ro.observe(rich);}
+  }
+ }
+ async function replaceBlogImage(img,file){
+  if(!admin||busy||bodyUploading||!rich.contains(img))return;
+  if(!validImage[file.type]||!file.size||file.size>8388608){setMessage('Choose JPG, PNG, WebP or AVIF under 8 MB.',true);return;}
+  const gen=editorGeneration;bodyUploading++;setMessage('Uploading replacement image…');
+  try{const path='articles/'+crypto.randomUUID()+'.'+validImage[file.type],storage=db.storage.from('tyc-blog');const r=await storage.upload(path,file,{contentType:file.type,upsert:false,cacheControl:'3600'});if(r.error)throw r.error;const url=storage.getPublicUrl(path).data.publicUrl;if(!url)throw Error('Missing image URL');if(gen===editorGeneration&&rich.contains(img)){img.src=url;img.alt=(file.name||'Image').slice(0,100);$('blog-editor-preview').hidden=true;setMessage('Image replaced. Save Changes to keep it.');}}
+  catch(e){setMessage('Image replacement failed: '+e.message,true);}
+  finally{bodyUploading--;if(gen===editorGeneration&&rich.contains(img))rich.dispatchEvent(new Event('input',{bubbles:true}));}
+ }
+
  async function init(){
   db=window.TYC_BlogData?.db();
   if(!db)return;
@@ -536,7 +777,18 @@ function normalizePostSpacing(root){
   }
   $('blog-editor-open').onclick=()=>{reset();dialog.showModal()};
   $('blog-editor-manage').onclick=async()=>{reset();dialog.showModal();await manage()};
-  $('blog-editor-close').onclick=()=>dialog.close();
+  const exitEditor=()=>{
+   if(busy||coverUploading||bodyUploading){setMessage('Please finish saving or uploading before closing. / 저장 또는 업로드가 끝난 후 닫아 주세요.',true);return;}
+   const storyId=editingPublished?editing:loadingStoryId;
+   dialog.dispatchEvent(new Event('tyc-blog-before-exit'));
+   ++editorGeneration;loadingStoryId=null;
+   dialog.close();
+   // The editor is hosted on blog.html; return to the actual article rather
+   // than relying on browser history or reopening the consumed edit URL.
+   if(storyId)window.location.replace('post.html?id='+encodeURIComponent(storyId));
+  };
+  $('blog-editor-close').onclick=exitEditor;
+  dialog.addEventListener('cancel',e=>{if(e.defaultPrevented)return;e.preventDefault();exitEditor();});
   if(topSave)topSave.onclick=()=>{if(!editing||busy)return;form.requestSubmit($(editingPublished?'blog-editor-publish':'blog-editor-save-draft'));};
   $('blog-editor-new').onclick=reset;
   $('blog-editor-delete').onclick=remove;
@@ -634,6 +886,7 @@ function normalizePostSpacing(root){
   // Advanced HTML textarea supports the same Ctrl+V / Cmd+V image behavior.
   body.addEventListener('paste',event=>{handlePastedImages(event);});
   window.TYC_ImageEditor?.attach(rich);
+  setupMobileBlogEditor(data.user.id);
   rich.addEventListener('tyc-image-selection',refreshToolbarState);rich.addEventListener('input',refreshToolbarState);
   rich.addEventListener('drop',event=>event.preventDefault());
   document.querySelectorAll('#blog-editor-dialog [data-wrap]').forEach(b=>b.onclick=()=>format(b.dataset.wrap));

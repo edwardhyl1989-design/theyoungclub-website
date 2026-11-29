@@ -1,4 +1,4 @@
-/* Development-only readable typography trial. No zoom, layout transforms or icon scaling. */
+/* Approved sitewide readable typography. No zoom, layout transforms or icon scaling. */
 :root{--tyc-type-body:16px;--tyc-type-title:18px;--tyc-type-label:14px;--tyc-type-meta:12px}
 body{font-size:var(--tyc-type-body)!important}
 main :is(p,li,dd,dt){line-height:1.6}

@@ -42,3 +42,6 @@ Follow-up sync: 60fe77e67c94681736e5bdb890872b103e92de7e. Development-only job l
 
 ## Production source synchronization — 2026-11-27 00:19 Pacific
 Imported main snapshot 5de5a31c7f8dd200d21490f777ad40390611c52a. Kept development-only Supabase configuration, hostname guard, CSP, robots, auth retry and development migration. Prior development head 9b9e374242f746ff13a4d46b6652a825d3d84078 retained in backup/development-before-sync-20261127-0019. No production database rows, auth users, storage or secrets copied.
+
+## Production source synchronization — 2026-11-28 Pacific
+Imported main snapshot 8c33f38d349e1b9ace96ea7c0ee63109d84e5ab3. Retained isolated staging hostname guard, Supabase project, CSP, robots, staging authentication retry and test-only files. Added latest shared session persistence and idle sign-out under staging guard. No production records, users, storage, secrets, or scheduled tasks copied. Database schema and runtime parity require separate verification.
