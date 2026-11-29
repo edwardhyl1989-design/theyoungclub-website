@@ -241,11 +241,20 @@ body.tyc-approved-home .p-club-preview-head>.p-club-rail-pause:focus-visible{out
 
 
 
-<script defer src="shop-launch-gate.js?v=launch2028-1"></script><script defer src="home-approved.js?v=club-rails-5sec-step-20261128"></script><script defer src="support-chat.js?v=chat-english-main1"></script><script defer src="home-shop-retro.js?v=1"></script><!-- HOME PTA BLOG: desktop cover-image hover preview only. -->
+<script defer src="shop-launch-gate.js?v=launch2028-1"></script><script defer src="home-approved.js?v=club-rails-5sec-step-20261128"></script><script defer src="support-chat.js?v=chat-english-main1"></script><script defer src="home-shop-retro.js?v=1"></script><!-- HOME PTA BLOG: desktop row lift and persistent cover-image preview. -->
 <style id="tyc-home-blog-hover-preview">
 .tyc-blog-hover-preview{position:fixed;z-index:1200;width:min(360px,calc(100vw - 24px));padding:5px;box-sizing:border-box;background:#fff;border:1px solid rgba(73,66,52,.18);border-radius:12px;box-shadow:0 12px 34px rgba(37,31,22,.22);opacity:0;visibility:hidden;transform:translateY(5px) scale(.94);transform-origin:var(--preview-origin,center);transition:opacity .2s ease,transform .24s cubic-bezier(.2,.75,.25,1),visibility 0s linear .24s;pointer-events:none}
 .tyc-blog-hover-preview.is-visible{opacity:1;visibility:visible;transform:translateY(0) scale(1);transition-delay:0s}
 .tyc-blog-hover-preview img{display:block;width:100%;height:auto;max-height:min(330px,calc(100vh - 36px));object-fit:contain;border-radius:8px}
+@media (hover:hover) and (pointer:fine){
+ #p-blog-items>.p-feature{position:relative;isolation:isolate;transition:color .2s ease}
+ #p-blog-items>.p-feature::before{content:"";position:absolute;inset:2px -5px;border-radius:9px;background:#fffdf8;box-shadow:0 4px 13px rgba(43,36,22,.13),0 1px 3px rgba(43,36,22,.07);opacity:0;transform:scale(.98);transition:opacity .2s ease,transform .22s ease;z-index:-1;pointer-events:none}
+ #p-blog-items>.p-feature>*{transition:transform .22s cubic-bezier(.2,.75,.25,1)}
+ #p-blog-items>.p-feature.tyc-blog-row-active{z-index:2}
+ #p-blog-items>.p-feature.tyc-blog-row-active::before{opacity:1;transform:translateY(-2px) scale(1)}
+ #p-blog-items>.p-feature.tyc-blog-row-active>*{transform:translateY(-2px)}
+}
+@media (prefers-reduced-motion:reduce){#p-blog-items>.p-feature::before,#p-blog-items>.p-feature>*{transition:none!important;transform:none!important}}
 @media (hover:none),(pointer:coarse){.tyc-blog-hover-preview{display:none!important}}
 @media (prefers-reduced-motion:reduce){.tyc-blog-hover-preview{transition:none;transform:none}}
 </style>
@@ -258,7 +267,7 @@ body.tyc-approved-home .p-club-preview-head>.p-club-rail-pause:focus-visible{out
  const preview=document.createElement('div');preview.className='tyc-blog-hover-preview';preview.setAttribute('aria-hidden','true');
  const img=document.createElement('img');img.alt='';img.decoding='async';preview.append(img);document.body.append(preview);
  let active=null,timer=0,revision=0;
- function hide(){clearTimeout(timer);active=null;revision++;preview.classList.remove('is-visible')}
+ function hide(){clearTimeout(timer);if(active)active.classList.remove('tyc-blog-row-active');active=null;revision++;preview.classList.remove('is-visible')}
  function position(frame){
   const r=frame.getBoundingClientRect(),pad=12,gap=12,w=preview.offsetWidth,h=preview.offsetHeight;
   const right=r.right+gap,left=r.left-gap-w;
@@ -270,19 +279,20 @@ body.tyc-approved-home .p-club-preview-head>.p-club-rail-pause:focus-visible{out
   preview.style.top=Math.round(Math.max(pad,Math.min(y,window.innerHeight-h-pad)))+'px';
  }
  function show(frame){
-  hide();active=frame;const rev=revision;
+  hide();active=frame;frame.classList.add('tyc-blog-row-active');const rev=revision;
   timer=setTimeout(()=>{
    if(active!==frame||!desktop.matches||!frame.isConnected)return;
-   const source=frame.querySelector('img');if(!source)return;
+   const source=frame.querySelector('.p-feature-image img');if(!source)return;
    const reveal=()=>{if(rev!==revision||active!==frame||!img.naturalWidth||!frame.isConnected)return;position(frame);preview.classList.add('is-visible')};
-   img.onload=reveal;img.onerror=hide;img.src=source.currentSrc||source.src;
+   img.onload=reveal;img.onerror=()=>{if(rev===revision)preview.classList.remove('is-visible')};img.src=source.currentSrc||source.src;
    if(img.complete&&img.naturalWidth)reveal();
   },140);
  }
- list.addEventListener('pointerover',e=>{if(!desktop.matches||e.pointerType!=='mouse')return;const frame=e.target.closest('.p-feature-image');if(frame&&list.contains(frame)&&frame!==active)show(frame)});
- list.addEventListener('pointerout',e=>{const frame=e.target.closest('.p-feature-image');if(frame&&frame===active&&!frame.contains(e.relatedTarget))hide()});
- list.addEventListener('pointerleave',hide);list.addEventListener('pointerdown',hide);
- document.addEventListener('scroll',hide,{capture:true,passive:true});window.addEventListener('resize',hide,{passive:true});
+ list.addEventListener('pointerover',e=>{if(!desktop.matches||e.pointerType!=='mouse')return;const frame=e.target.closest('.p-feature');if(frame&&list.contains(frame)&&frame!==active)show(frame)});
+ list.addEventListener('pointerout',e=>{const frame=e.target.closest('.p-feature');if(frame&&frame===active&&!(e.relatedTarget instanceof Node&&frame.contains(e.relatedTarget)))hide()});
+ list.addEventListener('pointerleave',hide);
+ function refreshPosition(){if(active&&active.isConnected&&preview.classList.contains('is-visible'))position(active)}
+ document.addEventListener('scroll',refreshPosition,{capture:true,passive:true});window.addEventListener('resize',refreshPosition,{passive:true});
  window.addEventListener('blur',hide);document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
  desktop.addEventListener?.('change',hide);
 })();
