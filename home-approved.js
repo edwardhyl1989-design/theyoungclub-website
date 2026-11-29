@@ -6,43 +6,45 @@ function initHomeCommunityTabs(){
  if(tabs.some(x=>!x.tab||!x.panel))return;
  const switcher=tabs[0].tab.closest('.p-community-language-tabs');
  const svg=switcher?.querySelector('.p-community-wave-indicator svg'),motion=matchMedia('(prefers-reduced-motion: reduce)');
- const shape=svg?.querySelector('[data-wave-body]'),clip=svg?.querySelector('[data-wave-clip]'),pigment=svg?.querySelector('[data-wave-pigment]');
- const layers=svg?[...svg.querySelectorAll('[data-wave-layer-one],[data-wave-layer-two],[data-wave-layer-three]')]:[];
- let position=0,destination=0,frame=0;
- // Draw the moving fluid silhouette, not a rigid sliding rectangle.
- function paint(pos,energy=0,phase=0,dir=1){
-  if(!shape||!clip||!pigment)return;
-  const center=49.25+101.5*pos,stretch=12*energy;
-  const left=Math.max(0,center-49.25-stretch),right=Math.min(200,center+49.25+stretch);
-  const r=6,amp=energy*8,lead=dir*amp;
-  const wave=amp*Math.sin(phase*Math.PI*2);
-  const d='M'+(left+r)+' 0 H'+(right-r)+' Q'+right+' 0 '+right+' '+r+
-    ' C'+(right+lead+wave)+' 14 '+(right-lead-wave)+' 22 '+right+' 34 Q'+right+' 40 '+(right-r)+' 40 H'+(left+r)+' Q'+left+' 40 '+left+' 34 C'+(left-lead+wave)+' 25 '+(left+lead-wave)+' 12 '+left+' 6 Q'+left+' 0 '+(left+r)+' 0 Z';
-  shape.setAttribute('d',d);clip.setAttribute('d',d);
-  pigment.setAttribute('opacity',String(energy*.9));
-  // Three translucent pigment ribbons curl through the shape and dissolve.
-  layers.forEach((path,i)=>{
-   const x=center+dir*((i-1)*24+18*Math.sin(phase*Math.PI)),w=14+i*7,a=6+amp;
-   path.setAttribute('d','M'+(x-w)+' -5 C'+(x+a)+' 3 '+(x-w-a)+' 15 '+x+' 21 S'+(x+w+a)+' 35 '+(x-w*.3)+' 45 L'+(x+w)+' 45 C'+(x+w+a)+' 34 '+(x-w*.3)+' 26 '+(x+w*.6)+' 20 S'+(x+w+a)+' 6 '+(x+w)+' -5Z');
-  });
-  switcher.dataset.ink=pos>=.5?'ko':'en';
+
+ const wells=svg?['en','ko'].map(lang=>{const g=svg.querySelector('[data-ink-well="'+lang+'"]');return {lang,pool:g.querySelector('[data-pool]'),wash:g.querySelector('[data-wash]'),ripple:g.querySelector('[data-ripple]'),stream:g.querySelector('[data-stream]'),drop:g.querySelector('[data-drop]'),splash:g.querySelector('[data-splash]')};}):[];
+ let levels=[1,0],destination=0,frame=0;
+ const clamp=v=>Math.max(0,Math.min(1,v)),smooth=v=>{v=clamp(v);return v*v*(3-2*v);};
+ const attr=(el,props)=>{for(const [key,val] of Object.entries(props))el.setAttribute(key,String(val));};
+ // A falling vertical paint stream strikes the floor; the pool spreads at the bottom and rises.
+ // The deselected well drains down independently. Neither well travels sideways.
+ function paint(i,level,energy=0,t=0,incoming=false){
+  const w=wells[i];if(!w)return;
+  const y=40*(1-level),amp=energy*Math.min(3.7,y,40-y),a=amp*Math.sin(t*12),b=amp*Math.cos(t*9);
+  const edge='M0 '+y+' C14 '+(y+a)+' 30 '+(y-b)+' 49 '+y+' S77 '+(y+a)+' 98.5 '+(y-b);
+  attr(w.pool,{d:level<=0?'':level>=1?'M0 0H98.5V40H0Z':edge+' V40H0Z'});
+  attr(w.wash,{d:edge+' L98.5 '+Math.min(40,y+8)+' Q72 '+Math.min(40,y+13)+' 49 '+Math.min(40,y+6)+' T0 '+Math.min(40,y+9)+'Z',opacity:energy*.45*clamp(level*4)});
+  attr(w.ripple,{d:edge,opacity:energy*.55*clamp(level*4)});
+  const fall=clamp(t/.27),tip=Math.min(40,40*fall*fall),pour=incoming?smooth(t/.1)*(1-smooth((t-.60)/.25)):0;
+  const x=49+Math.sin(t*10)*2,width=4+4*smooth(t/.4);
+  const end=Math.min(tip,Math.max(0,y+2));
+  attr(w.stream,{d:'M'+(x-width)+' -3 Q'+(x+width*.3)+' '+(end*.35)+' '+(x-width*.7)+' '+end+' Q'+x+' '+(end+3)+' '+(x+width*.7)+' '+end+' Q'+(x+width*1.3)+' '+(end*.42)+' '+(x+width)+' -3Z',opacity:pour*.9});
+  attr(w.drop,{cx:x+8,cy:-5+48*fall*fall,rx:2.2,ry:3+3*fall,opacity:incoming&&t<.27?Math.sin(Math.PI*fall)*.8:0});
+  const impact=incoming?clamp((t-.24)/.24):0;
+  attr(w.splash,{cx:x,cy:Math.min(39,y+1),rx:3+25*impact,ry:1.1+1.7*Math.sin(Math.PI*impact),opacity:incoming&&t>.24&&t<.48?Math.sin(Math.PI*impact)*.48:0});
+ }
+ function render(energy=0,t=0,target=-1){
+  for(let i=0;i<2;i++){paint(i,levels[i],energy,t,i===target);tabs[i].tab.dataset.filled=levels[i]>.56?'true':'false';}
  }
  function flow(lang){
-  const to=lang==='ko'?1:0;
-  if(to===destination)return;
+  const to=lang==='ko'?1:0;if(to===destination)return;
   destination=to;cancelAnimationFrame(frame);
-  if(motion.matches||!shape){position=to;paint(position);return;}
-  const from=position,dir=to>from?1:-1,start=performance.now(),duration=900;
+  if(motion.matches||wells.length!==2){levels=to?[0,1]:[1,0];render();return;}
+  const from=levels.slice(),start=performance.now(),duration=1050;
   function animate(now){
-   const t=Math.min(1,(now-start)/duration),ease=t*t*(3-2*t);
-   position=from+(to-from)*ease;
-   const energy=Math.sin(Math.PI*t);
-   paint(position,energy,t,dir);
-   if(t<1)frame=requestAnimationFrame(animate);else{position=to;paint(to);frame=0;}
+   const t=clamp((now-start)/duration),drain=smooth(t/.63),fill=smooth((t-.24)/.76);
+   levels=from.map((v,i)=>i===to?v+(1-v)*fill:v*(1-drain));
+   render(Math.sin(Math.PI*t),t,to);
+   if(t<1)frame=requestAnimationFrame(animate);else{levels=to?[0,1]:[1,0];render();frame=0;}
   }
   frame=requestAnimationFrame(animate);
  }
- paint(0);
+ render();
  function select(lang,focus=false){
   if(switcher&&switcher.dataset.language!==lang){switcher.dataset.language=lang;flow(lang);}
   for(const {lang:key,tab,panel} of tabs){const active=key===lang;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;panel.hidden=!active;if(active&&focus)tab.focus();}
