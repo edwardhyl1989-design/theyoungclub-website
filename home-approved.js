@@ -119,7 +119,7 @@ if(valid){
   const copy=E('div','p-club-preview-copy');copy.append(E('strong','',S(p.title,'Club post')));
   const meta=E('div','p-club-preview-meta');if(type==='featured'){const author=E('span','p-club-preview-author'),avatar=E('img','p-club-preview-avatar');avatar.alt='';avatar.loading='lazy';avatar.decoding='async';avatar.src=typeof profile?.avatar==='string'&&clubMediaPath.test(profile.avatar)&&clubImagePath.test(profile.avatar)?clubMediaURL(profile.avatar):'club-green-sprout.svg';avatar.onerror=()=>{avatar.onerror=null;avatar.src='club-green-sprout.svg'};const name=E('span','p-club-preview-name',S(profile?.nickname,'Club member'));name.title=name.textContent;author.append(avatar,name);meta.append(author)}else meta.append(E('span','',(Number(p.challenge_days)||30)+' days'));if(Number.isFinite(count)){const heart=E('span','p-club-preview-likes','♡ '+count);heart.setAttribute('aria-label',count+' likes');meta.append(heart)}copy.append(meta);a.append(thumb,copy);return a
  }
- function enableClubRailDrag(track){
+ function enableClubRailDrag(track,navigate){
   let press=null,suppress=false,timer=0;
   const overflow=()=>track.scrollWidth>track.clientWidth+2;
   const updateCursor=()=>track.classList.toggle('can-drag',overflow());
@@ -144,12 +144,104 @@ if(valid){
   window.addEventListener('pointerup',finish);window.addEventListener('pointercancel',finish);window.addEventListener('blur',finish);track.addEventListener('lostpointercapture',finish);
   track.addEventListener('dragstart',e=>e.preventDefault());
   track.addEventListener('click',e=>{if(suppress&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation();suppress=false}},true);
-  track.addEventListener('keydown',e=>{if(e.target!==track||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const card=track.querySelector('.p-club-preview-card');track.scrollBy({left:(e.key==='ArrowLeft'?-1:1)*(card?card.getBoundingClientRect().width+8:track.clientWidth),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+  track.addEventListener('keydown',e=>{if(e.target!==track||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();navigate(e.key==='ArrowLeft'?-1:1)});
   return updateCursor;
  }
- function clubRailControls(id){const track=$('p-club-'+id+'-track');if(!track)return;const updateCursor=enableClubRailDrag(track);const buttons=[...document.querySelectorAll('[data-home-rail="'+id+'"]')];const update=()=>{updateCursor();for(const b of buttons)b.disabled=Number(b.dataset.dir)<0?track.scrollLeft<=2:track.scrollLeft>=track.scrollWidth-track.clientWidth-2};for(const b of buttons)b.onclick=()=>{const card=track.querySelector('.p-club-preview-card');const step=card?card.getBoundingClientRect().width+8:track.clientWidth;track.scrollBy({left:Number(b.dataset.dir)*step,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})};track.addEventListener('scroll',update,{passive:true});if(window.ResizeObserver)new ResizeObserver(update).observe(track);else window.addEventListener('resize',update);return update}
+ // Scroll a repeated strip, keeping the original cards in the center.
+ // All jumps are between pixel-identical copies; no reverse animation or edge.
+ function clubRailControls(id){
+  const track=$('p-club-'+id+'-track');if(!track)return null;
+  const wrap=track.closest('.p-club-rail-wrap'),head=wrap.parentElement.querySelector('.p-club-preview-head');
+  const buttons=[...document.querySelectorAll('[data-home-rail="'+id+'"]')];
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const pause=E('button','p-club-rail-pause');pause.type='button';pause.hidden=true;
+  head.insertBefore(pause,head.querySelector('a'));
+  let rows=[],span=0,step=0,hover=false,visible=true,manualPause=false,press=null,restUntil=0,frame=0,lastTime=0,carry=0,tween=null,lastWrite=null;
+  function paintPause(){const stopped=manualPause||motion.matches;pause.textContent=stopped?'▷':'Ⅱ';pause.title=stopped?'Resume automatic scrolling':'Pause automatic scrolling';pause.setAttribute('aria-label',pause.title);pause.setAttribute('aria-pressed',String(stopped));pause.disabled=motion.matches;}
+  paintPause();
+  function write(x){track.scrollLeft=x;lastWrite=track.scrollLeft;}
+  const loopPosition=(x,width)=>2*width+((x%width)+width)%width;
+  function normalize(){if(span&&(track.scrollLeft<span||track.scrollLeft>=3*span)){write(loopPosition(track.scrollLeft,span));}}
+  function focusPaused(){return !!wrap.querySelector(':focus-visible')||pause.matches(':focus-visible');}
+  function autoAllowed(now){return span&&!manualPause&&!motion.matches&&!hover&&!press&&!focusPaused()&&!document.hidden&&visible&&now>=restUntil&&!track.classList.contains('is-grabbing');}
+  function tick(now){
+   frame=0;
+   if(!span){lastTime=0;return;}
+   if(document.hidden||!visible){lastTime=0;return;}
+   const dt=lastTime?Math.min(50,now-lastTime):0;lastTime=now;
+   if(tween){
+    const p=Math.min(1,(now-tween.start)/tween.duration),ease=1-Math.pow(1-p,3);
+    write(tween.from+(tween.to-tween.from)*ease);
+    if(p>=1){tween=null;normalize();carry=0;}
+   }else if(autoAllowed(now)){
+    normalize();
+    carry+=14*dt/1000;const whole=Math.floor(carry);
+    if(whole){write(track.scrollLeft+whole);carry-=whole;normalize();}
+   }else if(!press&&now>=restUntil&&!track.classList.contains('is-grabbing')&&!focusPaused())normalize();
+   requestTick();
+  }
+  function requestTick(){if(!frame&&span&&visible&&!document.hidden)frame=requestAnimationFrame(tick);}
+  function navigate(dir){
+   if(!span||!step)return;
+   restUntil=performance.now()+1100;carry=0;
+   let x=track.scrollLeft;
+   // Accumulate rapid clicks while keeping the destination within the strip.
+   let base=tween?tween.to:x;tween=null;
+   if(x<span||x>=3*span){const nx=loopPosition(x,span);base+=nx-x;write(nx);x=track.scrollLeft;}
+   const aligned=dir>0?Math.floor((base+1)/step)+1:Math.ceil((base-1)/step)-1;
+   const target=Math.max(step,Math.min(track.scrollWidth-track.clientWidth-step,aligned*step));
+   if(motion.matches){write(target);normalize();return;}
+   tween={from:x,to:target,start:performance.now(),duration:320};
+   requestTick();
+  }
+  const updateCursor=enableClubRailDrag(track,navigate);
+  function size(reset=false){
+   if(rows.length<2){span=step=0;track.classList.remove('is-looping');buttons.forEach(b=>b.disabled=true);pause.hidden=true;updateCursor();return;}
+   const first=track.children[0],next=track.children[rows.length];
+   if(!first||!next)return;
+   const newSpan=next.getBoundingClientRect().left-first.getBoundingClientRect().left;
+   if(newSpan<=0)return;
+   const oldSpan=span,changed=Math.abs(newSpan-span)>.5;
+   if(reset||changed){const fraction=!reset&&oldSpan?((track.scrollLeft%oldSpan)+oldSpan)%oldSpan/oldSpan:0;tween=null;span=newSpan;step=span/rows.length;carry=0;write(2*span+fraction*span);}
+   else{span=newSpan;step=span/rows.length;}
+   buttons.forEach(b=>b.disabled=false);pause.hidden=false;updateCursor();requestTick();
+  }
+  function clone(row){
+   const copy=row.cloneNode(true);copy.dataset.railClone='true';copy.setAttribute('aria-hidden','true');copy.tabIndex=-1;
+   copy.querySelectorAll('a,button,input,[tabindex]').forEach(n=>n.tabIndex=-1);
+   copy.querySelectorAll('img').forEach(im=>im.addEventListener('error',()=>{if(im.getAttribute('src')!==fallback)im.src=fallback;},{once:true}));
+   return copy;
+  }
+  function set(next,empty){
+   rows=next;span=step=0;tween=null;carry=0;lastTime=0;lastWrite=null;press=null;restUntil=0;
+   track.classList.toggle('is-looping',rows.length>1);
+   if(rows.length>1){const strip=[];for(let i=0;i<5;i++)strip.push(...(i===2?rows:rows.map(clone)));track.replaceChildren(...strip);}
+   else track.replaceChildren(...(rows.length?rows:[E('p','p-status',empty)]));
+   size(true);requestAnimationFrame(()=>size());
+  }
+  buttons.forEach(b=>b.onclick=()=>navigate(Number(b.dataset.dir)));
+  pause.onclick=()=>{manualPause=!manualPause;paintPause();lastTime=0;requestTick();};
+  wrap.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;carry=0;}});
+  wrap.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=false;lastTime=0;requestTick();}});
+  track.addEventListener('pointerdown',e=>{if(!span)return;press=e.pointerId;tween=null;carry=0;restUntil=performance.now()+1200;});
+  function release(e){if(press===null||(e.pointerId!=null&&e.pointerId!==press))return;press=null;restUntil=performance.now()+1200;requestTick();}
+  window.addEventListener('pointerup',release);window.addEventListener('pointercancel',release);window.addEventListener('blur',()=>{release({});hover=false;});
+  track.addEventListener('wheel',()=>{tween=null;restUntil=performance.now()+1200;requestTick();},{passive:true});
+  track.addEventListener('scroll',()=>{
+   // Native swipes/drag/momentum must not fight the automatic scroll.
+   if(lastWrite===null||Math.abs(track.scrollLeft-lastWrite)>1){lastWrite=null;restUntil=performance.now()+900;carry=0;}
+   requestTick();
+  },{passive:true});
+  track.addEventListener('focusin',()=>{tween=null;carry=0;});
+  track.addEventListener('focusout',()=>{restUntil=performance.now()+350;requestTick();});
+  if(window.ResizeObserver)new ResizeObserver(()=>size()).observe(track);else window.addEventListener('resize',()=>size());
+  if(window.IntersectionObserver)new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting!==false;lastTime=0;requestTick();}).observe(wrap);
+  document.addEventListener('visibilitychange',()=>{lastTime=0;requestTick();});
+  const motionChanged=()=>{tween=null;paintPause();lastTime=0;requestTick();};if(motion.addEventListener)motion.addEventListener('change',motionChanged);else motion.addListener(motionChanged);
+  return {set};
+ }
  const clubRailUpdates={featured:clubRailControls('featured'),challenges:clubRailControls('challenges')};
- function clubRail(id,rows,empty){const track=$('p-club-'+id+'-track');track.replaceChildren(...(rows.length?rows:[E('p','p-status',empty)]));requestAnimationFrame(()=>clubRailUpdates[id]?.())}
+ function clubRail(id,rows,empty){clubRailUpdates[id]?.set(rows,empty)}
  async function loadClubFeatured(){
   const rows=[],seen=new Set();let failed=false;
   try{const {data,error}=await db.rpc('club_daily_featured');if(error)throw error;for(const r of data||[]){if(!r.post?.id||!clubIsFeed(r.post)||seen.has(r.post.id))continue;seen.add(r.post.id);rows.push({post:r.post,count:Number(r.daily_likes)||0});if(rows.length===6)break}}catch{failed=true}
