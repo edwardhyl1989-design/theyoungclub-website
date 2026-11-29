@@ -5,8 +5,46 @@ function initHomeCommunityTabs(){
  const tabs=['en','ko'].map(lang=>({lang,tab:$('p-community-tab-'+lang),panel:$('p-community-panel-'+lang)}));
  if(tabs.some(x=>!x.tab||!x.panel))return;
  const switcher=tabs[0].tab.closest('.p-community-language-tabs');
+ const svg=switcher?.querySelector('.p-community-wave-indicator svg'),motion=matchMedia('(prefers-reduced-motion: reduce)');
+ const shape=svg?.querySelector('[data-wave-body]'),clip=svg?.querySelector('[data-wave-clip]'),pigment=svg?.querySelector('[data-wave-pigment]');
+ const layers=svg?[...svg.querySelectorAll('[data-wave-layer-one],[data-wave-layer-two],[data-wave-layer-three]')]:[];
+ let position=0,destination=0,frame=0;
+ // Draw the moving fluid silhouette, not a rigid sliding rectangle.
+ function paint(pos,energy=0,phase=0,dir=1){
+  if(!shape||!clip||!pigment)return;
+  const center=49.25+101.5*pos,stretch=12*energy;
+  const left=Math.max(0,center-49.25-stretch),right=Math.min(200,center+49.25+stretch);
+  const r=6,amp=energy*8,lead=dir*amp;
+  const wave=amp*Math.sin(phase*Math.PI*2);
+  const d='M'+(left+r)+' 0 H'+(right-r)+' Q'+right+' 0 '+right+' '+r+
+    ' C'+(right+lead+wave)+' 14 '+(right-lead-wave)+' 22 '+right+' 34 Q'+right+' 40 '+(right-r)+' 40 H'+(left+r)+' Q'+left+' 40 '+left+' 34 C'+(left-lead+wave)+' 25 '+(left+lead-wave)+' 12 '+left+' 6 Q'+left+' 0 '+(left+r)+' 0 Z';
+  shape.setAttribute('d',d);clip.setAttribute('d',d);
+  pigment.setAttribute('opacity',String(energy*.9));
+  // Three translucent pigment ribbons curl through the shape and dissolve.
+  layers.forEach((path,i)=>{
+   const x=center+dir*((i-1)*24+18*Math.sin(phase*Math.PI)),w=14+i*7,a=6+amp;
+   path.setAttribute('d','M'+(x-w)+' -5 C'+(x+a)+' 3 '+(x-w-a)+' 15 '+x+' 21 S'+(x+w+a)+' 35 '+(x-w*.3)+' 45 L'+(x+w)+' 45 C'+(x+w+a)+' 34 '+(x-w*.3)+' 26 '+(x+w*.6)+' 20 S'+(x+w+a)+' 6 '+(x+w)+' -5Z');
+  });
+  switcher.dataset.ink=pos>=.5?'ko':'en';
+ }
+ function flow(lang){
+  const to=lang==='ko'?1:0;
+  if(to===destination)return;
+  destination=to;cancelAnimationFrame(frame);
+  if(motion.matches||!shape){position=to;paint(position);return;}
+  const from=position,dir=to>from?1:-1,start=performance.now(),duration=900;
+  function animate(now){
+   const t=Math.min(1,(now-start)/duration),ease=t*t*(3-2*t);
+   position=from+(to-from)*ease;
+   const energy=Math.sin(Math.PI*t);
+   paint(position,energy,t,dir);
+   if(t<1)frame=requestAnimationFrame(animate);else{position=to;paint(to);frame=0;}
+  }
+  frame=requestAnimationFrame(animate);
+ }
+ paint(0);
  function select(lang,focus=false){
-  if(switcher&&switcher.dataset.language!==lang){switcher.dataset.language=lang;switcher.dataset.motion=lang;}
+  if(switcher&&switcher.dataset.language!==lang){switcher.dataset.language=lang;flow(lang);}
   for(const {lang:key,tab,panel} of tabs){const active=key===lang;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;panel.hidden=!active;if(active&&focus)tab.focus();}
  }
  for(const {lang,tab} of tabs){
@@ -96,7 +134,7 @@ if(valid){
    }
   }catch{/* Do not expose member information or interrupt public previews on access failure. */}
  };
- const loadNews=async()=>{const {data,error}=await db.from('pta_daily_news').select('id,title_en,category,article_published_at,source_name').eq('status','published').order('article_published_at',{ascending:false,nullsFirst:false}).limit(6);if(error)throw error;const rows=(data||[]).map(p=>line('news',S(p.title_en,'PTA News'),[S(p.source_name),fmt(p.article_published_at)].filter(Boolean).join(' · '),'pta-news.html#daily-briefing'));$('p-news-items').replaceChildren(...rows)};
+ const loadNews=async()=>{const {data,error}=await db.from('pta_daily_news').select('id,title_en,category,article_published_at,source_name').eq('status','published').not('title_en','ilike','[TEST]%').order('article_published_at',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false}).limit(6);if(error)throw error;const rows=(data||[]).map(p=>line('news',S(p.title_en,'PTA News'),[S(p.source_name),fmt(p.article_published_at)].filter(Boolean).join(' · '),'pta-news.html#daily-briefing'));$('p-news-items').replaceChildren(...rows)};
  const loadJobs=async()=>{
   const target=$('p-jobs-items');if(!target)return;
   try{
