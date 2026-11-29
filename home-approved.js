@@ -1,6 +1,19 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),E=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
 const fallback='media/what-is-a-physical-therapy-assistant-do.webp';
+function initHomeCommunityTabs(){
+ const tabs=['en','ko'].map(lang=>({lang,tab:$('p-community-tab-'+lang),panel:$('p-community-panel-'+lang)}));
+ if(tabs.some(x=>!x.tab||!x.panel))return;
+ function select(lang,focus=false){
+  for(const {lang:key,tab,panel} of tabs){const active=key===lang;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;panel.hidden=!active;if(active&&focus)tab.focus();}
+ }
+ for(const {lang,tab} of tabs){
+  tab.addEventListener('click',()=>select(lang));
+  tab.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();select(e.key==='Home'?'en':e.key==='End'?'ko':lang==='en'?'ko':'en',true);});
+ }
+ select('en');
+}
+initHomeCommunityTabs();
 const S=(v,f='')=>typeof v==='string'&&v.trim()?v:f;
 const fmt=x=>{if(!x)return '';const d=new Date(x);return Number.isNaN(+d)?'':d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/Los_Angeles'})};
 const arrow=()=>{const a=E('span','p-arrow','›');a.setAttribute('aria-hidden','true');return a};
