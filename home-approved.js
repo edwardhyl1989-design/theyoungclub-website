@@ -33,29 +33,31 @@ function initHomeCommunityTabs(){
   let i=1;while(i<states.length-1&&t>states[i][0])i++;
   const [a,u]=states[i-1],[b,v]=states[i],k=clamp((t-a)/(b-a)),s=k*k*(3-2*k);
   const energy=Math.sin(Math.PI*t),raw=u.map((h,n)=>{
-   const base=mix(h,v[n],s),wave=Math.sin(xs[n]*.112-t*16)*1.45+Math.sin(xs[n]*.052+t*12)*.7;
+   const base=mix(h,v[n],s),wave=Math.sin(xs[n]*.069-t*11)*2.6+Math.sin(xs[n]*.032+t*7)*1.05;
    return Math.max(0,Math.min(40,base+wave*energy*Math.min(1,base/5,(40-base)/4)));
   });
+  // Round the crest and the leading toe without detaching the pool from the floor.
+  // Preserve the exact resting halves by fading this blend in and out.
+  const soften=energy*.26;
+  const smooth=raw.map((h,n)=>n===0||n===raw.length-1?h:mix(h,(raw[n-1]+raw[n+1])/2,soften));
   // Preserve approximately the same volume: redistribute height only within wet cells.
-  let lo=0,hi=4;for(let k=0;k<14;k++){const m=(lo+hi)/2;if(area(raw.map(h=>Math.min(40,h*m)))<volume)lo=m;else hi=m;}
-  return raw.map(h=>Math.min(40,h*(lo+hi)/2));
+  let lo=0,hi=4;for(let k=0;k<14;k++){const m=(lo+hi)/2;if(area(smooth.map(h=>Math.min(40,h*m)))<volume)lo=m;else hi=m;}
+  return smooth.map(h=>Math.min(40,h*(lo+hi)/2));
  }
  function settledPath(lang){const x=lang==='ko'?101.5:0,w=98.5,r=6;return 'M'+(x+r)+' 0H'+(x+w-r)+'Q'+(x+w)+' 0 '+(x+w)+' 6V34Q'+(x+w)+' 40 '+(x+w-r)+' 40H'+(x+r)+'Q'+x+' 40 '+x+' 34V6Q'+x+' 0 '+(x+r)+' 0Z';}
  function points(h,offset=0){return xs.map((x,i)=>[x,Math.max(0,Math.min(40,40-h[i]+offset))]);}
  function curve(pts){
-  let d='M'+fmt(pts[0][0])+' '+fmt(pts[0][1]);
-  for(let i=0;i<pts.length-1;i++){
-   const a=pts[i],b=pts[i+1],p=pts[Math.max(0,i-1)],q=pts[Math.min(pts.length-1,i+2)];
-   const c1=[a[0]+(b[0]-a[0])/3,a[1]+(b[1]-p[1])*.13],c2=[b[0]-(b[0]-a[0])/3,b[1]-(q[1]-a[1])*.13];
-   const min=Math.min(a[1],b[1]),max=Math.max(a[1],b[1]);c1[1]=Math.max(min,Math.min(max,c1[1]));c2[1]=Math.max(min,Math.min(max,c2[1]));
-   d+=' C'+c1.map(fmt).join(' ')+' '+c2.map(fmt).join(' ')+' '+b.map(fmt).join(' ');
-  }
-  return d;
+  // Midpoint quadratic splines have continuous tangents and round off
+  // the pigment's crest and the nose where it meets the bottom.
+  const coord=p=>p.map(fmt).join(' '),mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  let d='M'+coord(pts[0])+' L'+coord(mid(pts[0],pts[1]));
+  for(let i=1;i<pts.length-1;i++)d+=' Q'+coord(pts[i])+' '+coord(mid(pts[i],pts[i+1]));
+  return d+' L'+coord(pts[pts.length-1]);
  }
  function render(t){
   if(!body||!clip)return;
   if(t<=0||t>=1){
-   const lang=(t>=1)!==mirror?'ko':'en',d=settledPath(lang);attr(body,{d,fill:'#315a49',transform:''});attr(clip,{d,transform:''});attr(color,{opacity:0});
+   const lang=(t>=1)!==mirror?'ko':'en',d=settledPath(lang);attr(body,{d,fill:'#315a49',transform:''});attr(clip,{d,transform:''});attr(color,{opacity:0});attr(edge,{opacity:0});attr(ripple,{opacity:0});
    for(const item of tabs)item.tab.dataset.filled=String(item.lang===lang);
    return;
   }
@@ -68,7 +70,14 @@ function initHomeCommunityTabs(){
   for(let i=0;i<ribbons.length;i++){
    const x=-28+235*t+i*18,depth=12+5*i+12*Math.sin(Math.PI*t),w=24+i*5,a=7+4*i;
    const y=depth+3*Math.sin(t*9+i),tail=x-w*1.7;
-   const band='M'+fmt(tail)+' '+fmt(y-5)+' C'+fmt(x-w)+' '+fmt(y-13)+' '+fmt(x-9)+' '+fmt(y+9)+' '+fmt(x)+' '+fmt(y+5)+' S'+fmt(x+w*.5)+' '+fmt(y+a)+' '+fmt(x+w)+' '+fmt(y-1)+' C'+fmt(x+w*.7)+' '+fmt(y+8)+' '+fmt(x-4)+' '+fmt(y+16)+' '+fmt(x-w*.25)+' '+fmt(y+8)+' S'+fmt(tail+8)+' '+fmt(y+2)+' '+fmt(tail)+' '+fmt(y-5)+'Z';
+   const pt=(a,b)=>fmt(a)+' '+fmt(b);
+   // Rounded, closed pigment folds, with soft caps instead of sharp ribbon tips.
+   const band='M'+pt(tail+7,y-5)+' C'+pt(tail+w*.55,y-14)+' '+pt(x-w*.4,y-10)+' '+pt(x,y+2)
+    +' S'+pt(x+w*.52,y+a)+' '+pt(x+w*.78,y-1)
+    +' C'+pt(x+w*1.12,y-9)+' '+pt(x+w*1.13,y+7)+' '+pt(x+w*.67,y+11)
+    +' C'+pt(x+w*.3,y+16)+' '+pt(x-w*.35,y+17)+' '+pt(x-w*.65,y+6)
+    +' S'+pt(tail+10,y+5)+' '+pt(tail+5,y+5)
+    +' C'+pt(tail-3,y+5)+' '+pt(tail-2,y-1)+' '+pt(tail+7,y-5)+'Z';
    attr(ribbons[i],{d:band,transform:flip});
   }
   const heights=[h[4],h[13]];if(mirror)heights.reverse();
