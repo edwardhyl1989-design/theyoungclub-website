@@ -1,15 +1,10 @@
 /* Homepage-only medium-tone ribbon titles. Keep the existing cards and links. */
 body.tyc-approved-home .p-editorial-grid .p-panel{
- --ribbon-start:#526b54;--ribbon-mid:#647954;--ribbon-end:#52664e;--ribbon-accent:#e5c77c;
+ --ribbon-start:#496b59;--ribbon-mid:#667d66;--ribbon-end:#71836b;--ribbon-accent:#e5cd93;
 }
-body.tyc-approved-home .p-editorial-grid .p-blog{--ribbon-start:#766346;--ribbon-mid:#89734f;--ribbon-end:#726045}
-body.tyc-approved-home .p-editorial-grid .p-community{--ribbon-start:#496b60;--ribbon-mid:#58776b;--ribbon-end:#47695c}
-body.tyc-approved-home .p-editorial-grid .p-news{--ribbon-start:#3c6177;--ribbon-mid:#53758a;--ribbon-end:#426276;--ribbon-accent:#e7d098}
-body.tyc-approved-home .p-editorial-grid .p-ceu{--ribbon-start:#626d50;--ribbon-mid:#75805d;--ribbon-end:#5d694d}
-body.tyc-approved-home .p-editorial-grid .p-jobs{--ribbon-start:#415e72;--ribbon-mid:#58778a;--ribbon-end:#435e72;--ribbon-accent:#e7d098}
-body.tyc-approved-home .p-editorial-grid .p-shop{--ribbon-start:#74665c;--ribbon-mid:#827163;--ribbon-end:#6e6055}
-body.tyc-approved-home .p-club-preview[aria-labelledby="p-club-challenges-heading"]{--ribbon-start:#596f45;--ribbon-mid:#70804f;--ribbon-end:#586b46}
-body.tyc-approved-home .p-club-preview[aria-labelledby="p-club-discussions-heading"]{--ribbon-start:#355b72;--ribbon-mid:#54768d;--ribbon-end:#3a5b72;--ribbon-accent:#e7d098}
+body.tyc-approved-home .p-club-preview[aria-labelledby="p-club-featured-heading"]{--ribbon-start:#516b53;--ribbon-mid:#647c65;--ribbon-end:#687c65}
+body.tyc-approved-home .p-club-preview[aria-labelledby="p-club-challenges-heading"]{--ribbon-start:#5d6e50;--ribbon-mid:#70805e;--ribbon-end:#778565}
+body.tyc-approved-home .p-club-preview[aria-labelledby="p-club-discussions-heading"]{--ribbon-start:#4b666a;--ribbon-mid:#5b7478;--ribbon-end:#647d80}
 body.tyc-approved-home .p-editorial-grid .p-panel>.p-panel-head,
 body.tyc-approved-home .p-editorial-grid .p-club-preview>.p-club-preview-head{
  position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;
@@ -44,8 +39,8 @@ body.tyc-approved-home .p-left-stack>.p-blog .p-panel-head>a{
 body.tyc-approved-home .p-editorial-grid :is(.p-panel-head,.p-club-preview-head) .p-arrow{color:var(--ribbon-accent)}
 body.tyc-approved-home .p-editorial-grid :is(.p-panel-head,.p-club-preview-head) a:focus-visible{outline:2px solid #fff4cc;outline-offset:1px;border-radius:3px}
 body.tyc-approved-home .p-editorial-grid .p-blog>.p-panel-head .p-blog-language{color:#f7ead2;font-weight:500}
-body.tyc-approved-home .p-editorial-grid .p-club-large>.p-panel-head h2{font-size:clamp(20px,1.45vw,25px);font-style:italic}
-body.tyc-approved-home .p-editorial-grid .p-club-large>.p-panel-head{margin-bottom:6px}
+body.tyc-approved-home .p-editorial-grid .p-club-large>.p-panel-head h2{font-size:clamp(15px,1.05vw,20px);font-style:normal}
+body.tyc-approved-home .p-editorial-grid .p-club-large>.p-panel-head{margin-bottom:10px}
 body.tyc-approved-home .p-editorial-grid .p-club-preview>.p-club-preview-head h3::before{
  content:"";display:inline-block;width:15px;height:15px;flex:0 0 15px;margin-right:3px;
  background:var(--ribbon-accent);mask:var(--ribbon-icon) center/contain no-repeat;-webkit-mask:var(--ribbon-icon) center/contain no-repeat;
@@ -60,7 +55,14 @@ body.tyc-approved-home .p-editorial-grid .p-community #p-community-ko-heading a{
 @media(max-width:560px){
  body.tyc-approved-home .p-editorial-grid .p-panel>.p-panel-head{min-height:36px;padding:7px 9px;margin-bottom:9px}
  body.tyc-approved-home .p-editorial-grid .p-panel>.p-panel-head h2{font-size:18px}
- body.tyc-approved-home .p-editorial-grid .p-club-large>.p-panel-head h2{font-size:23px}
+ body.tyc-approved-home .p-editorial-grid .p-club-large>.p-panel-head h2{font-size:18px}
  body.tyc-approved-home .p-editorial-grid .p-club-preview>.p-club-preview-head{min-height:31px;padding:5px 8px;margin-bottom:8px}
  body.tyc-approved-home .p-editorial-grid .p-club-preview>.p-club-preview-head h3{font-size:14px}
 }
+
+/* Equal top-level header sizing; let long labels wrap without clipping. */
+body.tyc-approved-home .p-editorial-grid .p-panel>.p-panel-head{box-sizing:border-box;min-height:38px;flex:0 0 auto}
+body.tyc-approved-home .p-editorial-grid .p-panel>.p-panel-head h2{font-style:normal;font-weight:650}
+body.tyc-approved-home .p-editorial-grid .p-panel>.p-panel-head .p-blog-heading-group{flex:1 1 auto}
+body.tyc-approved-home .p-editorial-grid .p-panel>.p-panel-head>a{margin-left:auto}
+body.tyc-approved-home .p-editorial-grid .p-panel>.p-panel-head .p-title-note{color:#f4e9c9}
