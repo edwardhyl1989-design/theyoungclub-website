@@ -12,7 +12,7 @@ function note(id,s){$(id)?.append(E('p','p-status',s))}
 const valid=window.supabase?.createClient&&/^https:\/\/[\w-]+\.supabase\.co\/?$/.test(window.TYC_SUPABASE_URL||'')&&window.TYC_SUPABASE_PUBLISHABLE_KEY;
 if(valid){
  const db=window.supabase.createClient(window.TYC_SUPABASE_URL,window.TYC_SUPABASE_PUBLISHABLE_KEY);
- const blogMetaIcons={date:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',views:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',likes:'<path d="M20.8 4.8a5.3 5.3 0 0 0-7.5 0L12 6.1l-1.3-1.3a5.3 5.3 0 0 0-7.5 7.5L12 21l8.8-8.7a5.3 5.3 0 0 0 0-7.5Z"/>'};
+ const blogMetaIcons={date:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',views:'<g fill="currentColor" stroke="none"><rect x="4" y="13" width="3.5" height="7" rx=".8"/><rect x="10.2" y="8" width="3.5" height="12" rx=".8"/><rect x="16.4" y="3" width="3.5" height="17" rx=".8"/></g>',likes:'<path d="M20.8 4.8a5.3 5.3 0 0 0-7.5 0L12 6.1l-1.3-1.3a5.3 5.3 0 0 0-7.5 7.5L12 21l8.8-8.7a5.3 5.3 0 0 0 0-7.5Z"/>'};
  function blogMetaItem(kind,value,label){
   const item=E('span','p-blog-meta-item p-blog-meta-'+kind);
   const icon=E('span','p-blog-meta-icon');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+blogMetaIcons[kind]+'</svg>';
@@ -28,7 +28,7 @@ if(valid){
    const frame=E('div','p-feature-image'),im=E('img');im.loading='lazy';im.decoding='async';im.src=cover(p.cover);im.alt='';im.onerror=()=>{im.onerror=null;im.src=fallback};frame.append(im);
    if(p.is_featured)frame.append(E('span','p-feature-tag','★ Featured'));
    const meta=E('span','p-blog-meta'),date=blogMetaItem('date',blogDate(p.date),'Published '+(p.date||'date unavailable'));if(p.date)date.querySelector('time').dateTime=p.date;meta.append(date,blogMetaItem('views','—','View count unavailable'),blogMetaItem('likes','—','Helpful count unavailable'));
-   a.append(frame,E('strong','',S(p.title,'PTA Blog')),E('small','',[S(p.category,'Korean editorial'),S(p.summary)].filter(Boolean).join(' · ').slice(0,150)),meta);return a
+   a.append(frame,E('strong','',S(p.title,'PTA Blog')),meta);return a
   });
   $('p-blog-items').replaceChildren(...rows);
   // Read existing aggregate counts; never register a view or cast a vote from HOME.
