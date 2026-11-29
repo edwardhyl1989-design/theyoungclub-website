@@ -93,3 +93,33 @@ body.tyc-approved-home .p-editorial-grid .p-club-preview>.p-club-preview-head #p
  72%{background-position:50% 50%;filter:drop-shadow(0 0 2.5px #ffedb2)}
 }
 @media(prefers-reduced-motion:reduce){body.tyc-approved-home .p-editorial-grid .p-club-preview>.p-club-preview-head #p-club-challenges-heading::before{animation:none;background-position:50% 50%;filter:drop-shadow(0 0 1px #ffdc8299)}}
+
+/* Korean Blog label: gentle waving Taegeukgi and metallic text reflection. */
+body.tyc-approved-home .p-editorial-grid .p-blog .p-blog-language .p-blog-kr-flag{
+ transform-origin:left center;animation:tycKoreanFlagWave 2.6s ease-in-out infinite;
+ backface-visibility:hidden;
+}
+@keyframes tycKoreanFlagWave{
+ 0%,100%{transform:perspective(40px) rotateY(-7deg) skewY(-3deg) scaleX(.98)}
+ 25%{transform:perspective(40px) rotateY(12deg) skewY(7deg) scaleX(.94)}
+ 50%{transform:perspective(40px) rotateY(-13deg) skewY(-6deg) scaleX(1.02)}
+ 75%{transform:perspective(40px) rotateY(8deg) skewY(4deg) scaleX(.97)}
+}
+body.tyc-approved-home .p-editorial-grid .p-blog .p-blog-language>span{color:#fff4db}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+ body.tyc-approved-home .p-editorial-grid .p-blog .p-blog-language>span{
+ background-image:linear-gradient(105deg,#fff0d1 0%,#fff0d1 36%,#fffdf4 45%,#ffffff 50%,#fffdf4 55%,#fff0d1 64%,#fff0d1 100%);
+ background-size:300% 100%;background-position:100% 50%;
+ -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+ animation:tycKoreanBlogShine 4s ease-in-out infinite;
+ }
+}
+@keyframes tycKoreanBlogShine{
+ 0%,20%{background-position:100% 50%;filter:none}
+ 42%{background-position:50% 50%;filter:drop-shadow(0 0 2px #fff0c5aa)}
+ 65%,100%{background-position:0% 50%;filter:none}
+}
+@media(prefers-reduced-motion:reduce){
+ body.tyc-approved-home .p-editorial-grid .p-blog .p-blog-language .p-blog-kr-flag{animation:none;transform:none}
+ body.tyc-approved-home .p-editorial-grid .p-blog .p-blog-language>span{animation:none;background:none;color:#fff4db;-webkit-text-fill-color:#fff4db;filter:none}
+}
