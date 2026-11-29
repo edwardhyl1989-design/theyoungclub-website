@@ -272,7 +272,38 @@ body.tyc-approved-home.p-shop-retro-ready #p-shop-items .p-shop-retro-art::after
  58%,100%{background-position:0% 50%;opacity:0}
 }
 @media(prefers-reduced-motion:reduce){body.tyc-approved-home.p-shop-retro-ready #p-shop-items .p-shop-retro-art::after{animation:none;opacity:0}}
-</style></head>
+</style><style id="tyc-home-club-subheading-option-a">
+/* Approved option A: change only the three HOME / THE CLUB subsection title bars.
+   Preserve heading text, icon masks and animation, pause controls, links, and card layout. */
+body.tyc-approved-home .p-editorial-grid .p-club-large .p-club-preview>.p-club-preview-head{
+ --club-tab-start:#36552e;--club-tab-end:#506c3f;--club-tab-track:#eef0e4;--club-tab-track-end:#e5e9d4;--club-tab-ink:#29432b;
+ background:linear-gradient(105deg,var(--club-tab-track),var(--club-tab-track-end));border-radius:18px;color:var(--club-tab-ink);box-shadow:inset 0 0 0 1px #526b5410;
+}
+body.tyc-approved-home .p-editorial-grid .p-club-large .p-club-preview[aria-labelledby="p-club-challenges-heading"]>.p-club-preview-head{
+ --club-tab-start:#405c28;--club-tab-end:#627a3e;--club-tab-track:#f1f1e4;--club-tab-track-end:#e9ecd9;--club-tab-ink:#35482b;
+}
+body.tyc-approved-home .p-editorial-grid .p-club-large .p-club-preview[aria-labelledby="p-club-discussions-heading"]>.p-club-preview-head{
+ --club-tab-start:#20546e;--club-tab-end:#3f718b;--club-tab-track:#e9f0f2;--club-tab-track-end:#dce9ee;--club-tab-ink:#234d64;
+}
+body.tyc-approved-home .p-editorial-grid .p-club-large .p-club-preview>.p-club-preview-head::after{background-image:none}
+body.tyc-approved-home .p-editorial-grid .p-club-large .p-club-preview>.p-club-preview-head h3{
+ position:relative;isolation:isolate;align-self:stretch;flex:0 1 auto;min-width:44%;padding-right:19px;align-content:center;color:#fffdf7;
+}
+body.tyc-approved-home .p-editorial-grid .p-club-large .p-club-preview>.p-club-preview-head h3::after{
+ content:"";position:absolute;inset:-3px 0 -3px -9px;z-index:-1;pointer-events:none;
+ background:linear-gradient(105deg,var(--club-tab-start),var(--club-tab-end));
+ clip-path:polygon(0 0,100% 0,calc(100% - 13px) 100%,0 100%);
+}
+body.tyc-approved-home .p-editorial-grid .p-club-large .p-club-preview>.p-club-preview-head h3 small{color:#fffdf7}
+body.tyc-approved-home .p-editorial-grid .p-club-large .p-club-preview>.p-club-preview-head>a{color:var(--club-tab-ink);font-weight:700}
+body.tyc-approved-home .p-editorial-grid .p-club-large .p-club-preview>.p-club-preview-head>a .p-arrow{color:#a3833d}
+body.tyc-approved-home .p-editorial-grid .p-club-large .p-club-preview>.p-club-preview-head>a:focus-visible{outline-color:#8f773c}
+body.tyc-approved-home .p-editorial-grid .p-club-large .p-club-preview>.p-club-preview-head>.p-club-rail-pause{color:#74623c}
+@media(max-width:560px){
+ body.tyc-approved-home .p-editorial-grid .p-club-large .p-club-preview>.p-club-preview-head h3::after{left:-8px}
+}
+</style>
+</head>
 <body class="tyc-approved-home tyc-unified-header">
 <header class="p-header tyc-site-header"><div class="p-header-inner tyc-header-inner"><a class="p-brand tyc-header-brand" href="index.html" aria-label="The PTA Club by The Young Club — Home"><span class="p-brand-mark"><img src="tyc-sprout-mark.svg" alt="" width="43" height="32"><img class="p-live-wing" src="tyc-gold-wing-star.svg?v=gold32" alt="" aria-hidden="true"></span><span class="p-brand-type"><strong>THE PTA CLUB</strong><small>BY THE YOUNG CLUB</small></span></a><nav class="p-nav tyc-header-nav" aria-label="Main navigation"><a href="index.html" aria-current="page">HOME</a><a href="blog.html">PTA BLOG</a><a href="community.html">PTA COMMUNITY</a><a href="the-club.html">THE CLUB</a><a href="pta-news.html">PTA NEWS</a><a href="jobs.html">JOBS</a><a href="shop.html">SHOP</a></nav><div class="p-account-slot"><span class="p-account blog-account" data-account-header data-next="index.html"><a class="blog-login-link" data-login-link href="auth.html?next=index.html"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2c0-4 4-6 9-6s9 2 9 6v2Z"/></svg><span>Log In</span></a><span class="blog-account-signed" data-account-signed hidden><button class="blog-account-trigger" data-account-trigger type="button" aria-haspopup="true" aria-expanded="false" aria-controls="p-account-menu"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2c0-4 4-6 9-6s9 2 9 6v2Z"/></svg><span>My Account</span><span aria-hidden="true">⌄</span></button><span class="blog-account-menu" id="p-account-menu" data-account-menu hidden><a href="profile.html">My Profile</a><button type="button" data-account-logout>Log Out</button></span></span></span></div></div></header>
 <main id="portal-main" class="p-main">
