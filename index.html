@@ -241,5 +241,51 @@ body.tyc-approved-home .p-club-preview-head>.p-club-rail-pause:focus-visible{out
 
 
 
-<script defer src="shop-launch-gate.js?v=launch2028-1"></script><script defer src="home-approved.js?v=club-rails-3sec-step-20261128"></script><script defer src="support-chat.js?v=chat-english-main1"></script><script defer src="home-shop-retro.js?v=1"></script></body>
+<script defer src="shop-launch-gate.js?v=launch2028-1"></script><script defer src="home-approved.js?v=club-rails-3sec-step-20261128"></script><script defer src="support-chat.js?v=chat-english-main1"></script><script defer src="home-shop-retro.js?v=1"></script><!-- HOME PTA BLOG: desktop cover-image hover preview only. -->
+<style id="tyc-home-blog-hover-preview">
+.tyc-blog-hover-preview{position:fixed;z-index:1200;width:min(360px,calc(100vw - 24px));padding:5px;box-sizing:border-box;background:#fff;border:1px solid rgba(73,66,52,.18);border-radius:12px;box-shadow:0 12px 34px rgba(37,31,22,.22);opacity:0;visibility:hidden;transform:translateY(5px) scale(.94);transform-origin:var(--preview-origin,center);transition:opacity .2s ease,transform .24s cubic-bezier(.2,.75,.25,1),visibility 0s linear .24s;pointer-events:none}
+.tyc-blog-hover-preview.is-visible{opacity:1;visibility:visible;transform:translateY(0) scale(1);transition-delay:0s}
+.tyc-blog-hover-preview img{display:block;width:100%;height:auto;max-height:min(330px,calc(100vh - 36px));object-fit:contain;border-radius:8px}
+@media (hover:none),(pointer:coarse){.tyc-blog-hover-preview{display:none!important}}
+@media (prefers-reduced-motion:reduce){.tyc-blog-hover-preview{transition:none;transform:none}}
+</style>
+<script id="tyc-home-blog-hover-preview-script">
+(function(){
+ 'use strict';
+ const list=document.getElementById('p-blog-items');
+ if(!list)return;
+ const desktop=window.matchMedia('(hover:hover) and (pointer:fine)');
+ const preview=document.createElement('div');preview.className='tyc-blog-hover-preview';preview.setAttribute('aria-hidden','true');
+ const img=document.createElement('img');img.alt='';img.decoding='async';preview.append(img);document.body.append(preview);
+ let active=null,timer=0,revision=0;
+ function hide(){clearTimeout(timer);active=null;revision++;preview.classList.remove('is-visible')}
+ function position(frame){
+  const r=frame.getBoundingClientRect(),pad=12,gap=12,w=preview.offsetWidth,h=preview.offsetHeight;
+  const right=r.right+gap,left=r.left-gap-w;
+  let x,y;
+  if(right+w<=window.innerWidth-pad){x=right;y=r.top+(r.height-h)/2;preview.style.setProperty('--preview-origin','left center')}
+  else if(left>=pad){x=left;y=r.top+(r.height-h)/2;preview.style.setProperty('--preview-origin','right center')}
+  else{x=r.left+(r.width-w)/2;y=r.bottom+gap;if(y+h>window.innerHeight-pad)y=r.top-gap-h;preview.style.setProperty('--preview-origin','center')}
+  preview.style.left=Math.round(Math.max(pad,Math.min(x,window.innerWidth-w-pad)))+'px';
+  preview.style.top=Math.round(Math.max(pad,Math.min(y,window.innerHeight-h-pad)))+'px';
+ }
+ function show(frame){
+  hide();active=frame;const rev=revision;
+  timer=setTimeout(()=>{
+   if(active!==frame||!desktop.matches||!frame.isConnected)return;
+   const source=frame.querySelector('img');if(!source)return;
+   const reveal=()=>{if(rev!==revision||active!==frame||!img.naturalWidth||!frame.isConnected)return;position(frame);preview.classList.add('is-visible')};
+   img.onload=reveal;img.onerror=hide;img.src=source.currentSrc||source.src;
+   if(img.complete&&img.naturalWidth)reveal();
+  },140);
+ }
+ list.addEventListener('pointerover',e=>{if(!desktop.matches||e.pointerType!=='mouse')return;const frame=e.target.closest('.p-feature-image');if(frame&&list.contains(frame)&&frame!==active)show(frame)});
+ list.addEventListener('pointerout',e=>{const frame=e.target.closest('.p-feature-image');if(frame&&frame===active&&!frame.contains(e.relatedTarget))hide()});
+ list.addEventListener('pointerleave',hide);list.addEventListener('pointerdown',hide);
+ document.addEventListener('scroll',hide,{capture:true,passive:true});window.addEventListener('resize',hide,{passive:true});
+ window.addEventListener('blur',hide);document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+ desktop.addEventListener?.('change',hide);
+})();
+</script>
+</body>
 </html>
