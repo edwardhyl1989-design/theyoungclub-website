@@ -170,13 +170,22 @@ if(valid){
    if(document.hidden||!visible){lastTime=0;return;}
    const dt=lastTime?Math.min(50,now-lastTime):0;lastTime=now;
    if(tween){
-    const p=Math.min(1,(now-tween.start)/tween.duration),ease=1-Math.pow(1-p,3);
-    write(tween.from+(tween.to-tween.from)*ease);
-    if(p>=1){tween=null;normalize();carry=0;}
+    // Automatic transitions freeze on hover/touch/pause; manual arrows still work.
+    if(!tween.auto||autoAllowed(now)){
+     if(tween.auto){tween.elapsed+=dt;carry+=dt;}
+     const p=Math.min(1,tween.auto?tween.elapsed/tween.duration:(now-tween.start)/tween.duration),ease=1-Math.pow(1-p,3);
+     write(tween.from+(tween.to-tween.from)*ease);
+     if(p>=1){const automatic=tween.auto;tween=null;normalize();if(!automatic)carry=0;}
+    }
    }else if(autoAllowed(now)){
     normalize();
-    carry+=14*dt/1000;const whole=Math.floor(carry);
-    if(whole){write(track.scrollLeft+whole);carry-=whole;normalize();}
+    // Start one card transition every 3000 ms of unpaused viewing.
+    carry+=dt;
+    if(carry>=3000){
+     carry-=3000;
+     const x=track.scrollLeft, target=(Math.floor((x+1)/step)+1)*step;
+     tween={from:x,to:target,start:now,duration:450,elapsed:0,auto:true};
+    }
    }else if(!press&&now>=restUntil&&!track.classList.contains('is-grabbing')&&!focusPaused())normalize();
    requestTick();
   }
