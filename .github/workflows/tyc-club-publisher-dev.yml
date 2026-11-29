@@ -1,0 +1,23 @@
+name: TYC Club publisher (development)
+on:
+  push:
+    branches: [development]
+    paths: ['.github/tyc-publisher/dev-request.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: tyc-club-publisher-dev
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/development'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Authenticate, upload, and verify dev post
+        run: python3 .github/tyc-publisher/publish.py
