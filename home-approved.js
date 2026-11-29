@@ -12,16 +12,31 @@ function note(id,s){$(id)?.append(E('p','p-status',s))}
 const valid=window.supabase?.createClient&&/^https:\/\/[\w-]+\.supabase\.co\/?$/.test(window.TYC_SUPABASE_URL||'')&&window.TYC_SUPABASE_PUBLISHABLE_KEY;
 if(valid){
  const db=window.supabase.createClient(window.TYC_SUPABASE_URL,window.TYC_SUPABASE_PUBLISHABLE_KEY);
+ const blogMetaIcons={date:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',views:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',likes:'<path d="M20.8 4.8a5.3 5.3 0 0 0-7.5 0L12 6.1l-1.3-1.3a5.3 5.3 0 0 0-7.5 7.5L12 21l8.8-8.7a5.3 5.3 0 0 0 0-7.5Z"/>'};
+ function blogMetaItem(kind,value,label){
+  const item=E('span','p-blog-meta-item p-blog-meta-'+kind);
+  const icon=E('span','p-blog-meta-icon');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+blogMetaIcons[kind]+'</svg>';
+  const val=E(kind==='date'?'time':'span','p-blog-meta-value',value);item.append(icon,val);item.setAttribute('aria-label',label);item.title=label;return item;
+ }
+ function blogDate(value){const raw=String(value||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(raw))return '—';const d=new Date(raw+'T00:00:00');return Number.isNaN(+d)?'—':d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'2-digit'});}
+ function setBlogCount(row,kind,n){const item=row.querySelector('.p-blog-meta-'+kind);if(!item||n===null||n===undefined||!Number.isFinite(Number(n)))return;const value=Math.max(0,Number(n));const full=value.toLocaleString('en-US');const compact=value>=10000?new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1}).format(value):full;item.querySelector('.p-blog-meta-value').textContent=compact;const label=full+(kind==='views'?' views':' helpful votes');item.setAttribute('aria-label',label);item.title=label;}
  const loadBlog=async()=>{
-  const {data,error}=await db.from('tyc_blog_posts').select('id,title,summary,category,cover,is_featured,published_order').eq('published',true).order('is_featured',{ascending:false}).order('published_order',{ascending:false,nullsFirst:false}).limit(3);
+  const {data,error}=await db.from('tyc_blog_posts').select('id,title,summary,category,cover,is_featured,published_order,date').eq('published',true).order('is_featured',{ascending:false}).order('published_order',{ascending:false,nullsFirst:false}).limit(3);
   if(error)throw error;if(!data?.length){note('p-blog-items','No published posts yet.');return}
   const rows=data.map(p=>{
    const a=E('a','p-feature');a.href='post.html?id='+encodeURIComponent(p.id);
    const frame=E('div','p-feature-image'),im=E('img');im.loading='lazy';im.decoding='async';im.src=cover(p.cover);im.alt='';im.onerror=()=>{im.onerror=null;im.src=fallback};frame.append(im);
    if(p.is_featured)frame.append(E('span','p-feature-tag','★ Featured'));
-   a.append(frame,E('strong','',S(p.title,'PTA Blog')),E('small','',[S(p.category,'Korean editorial'),S(p.summary)].filter(Boolean).join(' · ').slice(0,150)));return a
+   const meta=E('span','p-blog-meta'),date=blogMetaItem('date',blogDate(p.date),'Published '+(p.date||'date unavailable'));if(p.date)date.querySelector('time').dateTime=p.date;meta.append(date,blogMetaItem('views','—','View count unavailable'),blogMetaItem('likes','—','Helpful count unavailable'));
+   a.append(frame,E('strong','',S(p.title,'PTA Blog')),E('small','',[S(p.category,'Korean editorial'),S(p.summary)].filter(Boolean).join(' · ').slice(0,150)),meta);return a
   });
-  $('p-blog-items').replaceChildren(...rows)
+  $('p-blog-items').replaceChildren(...rows);
+  // Read existing aggregate counts; never register a view or cast a vote from HOME.
+  const ids=data.map(p=>String(p.id));
+  await Promise.allSettled([
+   (async()=>{const {data:counts,error}=await db.rpc('tyc_view_counts',{p_type:'blog',p_ids:ids});if(error)return;const map=new Map((counts||[]).map(r=>[String(r.content_id),Number(r.views||0)]));rows.forEach((row,i)=>setBlogCount(row,'views',map.get(ids[i])));})(),
+   ...ids.map(async(id,i)=>{const {data:vote,error}=await db.rpc('tyc_blog_helpful',{p_article_id:id,p_visitor:null,p_helpful:null});if(!error&&vote&&vote.count!==undefined)setBlogCount(rows[i],'likes',vote.count);})
+  ]);
  };
  let communityVersion=0;
  const loadCommunity=async()=>{

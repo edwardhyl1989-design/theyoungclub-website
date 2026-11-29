@@ -160,7 +160,23 @@ body.tyc-approved-home .p-career-bubble:focus-visible{outline:2px solid #345e45;
 @keyframes tycCareerBubbleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @media(max-width:850px){body.tyc-approved-home .p-hero-photo>.p-career-bubble{top:12px;right:12px;padding:8px 10px;gap:3px;border-radius:11px 11px 11px 3px}body.tyc-approved-home .p-career-bubble-question{font-size:10px}body.tyc-approved-home .p-career-bubble-action{font-size:13px}}
 </style>
-</head>
+<style id="tyc-home-blog-metadata">
+/* Only the left HOME stack: keep the existing 35% thumbnail and column widths. */
+body.tyc-approved-home .p-left-stack>.p-blog #p-blog-items>.p-feature:has(.p-blog-meta){grid-template-rows:auto auto auto;row-gap:3px;padding-block:8px;align-content:center}
+body.tyc-approved-home .p-left-stack>.p-blog #p-blog-items>.p-feature:has(.p-blog-meta):first-child{padding-top:0}
+body.tyc-approved-home .p-left-stack>.p-blog #p-blog-items>.p-feature:has(.p-blog-meta):last-child{padding-bottom:0}
+body.tyc-approved-home .p-left-stack>.p-blog #p-blog-items .p-feature:has(.p-blog-meta)>.p-feature-image{grid-row:1/4;align-self:center;aspect-ratio:1.9}
+body.tyc-approved-home .p-left-stack>.p-blog #p-blog-items .p-blog-meta{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;min-width:0;font:500 10px/1.3 Arial,'Noto Sans KR',sans-serif;color:#696f67}
+body.tyc-approved-home .p-left-stack>.p-blog #p-blog-items .p-blog-meta-item{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;min-width:0;font-variant-numeric:tabular-nums}
+body.tyc-approved-home .p-left-stack>.p-blog #p-blog-items .p-blog-meta-icon{display:inline-flex;flex:none;color:#657365}
+body.tyc-approved-home .p-left-stack>.p-blog #p-blog-items .p-blog-meta-icon svg{width:11px;height:11px}
+body.tyc-approved-home .p-left-stack>.p-blog #p-blog-items .p-blog-meta-likes .p-blog-meta-icon{color:#a18042}
+body.tyc-approved-home .p-left-stack>.p-community>.p-community-groups{--p-community-row-height:44px}
+body.tyc-approved-home .p-left-stack>.p-community .p-community-groups>.p-community-group{padding-block:6px}
+body.tyc-approved-home .p-left-stack>.p-community .p-community-group .p-row{padding-block:3px}
+body.tyc-approved-home .p-left-stack>.p-community .p-community-group .p-row:has(.p-community-author){padding-block:3px}
+@media(max-width:560px){body.tyc-approved-home .p-left-stack>.p-blog #p-blog-items .p-blog-meta{font-size:10px;gap:3px 6px}}
+</style></head>
 <body class="tyc-approved-home tyc-unified-header">
 <header class="p-header tyc-site-header"><div class="p-header-inner tyc-header-inner"><a class="p-brand tyc-header-brand" href="index.html" aria-label="The PTA Club by The Young Club — Home"><span class="p-brand-mark"><img src="tyc-sprout-mark.svg" alt="" width="43" height="32"><img class="p-live-wing" src="tyc-gold-wing-star.svg?v=gold32" alt="" aria-hidden="true"></span><span class="p-brand-type"><strong>THE PTA CLUB</strong><small>BY THE YOUNG CLUB</small></span></a><nav class="p-nav tyc-header-nav" aria-label="Main navigation"><a href="index.html" aria-current="page">HOME</a><a href="blog.html">PTA BLOG</a><a href="community.html">PTA COMMUNITY</a><a href="the-club.html">THE CLUB</a><a href="pta-news.html">PTA NEWS</a><a href="jobs.html">JOBS</a><a href="shop.html">SHOP</a></nav><div class="p-account-slot"><span class="p-account blog-account" data-account-header data-next="index.html"><a class="blog-login-link" data-login-link href="auth.html?next=index.html"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2c0-4 4-6 9-6s9 2 9 6v2Z"/></svg><span>Log In</span></a><span class="blog-account-signed" data-account-signed hidden><button class="blog-account-trigger" data-account-trigger type="button" aria-haspopup="true" aria-expanded="false" aria-controls="p-account-menu"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2c0-4 4-6 9-6s9 2 9 6v2Z"/></svg><span>My Account</span><span aria-hidden="true">⌄</span></button><span class="blog-account-menu" id="p-account-menu" data-account-menu hidden><a href="profile.html">My Profile</a><button type="button" data-account-logout>Log Out</button></span></span></span></div></div></header>
 <main id="portal-main" class="p-main">
@@ -184,5 +200,5 @@ body.tyc-approved-home .p-career-bubble:focus-visible{outline:2px solid #345e45;
 
 
 
-<script defer src="shop-launch-gate.js?v=launch2028-1"></script><script defer src="home-approved.js?v=credential-c1"></script><script defer src="support-chat.js?v=chat-english-main1"></script><script defer src="home-shop-retro.js?v=1"></script></body>
+<script defer src="shop-launch-gate.js?v=launch2028-1"></script><script defer src="home-approved.js?v=blog-metadata-20261128"></script><script defer src="support-chat.js?v=chat-english-main1"></script><script defer src="home-shop-retro.js?v=1"></script></body>
 </html>
