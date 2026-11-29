@@ -124,19 +124,14 @@ body.tyc-approved-home .p-editorial-grid .p-blog .p-blog-language>span{color:#ff
  body.tyc-approved-home .p-editorial-grid .p-blog .p-blog-language>span{animation:none;background:none;color:#fff4db;-webkit-text-fill-color:#fff4db;filter:none}
 }
 
-/* Featured Posts heading: metallic reflection confined to the existing star mask. */
+/* Featured Posts heading: soft golden glow, no traveling reflection. */
 body.tyc-approved-home .p-editorial-grid .p-club-preview>.p-club-preview-head #p-club-featured-heading::before{
- background:linear-gradient(112deg,#cfa44c 0%,#e9c778 32%,#fff4bc 43%,#fff 50%,#fff8d2 54%,#e9c778 65%,#cfa44c 100%);
- background-size:300% 100%;background-position:100% 50%;
- transform-origin:center;
- filter:drop-shadow(0 0 1px #ebc57388);
- animation:tycHomeFeaturedHeadingShine 2.8s ease-in-out infinite;
+ background:var(--ribbon-accent);
+ filter:drop-shadow(0 0 1px #ffdc8299);
+ animation:tycHomeFeaturedHeadingGlow 3.8s ease-in-out infinite;
 }
-@keyframes tycHomeFeaturedHeadingShine{
- 0%,100%{background-position:100% 50%;transform:scale(1);filter:drop-shadow(0 0 1px #ebc57388)}
- 18%{background-position:100% 50%;transform:scale(1);filter:drop-shadow(0 0 1px #ebc57388)}
- 38%{background-position:50% 50%;transform:scale(1.16);filter:brightness(1.35) drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ffdb73)}
- 57%{background-position:0% 50%;transform:scale(1);filter:drop-shadow(0 0 1px #ebc57388)}
- 74%{background-position:50% 50%;transform:scale(1.09);filter:brightness(1.18) drop-shadow(0 0 3px #ffebaa)}
+@keyframes tycHomeFeaturedHeadingGlow{
+ 0%,100%{filter:brightness(1) drop-shadow(0 0 1px #ffdc8299)}
+ 48%{filter:brightness(1.35) drop-shadow(0 0 3px #ffe69c) drop-shadow(0 0 5px #ffd26c88)}
 }
-@media(prefers-reduced-motion:reduce){body.tyc-approved-home .p-editorial-grid .p-club-preview>.p-club-preview-head #p-club-featured-heading::before{animation:none;background-position:50% 50%;transform:none;filter:drop-shadow(0 0 1px #ebc57388)}}
+@media(prefers-reduced-motion:reduce){body.tyc-approved-home .p-editorial-grid .p-club-preview>.p-club-preview-head #p-club-featured-heading::before{animation:none;filter:drop-shadow(0 0 1px #ffdc8299)}}
