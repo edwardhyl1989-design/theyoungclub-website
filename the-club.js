@@ -1109,7 +1109,15 @@ function openPostMenu(anchor){
  closePostMenu();
  clubPostAnchor=anchor instanceof HTMLElement&&anchor.matches('button')?anchor:$('create');
  const sidebar=clubPostAnchor.matches('nav.rail button[data-tab="create"]');
- const icons={Photo:'▧',Video:'▷',Journal:'✎',Discussion:'☷',Poll:'▥',Workout:'✳',Challenge:'☆'};
+ const icons={
+  Photo:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 4-5 5 6"/>',
+  Video:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>',
+  Journal:'<path d="M12 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v3M7 8h5M7 12h3m4 4 5-5 3 3-5 5-4 1z"/>',
+  Discussion:'<path d="M20 11.5a8 8 0 0 1-8.5 8 9 9 0 0 1-3.5-.7L3 20l1.2-4.5A8 8 0 1 1 20 11.5Z"/><path d="M8 10h7M8 13h5"/>',
+  Poll:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16v-4m4 4V8m4 8v-6"/>',
+  Workout:'<path d="m6 7 11 11m-13-7 7-7m2 16 7-7M3 9l6-6m6 18 6-6"/>',
+  Challenge:'<path d="M8 3h8v6a4 4 0 0 1-8 0V3ZM8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 3h8m-7-3h6"/>'
+ };
  menu.classList.toggle('club-post-sidebar-menu',sidebar);
  menu.setAttribute('aria-label',sidebar?'Choose post section':'Choose post type');
  menu.replaceChildren();
@@ -1129,7 +1137,7 @@ function openPostMenu(anchor){
  }else{
   const group=currentGroup();
   menu.append(el('div','club-post-menu-label','POST TYPE'));
-  for(const kind of kindGroups[group]){const b=btn('',()=>launchClubPost(group,kind));b.append(el('span','club-post-icon',icons[kind]||'+'),el('span','',kind));menu.append(b);}
+  for(const kind of kindGroups[group]){const b=btn('',()=>launchClubPost(group,kind));const icon=el('span','club-post-icon');icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+(icons[kind]||'<path d="M12 5v14M5 12h14"/>')+'</svg>';b.append(icon,el('span','',kind));menu.append(b);}
  }
  menu.hidden=false;clubPostAnchor.setAttribute('aria-expanded','true');positionPostMenu();
 }
