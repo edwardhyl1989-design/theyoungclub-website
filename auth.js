@@ -34,13 +34,112 @@ function view(){const signup=mode==='signup';document.querySelector('.auth-card'
  ?(signup?'Create an account to continue to the discussion. Community verification is required to read the full post.':'Log in to continue to the discussion. Verified PTA/SPTA membership is required.')
  :(signup?'Create your account to connect, share, and grow.':'One account for Job Postings, PTA Community and Shop Management.');$('loginTab').classList.toggle('active',!signup);$('signupTab').classList.toggle('active',signup);$('loginTab').setAttribute('aria-pressed',String(!signup));$('signupTab').setAttribute('aria-pressed',String(signup));$('confirmWrap').hidden=!signup;$('authConfirm').required=signup;$('authPassword').autocomplete=signup?'new-password':'current-password';$('submitBtn').textContent=signup?'Create Account':'Log In';$('resetBtn').hidden=signup;msg('')}
 $('loginTab').onclick=()=>{mode='login';view()};$('signupTab').onclick=()=>{mode='signup';view()};
-function sessionView(current){user=current;$('signedIn').hidden=!user;$('authForm').hidden=!!user;$('resetBtn').hidden=!!user||mode==='signup';$('loginTab').disabled=!!user;$('signupTab').disabled=!!user;$('signedInEmail').textContent=user?'Signed in as '+user.email:'';}
+const nicknameUI=$('nicknameSetup');
+let nicknameState='unknown',nicknameUid=null,nicknamePromise=null,epoch=0,checkVersion=0,checkTimer=null,available=false,saving=false;
+function nicknameStatus(text,state=''){
+ if(!nicknameUI)return;
+ $('nicknameStatus').textContent=text;$('nicknameStatus').dataset.state=state;
+}
+function renderNickname(){
+ if(!nicknameUI)return;
+ const active=!!user&&nicknameState!=='complete'&&nicknameState!=='unknown';
+ document.querySelector('.auth-card').classList.toggle('is-nickname-step',active);
+ nicknameUI.hidden=!active;
+ $('nicknameForm').hidden=nicknameState!=='needed';
+ $('nicknameLoading').hidden=nicknameState!=='checking';
+ $('nicknameRetry').hidden=nicknameState!=='error';
+ $('signedIn').hidden=!user||nicknameState!=='complete';
+ $('nicknameSubmit').disabled=!available||saving;
+ $('nicknameInput').disabled=saving;
+}
+function sessionView(current){
+ user=current;
+ $('signedIn').hidden=!user;$('authForm').hidden=!!user;$('resetBtn').hidden=!!user||mode==='signup';$('loginTab').disabled=!!user;$('signupTab').disabled=!!user;$('signedInEmail').textContent=user?'Signed in as '+user.email:'';
+ if(!nicknameUI)return;
+ const uid=user?.id||null;
+ if(nicknameUid!==uid){
+  nicknameUid=uid;epoch++;checkVersion++;clearTimeout(checkTimer);nicknamePromise=null;available=false;saving=false;
+  $('nicknameInput').value='';$('nicknameCount').textContent='0 / 40';nicknameStatus('');
+  nicknameState=user?'checking':'unknown';
+ }
+ renderNickname();
+ if(user&&nicknameState==='checking'){const account=user;setTimeout(()=>{if(user?.id===account.id)void resolveNickname(account);},0);}
+}
+function resolveNickname(account,force=false){
+ if(!nicknameUI)return Promise.resolve('complete');
+ if(!account||user?.id!==account.id)return Promise.resolve('error');
+ if(!force&&nicknamePromise)return nicknamePromise;
+ if(!force&&['needed','complete'].includes(nicknameState))return Promise.resolve(nicknameState);
+ const version=++epoch;nicknameState='checking';renderNickname();
+ nicknamePromise=(async()=>{
+  try{
+   const [member,club]=await Promise.all([
+    client.from('pta_members').select('display_name').eq('user_id',account.id).maybeSingle(),
+    client.from('club_profiles').select('nickname,nickname_changed_at').eq('user_id',account.id).maybeSingle()
+   ]);
+   if(version!==epoch||user?.id!==account.id)return 'error';
+   if(member.error||club.error)throw member.error||club.error;
+   const fallback='Member_'+account.id.replace(/-/g,'').slice(0,8);
+   const existing=String(club.data?.nickname||'').trim();
+   const hasName=!!String(member.data?.display_name||'').trim()||!!(existing&&(club.data?.nickname_changed_at||existing.toLowerCase()!==fallback.toLowerCase()));
+   nicknameState=hasName?'complete':'needed';
+   if(!hasName){
+    msg('');nicknameStatus('');
+    const prefill=String(account.user_metadata?.display_name||'').trim();
+    if(prefill&&prefill.length<=40&&prefill.toLowerCase()!==fallback.toLowerCase())$('nicknameInput').value=prefill;
+    queueNicknameCheck();
+   }
+   renderNickname();return nicknameState;
+  }catch(err){
+   if(version===epoch){nicknameState='error';renderNickname();}
+   return 'error';
+  }finally{if(version===epoch)nicknamePromise=null;}
+ })();
+ return nicknamePromise;
+}
+function queueNicknameCheck(){
+ if(!nicknameUI)return;
+ clearTimeout(checkTimer);const version=++checkVersion;available=false;
+ const raw=$('nicknameInput').value,name=raw.trim(),uid=user?.id;
+ $('nicknameCount').textContent=raw.length+' / 40';renderNickname();
+ if(!name){nicknameStatus('');return;}
+ if(name.length<2||name.length>40){nicknameStatus('Use 2–40 characters.','error');return;}
+ if(window.TYC_NicknameRules?.isReserved(name)){nicknameStatus('Please choose a different nickname.','error');return;}
+ nicknameStatus('Checking availability…');
+ checkTimer=setTimeout(async()=>{
+  try{
+   const result=await client.rpc('tyc_nickname_available',{p_nickname:name});
+   if(version!==checkVersion||uid!==user?.id||nicknameState!=='needed')return;
+   if(result.error)throw result.error;
+   available=result.data===true;nicknameStatus(available?'✓ Nickname available':'Nickname unavailable. Try another. ',available?'success':'error');renderNickname();
+  }catch{if(version===checkVersion){nicknameStatus('Could not check availability. Try again.','error');renderNickname();}}
+ },300);
+}
+if(nicknameUI){
+ $('nicknameInput').addEventListener('input',queueNicknameCheck);
+ $('nicknameRetry').addEventListener('click',()=>{if(user)void resolveNickname(user,true);});
+ $('nicknameLogout').addEventListener('click',()=>$('logoutBtn').click());
+ $('nicknameForm').addEventListener('submit',async event=>{
+  event.preventDefault();if(!user||nicknameState!=='needed'||!available||saving)return;
+  const name=$('nicknameInput').value.trim(),uid=user.id;
+  saving=true;renderNickname();nicknameStatus('Saving nickname…');
+  try{
+   const result=await client.rpc('tyc_update_own_display_name',{new_display_name:name});
+   if(result.error)throw result.error;
+   if(user?.id!==uid)return;
+   nicknameState='complete';available=false;renderNickname();
+   try{await client.auth.updateUser({data:{display_name:name}});}catch{}
+   if(user?.id===uid)location.replace(returnUrl);
+  }catch(err){if(user?.id===uid){available=false;nicknameStatus(err.code==='23505'?'Nickname already taken. Try another.':(err.message||'Could not save your nickname. Please retry.').split(' / ')[0],'error');}}
+  finally{if(user?.id===uid){saving=false;renderNickname();}}
+ });
+}
 async function init(){if(!window.supabase?.createClient||!/^https:\/\/[\w-]+\.supabase\.co\/?$/.test(window.TYC_SUPABASE_URL||'')||!window.TYC_SUPABASE_PUBLISHABLE_KEY){msg('Account service configuration is missing. Please contact the site administrator.',true);$('submitBtn').disabled=true;return;}
  client=window.supabase.createClient(window.TYC_SUPABASE_URL,window.TYC_SUPABASE_PUBLISHABLE_KEY);
  const {data:{session}}=await client.auth.getSession();sessionView(session?.user||null);
  client.auth.onAuthStateChange((event,session)=>{if(['SIGNED_IN','SIGNED_OUT','TOKEN_REFRESHED','INITIAL_SESSION'].includes(event))sessionView(session?.user||null);});
 }
-$('authForm').addEventListener('submit',async e=>{e.preventDefault();if(!client)return;const email=$('authEmail').value.trim(),password=$('authPassword').value,button=$('submitBtn');if(mode==='signup'&&password!==$('authConfirm').value){msg('Passwords do not match. / 비밀번호가 일치하지 않습니다.',true);return;}button.disabled=true;msg('Processing...');try{if(mode==='signup'){const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:new URL('auth.html?next='+encodeURIComponent(next)+(safeTopic?'&topic='+encodeURIComponent(safeTopic):''),location.href).href}});if(error)throw error;if(data.session){sessionView(data.user);msg('Account created. You can continue. / 계정이 생성되었습니다.');}else msg('',false,'verify');}else{
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();if(!client)return;const email=$('authEmail').value.trim(),password=$('authPassword').value,button=$('submitBtn');if(mode==='signup'&&password!==$('authConfirm').value){msg('Passwords do not match. / 비밀번호가 일치하지 않습니다.',true);return;}button.disabled=true;msg('Processing...');try{if(mode==='signup'){const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:new URL('auth.html?next='+encodeURIComponent(next)+(safeTopic?'&topic='+encodeURIComponent(safeTopic):''),location.href).href}});if(error)throw error;if(data.session){sessionView(data.user);const state=await resolveNickname(data.user);if(state==='complete')msg('Account created. You can continue. / 계정이 생성되었습니다.');}else msg('',false,'verify');}else{
  const {data,error}=await client.auth.signInWithPassword({email,password});
  if(error)throw error;
  // Credentials are checked first, so ban reasons are only revealed to
@@ -53,14 +152,15 @@ $('authForm').addEventListener('submit',async e=>{e.preventDefault();if(!client)
   try{await client.auth.signOut();}catch{}
   throw Error('Unable to verify account access. Please try again. / 계정 상태를 확인하지 못했습니다.');
  }
- location.replace(returnUrl);
+ sessionView(data.user);
+ if(await resolveNickname(data.user)==='complete')location.replace(returnUrl);
 }}catch(error){msg(error.message||'Something went wrong.',true)}finally{button.disabled=false}});
 // Signed-in visitors may use Continue after account creation or returning to auth.
 // Do not leave this intermediate page in mobile browser Back history.
 $('continueLink').addEventListener('click',event=>{
  if(!user||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
  event.preventDefault();
- location.replace(returnUrl);
+ if(!nicknameUI||nicknameState==='complete')location.replace(returnUrl);
 });
 $('resetBtn').addEventListener('click',async()=>{if(!client)return;const email=$('authEmail').value.trim();if(!email){msg('Enter your email address first. / 먼저 이메일을 입력해 주세요.',true);return;}const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:new URL('jobs.html',location.href).href});msg(error?error.message:'Please check your email for reset instructions. / 비밀번호 재설정 이메일을 확인해 주세요.',!!error)});
 $('logoutBtn').addEventListener('click',async()=>{if(!client)return;const {error}=await client.auth.signOut();if(error)msg(error.message,true);else{mode='login';view();sessionView(null);msg('Signed out.')}});
