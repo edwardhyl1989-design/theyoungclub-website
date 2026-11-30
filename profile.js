@@ -3,24 +3,20 @@
 const $=id=>document.getElementById(id);
 const msg=(text,error=false)=>{const el=$('profile-message');el.textContent=text;el.classList.toggle('error',error);el.hidden=false;};
 const formMsg=(id,text,error=false)=>{const el=$(id);el.textContent=text;el.classList.toggle('error',error);};
-let db,user,memberRow=null,nicknameRequest=null,requestBusy=false,savingNickname=false,isAdmin=false;
+let db,user,memberRow=null,nicknameRow=null,nicknameRequest=null,requestBusy=false,savingNickname=false,isAdmin=false;
 function showProfile(){
  $('profile-email').textContent=user.email||'Not available';
- const name=memberRow?.display_name||user.user_metadata?.display_name||'Not set';
+ const name=nicknameRow?.display_name||user.user_metadata?.display_name||'Not set';
  $('profile-display-name').textContent=name;
  $('display-name-input').value=name==='Not set'?'':name;
  $('profile-content').hidden=false;$('profile-message').hidden=true;
 }
 function updateNicknameLimit(){
  const el=$('nickname-next-date'),input=$('display-name-input'),button=$('display-name-form').querySelector('button[type=submit]');
- if(!memberRow){
-  el.textContent='Nickname changes are available after PTA Community membership application. / 커뮤니티 가입 신청 후 닉네임을 변경할 수 있습니다.';
-  input.disabled=true;button.disabled=true;return;
- }
- const changed=memberRow.nickname_changed_at;
+ const changed=nicknameRow?.nickname_changed_at;
  const available=changed?new Date(new Date(changed).getTime()+30*86400000):null;
  const locked=!!available&&available.getTime()>Date.now();
- input.disabled=locked;button.disabled=locked;
+ input.disabled=locked||savingNickname;button.disabled=locked||savingNickname;
  el.textContent=locked?'Next nickname change: '+available.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'})+' (UTC) / 변경 가능일'
   :'Nickname is available to change. Once saved, you must wait 30 days. / 변경 후 30일 제한이 적용됩니다.';
 }
@@ -54,13 +50,13 @@ function showMembershipDetails(){
 }
 async function saveName(event){
  event.preventDefault();
- if(!db||!user||!memberRow||savingNickname)return;
+ if(!db||!user||savingNickname)return;
  const button=$('display-name-form').querySelector('button[type=submit]');
  const name=$('display-name-input').value.trim();
  if(name.length<2||name.length>40){
   formMsg('display-name-message','Nickname must be 2–40 characters. / 닉네임은 2~40자여야 합니다.',true);return;
  }
- if(name===memberRow.display_name){
+ if(name===nicknameRow?.display_name){
   formMsg('display-name-message','This is your current nickname. / 현재 닉네임과 같습니다.');return;
  }
  if(!isAdmin&&window.TYC_NicknameRules?.isReserved(name)){
@@ -85,9 +81,16 @@ async function saveName(event){
   formMsg('display-name-message','Saving nickname… / 닉네임 변경 중…');
   const {error}=await db.rpc('tyc_update_own_display_name',{new_display_name:name});
   if(error)throw error;
-  memberRow.display_name=name;
-  const updated=await db.from('pta_members').select('display_name,nickname_changed_at').eq('user_id',user.id).maybeSingle();
-  if(!updated.error&&updated.data)Object.assign(memberRow,updated.data);
+  nicknameRow={display_name:name,nickname_changed_at:new Date().toISOString()};
+  if(memberRow){
+   const updated=await db.from('pta_members').select('display_name,nickname_changed_at').eq('user_id',user.id).maybeSingle();
+   if(!updated.error&&updated.data)nicknameRow=updated.data;
+   Object.assign(memberRow,nicknameRow);
+  }else{
+   const updated=await db.from('club_profiles').select('nickname,nickname_changed_at').eq('user_id',user.id).maybeSingle();
+   if(!updated.error&&updated.data)nicknameRow={display_name:updated.data.nickname,nickname_changed_at:updated.data.nickname_changed_at};
+  }
+  renderNicknameRequest();
   // Profile metadata is not used for authorization or uniqueness.
   try{
    const meta=await db.auth.updateUser({data:{display_name:name}});
@@ -101,7 +104,7 @@ async function saveName(event){
 function setRequestPanel(open){
  const form=$('nickname-exception-form'),toggle=$('nickname-request-toggle');
  if(!form||!toggle)return;
- const show=!!open && !!memberRow && nicknameRequest?.status!=='pending';
+ const show=!!open && !!nicknameRow?.display_name && nicknameRequest?.status!=='pending';
  form.hidden=!show;
  toggle.setAttribute('aria-expanded',String(show));
  if(show){
@@ -113,8 +116,8 @@ function setRequestPanel(open){
 function renderNicknameRequest(){
  const toggle=$('nickname-request-toggle'),status=$('nickname-request-current');
  if(!toggle||!status)return;
- toggle.disabled=!memberRow||requestBusy||nicknameRequest?.status==='pending';
- if(!memberRow){
+ toggle.disabled=!nicknameRow?.display_name||requestBusy||nicknameRequest?.status==='pending';
+ if(!nicknameRow?.display_name){
   status.hidden=true;setRequestPanel(false);return;
  }
  if(!nicknameRequest){status.hidden=true;return;}
@@ -131,7 +134,7 @@ function renderNicknameRequest(){
  if(nicknameRequest.status==='pending')setRequestPanel(false);
 }
 async function loadNicknameRequest(){
- if(!db||!user||!memberRow)return;
+ if(!db||!user||!nicknameRow?.display_name)return;
  const result=await db.from('tyc_nickname_change_requests')
   .select('id,requested_name,reason,status,created_at,reviewed_at,review_note')
   .eq('user_id',user.id).order('created_at',{ascending:false}).limit(1);
@@ -144,7 +147,7 @@ async function loadNicknameRequest(){
 }
 async function sendNicknameRequest(event){
  event.preventDefault();
- if(!db||!user||!memberRow||requestBusy)return;
+ if(!db||!user||!nicknameRow?.display_name||requestBusy)return;
  if(nicknameRequest?.status==='pending'){
   formMsg('nickname-request-message','An admin is already reviewing your request. / 이미 검토 중인 요청이 있습니다.',true);return;
  }
@@ -156,7 +159,7 @@ async function sendNicknameRequest(event){
  if(!isAdmin&&window.TYC_NicknameRules?.isReserved(name)){
   formMsg('nickname-request-message',window.TYC_NicknameRules.message,true);return;
  }
- if(name.toLocaleLowerCase()===memberRow.display_name.toLocaleLowerCase()){
+ if(name.toLocaleLowerCase()===nicknameRow.display_name.toLocaleLowerCase()){
   formMsg('nickname-request-message','Enter a nickname different from your current one. / 현재 닉네임과 다른 이름을 입력해 주세요.',true);return;
  }
  if(reason.length<5||reason.length>500){
@@ -203,11 +206,13 @@ async function init(){
  db=window.supabase.createClient(window.TYC_SUPABASE_URL,window.TYC_SUPABASE_PUBLISHABLE_KEY);
  const {data,error}=await db.auth.getUser();user=data?.user;
  if(error||!user){location.replace('auth.html?next=profile.html');return;}
- const [member,admin]=await Promise.all([
+ const [member,admin,club]=await Promise.all([
    db.from('pta_members').select('membership_status,display_name,license_state,residence_state,student_state,member_type,student_school,student_expected_graduation,pta_license_issued_year,pta_license_issued_month,nickname_changed_at').eq('user_id',user.id).maybeSingle(),
-   db.from('job_admins').select('user_id').eq('user_id',user.id).maybeSingle()
+   db.from('job_admins').select('user_id').eq('user_id',user.id).maybeSingle(),
+   db.from('club_profiles').select('nickname,nickname_changed_at').eq('user_id',user.id).maybeSingle()
  ]);
  if(!member.error)memberRow=member.data||null;
+ nicknameRow=memberRow||(!club.error&&club.data?{display_name:club.data.nickname,nickname_changed_at:club.data.nickname_changed_at}:null);
  showProfile();
  updateNicknameLimit();
  renderNicknameRequest();
