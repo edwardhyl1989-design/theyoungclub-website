@@ -614,12 +614,6 @@ main .layout>nav.rail>button[data-tab="challenges"].has-new-challenge::after{con
  #space .space-profile.space-floating-identity .space-profile-info{grid-template-columns:minmax(0,1fr)}
  #space .space-floating-identity .space-profile-controls{grid-column:1;grid-row:3;justify-content:flex-end}
 }
-/* Lower the owner's three action icons only; leave visitor controls and profile layout unchanged. */
-#space .space-floating-identity .space-profile-controls:has(>.space-icon-action.lime){position:relative;top:18px}
-@media(max-width:640px){#space .space-floating-identity .space-profile-controls:has(>.space-icon-action.lime){top:14px}}
-/* Visitor/friend controls: align to the bottom of the profile panel, not its center. */
-#space .space-floating-identity .space-profile-controls:has(>button.lime:not(.space-icon-action)){align-self:end;position:relative;top:8px}
-@media(max-width:640px){#space .space-floating-identity .space-profile-controls:has(>button.lime:not(.space-icon-action)){top:6px}}
 </style><style id="tyc-space-theme-visible">
 /* Floating Identity: color is a visible surface treatment, even with personal cover photos. */
 #space .space-profile.space-floating-identity,
@@ -1481,7 +1475,7 @@ main .layout > nav.rail > button.rail-create.tyc-nav-tap{animation:tyc-rail-post
 <style id="tyc-space-compact-actions">
 /* My Space only: lower the action row, compact text actions and the Post trigger. */
 body.club-editorial-theme #space .space-profile.space-floating-identity .space-profile-controls{
- position:relative;top:8px;gap:6px;align-items:center;
+ position:relative;top:12px;align-self:end;gap:6px;align-items:center;
 }
 body.club-editorial-theme #space .space-profile.space-floating-identity .space-profile-controls>button:not(.space-icon-action):not(.space-instagram-link){
  box-sizing:border-box;min-height:34px;height:34px;padding:0 10px;font-size:12px;line-height:1.2;white-space:nowrap;border-radius:7px;
@@ -1490,7 +1484,7 @@ body.club-editorial-theme .center .section-head:has(>#spaceActivityTabs:not([hid
  box-sizing:border-box;min-height:34px;height:34px;padding:0 10px;font-size:12px;line-height:1.2;gap:4px;border-radius:7px;white-space:nowrap;
 }
 @media(max-width:700px){
- body.club-editorial-theme #space .space-profile.space-floating-identity .space-profile-controls{top:4px;gap:5px}
+ body.club-editorial-theme #space .space-profile.space-floating-identity .space-profile-controls{top:9px;gap:5px}
  body.club-editorial-theme #space .space-profile.space-floating-identity .space-profile-controls>button:not(.space-icon-action):not(.space-instagram-link){min-height:32px;height:32px;padding:0 8px;font-size:11.5px}
  body.club-editorial-theme .center .section-head:has(>#spaceActivityTabs:not([hidden])) .club-post-trigger>#create{min-height:32px;height:32px;padding:0 8px;font-size:11.5px}
 }
