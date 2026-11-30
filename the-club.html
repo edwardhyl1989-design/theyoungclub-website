@@ -617,6 +617,9 @@ main .layout>nav.rail>button[data-tab="challenges"].has-new-challenge::after{con
 /* Lower the owner's three action icons only; leave visitor controls and profile layout unchanged. */
 #space .space-floating-identity .space-profile-controls:has(>.space-icon-action.lime){position:relative;top:18px}
 @media(max-width:640px){#space .space-floating-identity .space-profile-controls:has(>.space-icon-action.lime){top:14px}}
+/* Visitor/friend controls: align to the bottom of the profile panel, not its center. */
+#space .space-floating-identity .space-profile-controls:has(>button.lime:not(.space-icon-action)){align-self:end;position:relative;top:8px}
+@media(max-width:640px){#space .space-floating-identity .space-profile-controls:has(>button.lime:not(.space-icon-action)){top:6px}}
 </style><style id="tyc-space-theme-visible">
 /* Floating Identity: color is a visible surface treatment, even with personal cover photos. */
 #space .space-profile.space-floating-identity,
