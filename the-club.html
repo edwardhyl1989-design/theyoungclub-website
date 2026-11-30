@@ -614,6 +614,9 @@ main .layout>nav.rail>button[data-tab="challenges"].has-new-challenge::after{con
  #space .space-profile.space-floating-identity .space-profile-info{grid-template-columns:minmax(0,1fr)}
  #space .space-floating-identity .space-profile-controls{grid-column:1;grid-row:3;justify-content:flex-end}
 }
+/* Lower the owner's three action icons only; leave visitor controls and profile layout unchanged. */
+#space .space-floating-identity .space-profile-controls:has(>.space-icon-action.lime){position:relative;top:9px}
+@media(max-width:640px){#space .space-floating-identity .space-profile-controls:has(>.space-icon-action.lime){top:7px}}
 </style><style id="tyc-space-theme-visible">
 /* Floating Identity: color is a visible surface treatment, even with personal cover photos. */
 #space .space-profile.space-floating-identity,
