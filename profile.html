@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-english-only>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f5f1"><title>My Profile | THE YOUNG CLUB</title>
@@ -17,45 +17,45 @@ body.tyc-shared-home-header>.p-header .p-brand-type small{line-height:1}
 <main class="wrap profile-main"><div class="profile-hero"><div class="profile-kicker">THE YOUNG CLUB · MEMBER CENTER</div><h1>My Profile</h1><p class="profile-intro">Manage your account and view your PTA Community membership status.</p></div>
 <section class="profile-card" aria-label="Member profile" aria-live="polite">
 <p id="profile-message" class="profile-note">Loading account information...</p>
-<div id="profile-content" hidden><h2 class="profile-section-title">Account information <small>계정 정보</small></h2>
+<div id="profile-content" hidden><h2 class="profile-section-title">Account information </h2>
 <div class="profile-field"><span class="profile-label">Email Address</span><strong id="profile-email"></strong></div>
 <div class="profile-field"><span class="profile-label">Display Name</span><strong id="profile-display-name">Not set</strong>
 <form id="display-name-form" class="profile-edit-form">
-<label for="display-name-input">Change Nickname / 닉네임 변경</label>
-<div class="profile-inline-controls"><input id="display-name-input" name="display_name" minlength="2" maxlength="40" autocomplete="nickname" required placeholder="2–40 characters"><button type="submit">Save Nickname</button><button id="nickname-request-toggle" class="profile-nickname-request-toggle" type="button" aria-expanded="false" aria-controls="nickname-exception-form">Request Admin Change / 관리자 요청</button></div>
-<p class="profile-detail">Your public account nickname must be unique across the community and THE CLUB. You can change it only once every 30 days. / 닉네임은 중복될 수 없으며 변경 후 30일이 지나야 다시 변경할 수 있습니다. Admin, Moderator, 관리자, 운영자 등 관리자 사칭으로 오해될 수 있는 닉네임은 일반 회원에게 허용되지 않습니다.</p>
+<label for="display-name-input">Change Nickname</label>
+<div class="profile-inline-controls"><input id="display-name-input" name="display_name" minlength="2" maxlength="40" autocomplete="nickname" required placeholder="2–40 characters"><button type="submit">Save Nickname</button><button id="nickname-request-toggle" class="profile-nickname-request-toggle" type="button" aria-expanded="false" aria-controls="nickname-exception-form">Request Admin Change</button></div>
+<p class="profile-detail">Your public account nickname must be unique across the community and THE CLUB. You can change it only once every 30 days. Nicknames that imply administrator or moderator privileges are not allowed for regular members.</p>
 <p id="nickname-next-date" class="profile-detail" aria-live="polite"></p><p id="display-name-message" class="profile-form-message" role="status" aria-live="polite"></p>
 </form>
 <form id="nickname-exception-form" class="profile-edit-form profile-nickname-exception" hidden>
- <strong class="profile-nickname-request-heading">Request a nickname correction / 관리자 닉네임 변경 요청</strong>
- <p class="profile-detail">If you made a mistake or need an exception, explain why. The nickname changes <strong>only after an administrator approves</strong> your request. / 실수로 변경했거나 특별한 사유가 있다면 신청해 주세요. 관리자 승인 전에는 닉네임이 변경되지 않습니다.</p>
- <label for="nickname-request-name">Desired nickname / 변경 희망 닉네임</label>
+ <strong class="profile-nickname-request-heading">Request a nickname correction</strong>
+ <p class="profile-detail">If you made a mistake or need an exception, explain why. The nickname changes <strong>only after an administrator approves</strong> your request.</p>
+ <label for="nickname-request-name">Desired nickname</label>
  <input id="nickname-request-name" type="text" minlength="2" maxlength="40" autocomplete="off" required placeholder="2–40 characters">
- <label for="nickname-request-reason">Reason for change / 변경 사유</label>
+ <label for="nickname-request-reason">Reason for change</label>
  <textarea id="nickname-request-reason" rows="3" minlength="5" maxlength="500" required placeholder="Explain the mistake or reason (5–500 characters)"></textarea>
- <div class="profile-nickname-request-actions"><button id="nickname-request-submit" type="submit">Submit Request / 변경 요청 보내기</button><button id="nickname-request-cancel" type="button" class="profile-request-cancel">Cancel / 취소</button></div>
+ <div class="profile-nickname-request-actions"><button id="nickname-request-submit" type="submit">Submit Request</button><button id="nickname-request-cancel" type="button" class="profile-request-cancel">Cancel</button></div>
  <p id="nickname-request-message" class="profile-form-message" role="status" aria-live="polite"></p>
 </form>
 <p id="nickname-request-current" class="profile-nickname-request-status" role="status" aria-live="polite" hidden></p>
 </div>
-<h2 class="profile-section-title profile-membership-title">Membership <small>회원 정보</small></h2><div class="profile-summary" aria-label="Membership overview">
-<div class="profile-summary-item"><span class="profile-label">Member Since / 가입일</span><strong id="profile-member-since">—</strong></div>
-<div class="profile-summary-item"><span class="profile-label">Account Role / 계정 권한</span><strong id="profile-role">Registered Member</strong></div>
-<div class="profile-summary-item"><span class="profile-label">State of Residence / 거주 주</span><strong id="profile-residence-state">Not provided</strong></div><div class="profile-summary-item" id="profile-license-state-row"><span class="profile-label">License State / 면허 발급 주</span><strong id="profile-license-state">Not provided</strong></div><div class="profile-summary-item" id="profile-license-issue-row" hidden><span class="profile-label">Licensed Since / 면허 발급 연월</span><strong id="profile-license-issue">Not provided</strong></div><div class="profile-summary-item" id="profile-school-row" hidden><span class="profile-label">School / 학교</span><strong id="profile-school">Not provided</strong></div><div class="profile-summary-item" id="profile-graduation-row" hidden><span class="profile-label">Expected Graduation / 졸업 예정</span><strong id="profile-graduation">Not provided</strong></div>
+<h2 class="profile-section-title profile-membership-title">Membership </h2><div class="profile-summary" aria-label="Membership overview">
+<div class="profile-summary-item"><span class="profile-label">Member Since</span><strong id="profile-member-since">—</strong></div>
+<div class="profile-summary-item"><span class="profile-label">Account Role</span><strong id="profile-role">Registered Member</strong></div>
+<div class="profile-summary-item"><span class="profile-label">State of Residence</span><strong id="profile-residence-state">Not provided</strong></div><div class="profile-summary-item" id="profile-license-state-row"><span class="profile-label">License State</span><strong id="profile-license-state">Not provided</strong></div><div class="profile-summary-item" id="profile-license-issue-row" hidden><span class="profile-label">Licensed Since</span><strong id="profile-license-issue">Not provided</strong></div><div class="profile-summary-item" id="profile-school-row" hidden><span class="profile-label">School</span><strong id="profile-school">Not provided</strong></div><div class="profile-summary-item" id="profile-graduation-row" hidden><span class="profile-label">Expected Graduation</span><strong id="profile-graduation">Not provided</strong></div>
 </div>
 <div class="profile-field"><span class="profile-label">Account Status</span><strong id="profile-account">Registered Member</strong></div>
 <div class="profile-field"><span class="profile-label">PTA Community Verification</span><strong id="profile-verification">Checking...</strong><p id="profile-explanation" class="profile-detail"></p></div>
 <div id="profile-admin-panel" class="profile-admin-panel" hidden>
-<div class="profile-admin-title">Administrator Access / 관리자 권한</div>
-<p class="profile-detail">You can manage member approvals, Community content and Shop products. / 회원 승인, 커뮤니티 콘텐츠, Shop 상품을 관리할 수 있습니다.</p>
-<div class="profile-admin-links"><a class="profile-admin-link" href="admin-members.html">Open Member Management</a><a class="profile-admin-link" href="admin-content.html">Content Moderation / 콘텐츠 관리</a><a class="profile-admin-link" href="admin-apparel.html">Shop Manager / 상품 전시 관리</a><a class="profile-admin-link" href="admin-analytics.html">Visitor Analytics / 방문자 분석</a></div>
+<div class="profile-admin-title">Administrator Access</div>
+<p class="profile-detail">You can manage member approvals, Community content and Shop products.</p>
+<div class="profile-admin-links"><a class="profile-admin-link" href="admin-members.html">Open Member Management</a><a class="profile-admin-link" href="admin-content.html">Content Moderation</a><a class="profile-admin-link" href="admin-apparel.html">Shop Manager</a><a class="profile-admin-link" href="admin-analytics.html">Visitor Analytics</a></div>
 </div>
-<div class="profile-actions"><a id="profile-verify-link" class="profile-action" href="community.html">PTA Verification / 면허 인증</a><a class="profile-action profile-action-outline" href="jobs.html">Job Postings</a></div>
+<div class="profile-actions"><a id="profile-verify-link" class="profile-action" href="community.html">PTA Verification</a><a class="profile-action profile-action-outline" href="jobs.html">Job Postings</a></div>
 </div>
 </section>
 <section class="profile-card profile-password-card" aria-label="Account security">
-<h2 class="profile-section-title">Account Security <small>계정 보안</small></h2>
-<p class="profile-detail">Change your password using your current password. / 현재 비밀번호를 입력하여 변경해 주세요.</p>
+<h2 class="profile-section-title">Account Security </h2>
+<p class="profile-detail">Change your password using your current password.</p>
 <form id="password-form" class="profile-edit-form">
 <label for="current-password">Current Password</label><input id="current-password" type="password" autocomplete="current-password" required>
 <label for="new-password">New Password (at least 8 characters)</label><input id="new-password" type="password" minlength="8" autocomplete="new-password" required>
@@ -66,5 +66,5 @@ body.tyc-shared-home-header>.p-header .p-brand-type small{line-height:1}
 </section>
 <p class="profile-footnote">Your membership status is shown privately. PTA license verification and community approval are managed separately from account registration.</p>
 </main><footer class="footer"><div class="wrap footrow"><span>© THE YOUNG CLUB</span><a href="blog.html">Back to blog</a></div><span class="tyc-visitor-micro" data-tyc-visitor-stats hidden aria-label="Site visitors, today and all time">TODAY <span data-tyc-today>—</span><span class="tyc-visitor-divider">·</span>TOTAL <span data-tyc-total>—</span></span><nav class="tyc-legal-links" aria-label="The Young Club information"><a href="about.html">About</a><a href="about.html#contact">Contact</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a></nav></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=persistent4"></script><script src="site-visits.js?v=profile-stars1" defer></script><script src="header-account.js?v=credential-c1"></script><script src="tyc-nickname-rules.js?v=2"></script><script src="profile.js?v=account-nickname-20261129"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=persistent4"></script><script src="site-visits.js?v=profile-stars1" defer></script><script src="header-account.js?v=credential-c1"></script><script src="tyc-nickname-rules.js?v=2"></script><script src="profile.js?v=english-only-20261129"></script>
 <script defer src="shop-launch-gate.js?v=launch2028-1"></script></body></html>
