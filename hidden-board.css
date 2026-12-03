@@ -286,3 +286,11 @@ body.hidden-board-page { background: #000; color: #f2f4f7; min-height: 100vh; }
 .hidden-board-post-pages { justify-content: center; }
 .hidden-board-post-pages .hidden-board-button[aria-current="page"] { opacity: 1; }
 #hidden-board-post-list { scroll-margin-top: 20px; }
+
+.hidden-board-title-link { color: inherit; text-decoration: none; }
+.hidden-board-title-link:hover,
+.hidden-board-title-link:focus-visible {
+  color: #c8e1ff;
+  text-decoration: underline;
+  text-underline-offset: .12em;
+}

@@ -556,6 +556,15 @@
     }
   }
 
+  document.querySelector('.hidden-board-title-link').addEventListener('click', event => {
+    if (!token || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (location.hash !== '#all') history.pushState(null, '', '#all');
+    categoryId = '';
+    postOffset = 0;
+    renderSidebar();
+    openTopic(null);
+  });
   renderSidebar();
   window.addEventListener('popstate', changeCategory);
   window.addEventListener('hashchange', changeCategory);
