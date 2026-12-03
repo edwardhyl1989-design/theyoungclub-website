@@ -294,3 +294,71 @@ body.hidden-board-page { background: #000; color: #f2f4f7; min-height: 100vh; }
   text-decoration: underline;
   text-underline-offset: .12em;
 }
+
+/* Keep the board grid and image placement while refining its type and controls. */
+body.hidden-board-page {
+  --nasm-type: Inter, "Pretendard", "Noto Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --nasm-accent: #bad9f9;
+  font-family: var(--nasm-type);
+}
+.hidden-board-page :is(h1, h2, h3) {
+  font-family: var(--nasm-type);
+  letter-spacing: -.035em;
+  font-weight: 720;
+}
+.hidden-board-page .hidden-board-main h1 {
+  font-size: clamp(1.85rem, 4.25vw, 3.85rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -.055em;
+}
+.hidden-board-page .hidden-board-category-heading,
+.hidden-board-page .hidden-board-category-title,
+.hidden-board-page .hidden-board-row strong { font-weight: 640; }
+.hidden-board-page .hidden-board-category-detail,
+.hidden-board-page .hidden-board-meta { color: #b9c4d3; }
+.hidden-board-page .hidden-board-category-count {
+  background: #27394e;
+  border-radius: 999px;
+}
+.hidden-board-page .hidden-board-category-new {
+  font-family: inherit;
+  letter-spacing: .035em;
+}
+
+.hidden-board-page :is(.hidden-board-button, .hidden-board-category-link),
+.hidden-board-page :is(.cpt-chat, .cpt-calendar) button {
+  border-radius: 9px;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.hidden-board-page .hidden-board-button { font-size: .9375rem; font-weight: 650; }
+.hidden-board-page .hidden-board-button:not(.primary),
+.hidden-board-page .hidden-board-category-link {
+  background: #131923;
+  border-color: #354154;
+}
+.hidden-board-page .hidden-board-button.primary {
+  background: var(--nasm-accent);
+  border-color: #cde5ff;
+  color: #101c2e;
+}
+.hidden-board-page .hidden-board-category-link[aria-current="page"] {
+  background: #1b3048;
+  border-color: #789fc7;
+}
+.hidden-board-page .hidden-board-category-tabs .hidden-board-category-link { border-radius: 999px; }
+.hidden-board-page .hidden-board-button:not(.primary):not(:disabled):hover,
+.hidden-board-page .hidden-board-category-link:not([aria-current]):hover {
+  background: #202c3c;
+  border-color: #789fc7;
+}
+.hidden-board-page .hidden-board-button.primary:not(:disabled):hover { background: #d4eaff; }
+.hidden-board-page :is(a, button, input, textarea, select):focus-visible {
+  outline: 2px solid var(--nasm-accent);
+  outline-offset: 2px;
+}
+.hidden-board-page .hidden-board-title-link:hover { text-decoration-thickness: .04em; }
+@media (prefers-reduced-motion: reduce) {
+  .hidden-board-page :is(.hidden-board-button, .hidden-board-category-link),
+  .hidden-board-page :is(.cpt-chat, .cpt-calendar) button { transition: none; }
+}
