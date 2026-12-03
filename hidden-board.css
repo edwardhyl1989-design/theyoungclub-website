@@ -362,3 +362,45 @@ body.hidden-board-page {
   .hidden-board-page :is(.hidden-board-button, .hidden-board-category-link),
   .hidden-board-page :is(.cpt-chat, .cpt-calendar) button { transition: none; }
 }
+
+.hidden-board-page .hidden-board-home {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  padding: 3px 12px;
+  border: 1px solid #303d50;
+  border-radius: 999px;
+  background: #121922;
+  color: #d9e8fb;
+  text-decoration: none;
+  font-size: .875rem;
+  font-weight: 650;
+}
+.hidden-board-page .hidden-board-home:hover {
+  background: #1d2a3d;
+  border-color: #789fc7;
+}
+.hidden-board-page .hidden-board-title-link > span { color: #bad9f9; }
+.hidden-board-page #hidden-board-status:not(:empty) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 14px;
+  padding: 5px 10px;
+  border: 1px solid #2c3d52;
+  border-radius: 8px;
+  background: #111b28;
+  color: #dbe9fa;
+  font-size: .875rem;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.hidden-board-page #hidden-board-status:not(:empty)::before {
+  content: "";
+  flex: 0 0 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #90b7e5;
+}
