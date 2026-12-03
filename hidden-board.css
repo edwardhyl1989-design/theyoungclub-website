@@ -205,10 +205,14 @@ body.hidden-board-page { background: #000; color: #f2f4f7; min-height: 100vh; }
   .hidden-board-category-tabs .hidden-board-category-link { flex: none; }
 }
 
+.hidden-board-gym-runner, .hidden-board-gym-deadlift { display: none; }
+
 @media (min-width: 1280px) {
   .hidden-board-page {
     --board-width: min(1440px, calc(100vw - clamp(176px, 18vw, 360px)));
     --gym-rail-width: calc((100vw - var(--board-width)) / 2);
+    --gym-panel-height: min(50vh, 410px);
+    --gym-half-image-width: max(100%, calc(var(--gym-panel-height) * 2 / 3));
   }
   .hidden-board-page .hidden-board-main {
     position: relative;
@@ -216,63 +220,37 @@ body.hidden-board-page { background: #000; color: #f2f4f7; min-height: 100vh; }
     width: var(--board-width);
   }
   .hidden-board-page:has(#hidden-board-content:not([hidden]))::before,
-  .hidden-board-page:has(#hidden-board-content:not([hidden]))::after {
+  .hidden-board-page:has(#hidden-board-content:not([hidden]))::after,
+  .hidden-board-page:has(#hidden-board-content:not([hidden]))
+    :is(.hidden-board-gym-runner, .hidden-board-gym-deadlift) {
     content: "";
+    display: block;
     position: fixed;
     inset-block-start: 0;
     width: var(--gym-rail-width);
-    height: min(100vh, 820px);
+    height: var(--gym-panel-height);
     pointer-events: none;
     background-image:
-      linear-gradient(180deg, #0003, transparent 14%, transparent 64%, #000),
+      linear-gradient(180deg, #0008, transparent 10%, transparent 74%, #000),
       var(--gym-inner-fade),
-      url("media/hidden-board/gym-sidewalls.webp");
-    background-size: 100% 100%, 100% 100%, auto 100%;
-    background-position: center, center, var(--gym-scene-position) top;
+      url("media/hidden-board/gym-color-scenes.webp");
+    background-size: 100% 100%, 100% 100%, calc(var(--gym-half-image-width) * 2) 200%;
+    background-position: center, center, var(--gym-scene-x) var(--gym-scene-y, top);
     background-repeat: no-repeat;
   }
-  .hidden-board-page::before {
+  .hidden-board-page::before, .hidden-board-gym-runner {
     inset-inline-start: 0;
-    --gym-inner-fade: linear-gradient(to right, #0002 55%, #000);
-    --gym-scene-position: 20%;
+    --gym-inner-fade: linear-gradient(to right, transparent 55%, #000);
+    --gym-scene-x: calc(50% + var(--gym-half-image-width) / 2);
   }
-  .hidden-board-page::after {
+  .hidden-board-page::after, .hidden-board-gym-deadlift {
     inset-inline-end: 0;
-    --gym-inner-fade: linear-gradient(to left, #0002 55%, #000);
-    --gym-scene-position: 82%;
-  }
-}
-
-.hidden-board-gym-runner, .hidden-board-gym-deadlift { display: none; }
-@media (min-width: 1280px) {
-  .hidden-board-page { --gym-upper-height: min(52vh, 426px); }
-  .hidden-board-page:has(#hidden-board-content:not([hidden]))::before,
-  .hidden-board-page:has(#hidden-board-content:not([hidden]))::after {
-    height: var(--gym-upper-height);
+    --gym-inner-fade: linear-gradient(to left, transparent 55%, #000);
+    --gym-scene-x: calc(50% - var(--gym-half-image-width) / 2);
   }
   .hidden-board-page:has(#hidden-board-content:not([hidden]))
-  :is(.hidden-board-gym-runner, .hidden-board-gym-deadlift) {
-    display: block;
-    position: fixed;
-    inset-block-start: var(--gym-upper-height);
-    width: var(--gym-rail-width);
-    height: min(48vh, 394px);
-    pointer-events: none;
-    background:
-      linear-gradient(180deg, #000, transparent 14%, transparent 74%, #000),
-      var(--gym-lower-fade),
-      var(--gym-lower-photo) var(--gym-lower-position) / cover no-repeat;
-  }
-  .hidden-board-gym-runner {
-    inset-inline-start: 0;
-    --gym-lower-fade: linear-gradient(to right, transparent 65%, #000);
-    --gym-lower-photo: url("media/hidden-board/gym-runner.webp");
-    --gym-lower-position: 54% 38%;
-  }
-  .hidden-board-gym-deadlift {
-    inset-inline-end: 0;
-    --gym-lower-fade: linear-gradient(to left, transparent 65%, #000);
-    --gym-lower-photo: url("media/hidden-board/gym-deadlift.webp");
-    --gym-lower-position: 47% 59%;
+    :is(.hidden-board-gym-runner, .hidden-board-gym-deadlift) {
+    inset-block-start: var(--gym-panel-height);
+    --gym-scene-y: bottom;
   }
 }
