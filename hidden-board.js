@@ -370,9 +370,24 @@
         make('p', room.detail, 'hidden-board-category-detail'));
     }
     const composer = make('div', '', 'hidden-board-panel');
-    content.replaceChildren(top, ...(room ? [description] : []), composer, list,
+    composer.id = 'hidden-board-composer';
+    composer.hidden = true;
+    let initialized = false;
+    const toggle = button('New post', async () => {
+      const opening = composer.hidden;
+      composer.hidden = !opening;
+      toggle.setAttribute('aria-expanded', String(opening));
+      if (!opening) return;
+      if (!initialized) {
+        initialized = true;
+        await writeForm('post', null, composer);
+      }
+      if (composer.isConnected && !composer.hidden) composer.querySelector('input')?.focus();
+    }, true);
+    toggle.setAttribute('aria-controls', composer.id);
+    toggle.setAttribute('aria-expanded', 'false');
+    content.replaceChildren(top, ...(room ? [description] : []), toggle, composer, list,
       pagination(posts, postOffset, offset => { postOffset = offset; refresh(); }));
-    writeForm('post', null, composer);
   }
 
   function renderTopic({ post, replies }) {
