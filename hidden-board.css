@@ -27,7 +27,7 @@
 }
 .hidden-board-panel { padding: clamp(14px, 3vw, 26px); margin-block: 14px; }
 .hidden-board-dialog { width: min(440px, calc(100% - 32px)); padding: 24px; }
-.hidden-board-dialog::backdrop { background: #10241dc2; }
+.hidden-board-dialog::backdrop { background: #525252b3; }
 .hidden-board-form { display: grid; gap: 14px; }
 .hidden-board-form h2, .hidden-board-form p, .hidden-board-panel h2 { margin: 0; }
 .hidden-board-form label { display: grid; gap: 5px; }
