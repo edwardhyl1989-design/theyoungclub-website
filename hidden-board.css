@@ -254,3 +254,30 @@ body.hidden-board-page { background: #000; color: #f2f4f7; min-height: 100vh; }
     --gym-scene-y: bottom;
   }
 }
+
+.hidden-board-category-tabs .hidden-board-category-heading { align-items: center; gap: 6px; }
+.hidden-board-category-count {
+  flex: none;
+  padding-inline: 5px;
+  border-radius: 5px;
+  background: #2c3d53;
+  color: #f3f7ff;
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+}
+.hidden-board-category-new {
+  flex: none;
+  display: inline-block;
+  color: #ff737c;
+  font: 800 .75rem/1.2 Arial, sans-serif;
+  animation: hidden-board-new-pulse 2s ease-in-out infinite;
+}
+@keyframes hidden-board-new-pulse {
+  0%, 65%, 100% { transform: translateY(0); }
+  78% { transform: translateY(-3px); }
+  88% { transform: translateY(0); }
+  94% { transform: translateY(-1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hidden-board-category-new { animation: none; }
+}

@@ -71,6 +71,7 @@
   const categoryFor = id => categories.find(category => category.id === id);
   const routedCategory = () => categoryFor(location.hash.slice(1))?.id || '';
   let categoryId = routedCategory();
+  let categoryStats = null;
   let topic = null;
   let postOffset = 0;
   let replyOffset = 0;
@@ -314,6 +315,18 @@
       if (item.id) label.lang = 'ko';
       const heading = make('span', '', 'hidden-board-category-heading');
       heading.append(label);
+      if (!sidebar && categoryStats) {
+        const info = categoryStats[item.id || 'all'];
+        const count = info?.count ?? 0;
+        const number = make('span', String(count), 'hidden-board-category-count');
+        number.setAttribute('aria-label', count + (count === 1 ? ' post' : ' posts'));
+        heading.append(number);
+        if (info?.recent) {
+          const badge = make('span', 'NEW', 'hidden-board-category-new');
+          badge.setAttribute('aria-label', 'New post in the last 24 hours');
+          heading.append(badge);
+        }
+      }
       if (sidebar && item.weight) heading.append(make('strong', item.weight + '%'));
       link.append(heading);
       if (sidebar && item.detail) {
@@ -402,11 +415,15 @@
     const reading = topic;
     status.textContent = 'Loading…';
     try {
-      const data = await board(reading ? 'read' : 'list', {
-        p_id: reading, p_offset: reading ? replyOffset : postOffset,
-        p_category: reading ? null : categoryId || null
-      });
+      const [data, stats] = await Promise.all([
+        board(reading ? 'read' : 'list', {
+          p_id: reading, p_offset: reading ? replyOffset : postOffset,
+          p_category: reading ? null : categoryId || null
+        }),
+        rpc('category_stats', { p_token: token }).catch(() => null)
+      ]);
       if (request !== currentRequest) return;
+      if (stats) categoryStats = stats;
       if (reading) renderTopic(data);
       else renderList(data);
       content.hidden = false;
