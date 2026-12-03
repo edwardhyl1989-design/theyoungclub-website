@@ -1,0 +1,79 @@
+.hidden-board-topic-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+.cpt-calendar {
+  position: fixed;
+  z-index: 18;
+  top: 50%;
+  right: max(1rem, env(safe-area-inset-right));
+  transform: translateY(-50%);
+  max-width: calc(100vw - 2rem);
+  color: #eff5fc;
+  font: 0.875rem/1.4 system-ui, sans-serif;
+}
+.cpt-calendar-toggle {
+  display: block;
+  margin-left: auto;
+  box-shadow: 0 0.35rem 1rem #0008;
+}
+.cpt-calendar-panel {
+  width: min(17rem, calc(100vw - 2rem));
+  max-height: min(27rem, calc(100dvh - 10rem));
+  overflow: auto;
+  box-sizing: border-box;
+  margin-top: 0.35rem;
+  padding: 0.65rem;
+  border: 1px solid #455b76;
+  border-radius: 0.65rem;
+  background: #10151e;
+  box-shadow: 0 0.5rem 1.5rem #0009;
+}
+.cpt-calendar-scope { margin: 0 0 0.35rem; color: #b8e8cd; }
+.cpt-calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem;
+  margin-bottom: 0.35rem;
+}
+.cpt-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.15rem;
+  text-align: center;
+}
+.cpt-calendar-weekdays { color: #b8c5d3; font-size: 0.7rem; margin-bottom: 0.25rem; }
+.cpt-calendar-grid button,
+.cpt-calendar-nav button {
+  min-height: 1.85rem;
+  padding: 0.15rem;
+  box-sizing: border-box;
+}
+.cpt-calendar-nav button { min-width: 2rem; }
+.cpt-calendar-grid button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 0.12rem;
+  font-size: 0.75rem;
+}
+.cpt-calendar-grid button[aria-pressed="true"] { border-color: #91b6e0; background: #284762; }
+.cpt-calendar-grid button[aria-current="date"] { text-decoration: underline; }
+.cpt-calendar-check { color: #78e6a8; font-weight: 750; }
+.cpt-calendar-detail { border-top: 1px solid #303b4c; margin-top: 0.55rem; padding-top: 0.5rem; }
+.cpt-calendar-detail h3 { margin: 0; color: inherit; font: 650 0.875rem/1.4 system-ui, sans-serif; }
+.cpt-calendar-detail ul { max-height: 6rem; overflow: auto; list-style: none; margin: 0.3rem 0 0; padding: 0; }
+.cpt-calendar-detail li { padding: 0.14rem 0; overflow-wrap: anywhere; }
+.cpt-calendar-detail li .cpt-calendar-check { margin-right: 0.35rem; }
+.cpt-calendar-detail li small { display: block; margin-left: 1rem; color: #bac9da; }
+.cpt-calendar-empty { color: #bac9da; }
+.cpt-calendar-feedback { margin: 0.3rem 0 0; color: #ffd394; }
+.cpt-calendar-feedback:empty { display: none; }
+@media (max-width: 700px) {
+  .cpt-calendar { top: auto; bottom: max(4.5rem, calc(env(safe-area-inset-bottom) + 3.5rem)); transform: none; }
+  .cpt-calendar-panel { max-height: min(42dvh, 22rem); }
+}

@@ -15,7 +15,9 @@
     missing: 'This post is no longer available.',
     permission: 'You can only change content you own.',
     invalid: 'Check the title and message, then try again.',
-    identity: 'Enable browser storage to post as a guest.'
+    identity: 'Enable browser storage to post as a guest.',
+    invalid_name: 'Enter a name between 1 and 60 characters.',
+    reader_identity: 'Enable browser storage to save your read as a guest.'
   };
   const readStorage = (storage, key) => {
     try { return window[storage].getItem(key); } catch { return null; }
@@ -78,6 +80,7 @@
   let currentRequest = 0;
   let gate;
   let chat;
+  let calendar;
 
   async function rpc(name, params) {
     if (!db) throw new Error(messages.unavailable);
@@ -181,15 +184,23 @@
       return await rpc('action_v2', { p_token: token, p_guest: guest, p_action: action, ...params });
     } catch (failure) {
       if (failure.code === 'locked') {
-        chat?.stop();
-        chat = null;
-        token = null;
-        saveStorage('sessionStorage', tokenKey, null);
-        content.hidden = true;
-        content.replaceChildren();
+        lockBoard();
       }
       throw failure;
     }
+  }
+
+  function lockBoard() {
+    chat?.stop();
+    calendar?.stop();
+    chat = null;
+    calendar = null;
+    token = null;
+    saveStorage('sessionStorage', tokenKey, null);
+    content.hidden = true;
+    content.replaceChildren();
+    status.textContent = messages.locked;
+    unlock();
   }
 
   function report(failure) {
@@ -474,10 +485,35 @@
   }
 
   function renderTopic({ post, replies }) {
-    content.replaceChildren(button('Back to posts', () => openTopic(null)), entryCard(post),
+    const toolbar = make('div', '', 'hidden-board-topic-toolbar');
+    toolbar.append(button('Back to posts', () => openTopic(null)),
+      button('Read', () => openReadDialog(post.id), true));
+    content.replaceChildren(toolbar, entryCard(post),
       make('h2', 'Comments'), button('Write a comment', () => writeForm('reply'), true),
       ...replies.slice(0, 20).map(entryCard),
       pagination(replies, replyOffset, offset => { replyOffset = offset; refresh(); }));
+  }
+
+  function openReadDialog(postId) {
+    const { box, form } = dialog('Mark as read');
+    const name = field(form, 'Your name', 'input', { required: true, maxLength: 60, autocomplete: 'name' });
+    form.append(make('p', 'Your name and read date will appear on the board calendar.', 'hidden-board-meta'));
+    submit(form, 'Save', button('Cancel', () => box.close()), async () => {
+      if (!name.value.trim()) throw new Error(messages.invalid_name);
+      try {
+        await calendar.record(postId, name.value.trim(), guest);
+        box.close();
+      } catch (failure) {
+        if (failure.code === 'locked') {
+          box.close();
+          lockBoard();
+        } else {
+          throw failure;
+        }
+      }
+    });
+    box.showModal();
+    name.focus();
   }
 
   async function refresh(scrollToPosts = false) {
@@ -507,16 +543,9 @@
         list.focus({ preventScroll: true });
         list.scrollIntoView({ block: 'start' });
       }
-      chat ??= window.startHiddenBoardChat?.(rpc, token, () => {
-        chat?.stop();
-        chat = null;
-        token = null;
-        saveStorage('sessionStorage', tokenKey, null);
-        content.hidden = true;
-        content.replaceChildren();
-        status.textContent = messages.locked;
-        unlock();
-      });
+      chat ??= window.startHiddenBoardChat?.(rpc, token, lockBoard);
+      calendar ??= window.startHiddenBoardCalendar({ rpc, token, make, button, onLocked: lockBoard });
+      calendar.show(reading);
       status.textContent = '';
     } catch (failure) {
       if (request !== currentRequest) return;
