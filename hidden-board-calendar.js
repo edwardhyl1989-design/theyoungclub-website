@@ -7,15 +7,26 @@
   const dateKey = date => date.toISOString().slice(0, 10);
 
 
-  function startAssignments({ rpc, token, make, button, onLocked, entryName, panel }) {
+  function startAssignments({ rpc, token, make, button, onLocked, entryName, panel, onDueToday }) {
     const root = make('section', '', 'cpt-assignments');
     root.setAttribute('aria-label', 'Assignments');
     const head = make('div', '', 'cpt-assignment-head');
     const list = make('div', '', 'cpt-assignment-list');
+    const alert = make('p', '', 'cpt-assignment-alert');
+    alert.setAttribute('role', 'status');
+    alert.hidden = true;
+    function dueLabel(value, today) {
+      if (!value) return null;
+      const state = value === today ? 'today' : value < today ? 'past' : 'future';
+      const formatted = dateLabel.format(new Date(value + 'T00:00:00Z'));
+      const label = make('span', (state === 'today' ? 'DUE TODAY · ' : state === 'past' ? 'Due date passed · ' : 'Due · ') + formatted, 'cpt-assignment-due');
+      label.dataset.state = state;
+      return label;
+    }
     const status = make('p', '', 'cpt-calendar-feedback');
     status.setAttribute('role', 'status');
     let offset = 0, stopped = false, version = 0, active = null;
-    const call = (action, args = {}) => rpc('assignment', { p_token: token, p_action: action, ...args });
+    const call = (action, args = {}) => rpc('assignment_v2', { p_token: token, p_action: action, ...args });
     const date = value => new Date(value).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
     const fail = (error, target) => {
       if (stopped) return;
@@ -69,10 +80,15 @@
       const form = make('form', '', 'hidden-board-form');
       const title = field(form, 'Title', 'input', 150);
       const message = field(form, 'Assignment instructions', 'textarea', 10000, 6);
+      const deadline = field(form, 'Due date (optional · Pacific Time)', 'input', 10);
+      deadline.type = 'date';
+      deadline.required = false;
+      deadline.min = boardDate.format();
+      deadline.max = '9999-12-31';
       form.append(make('p', 'Posting as ' + entryName, 'hidden-board-meta'));
       formSubmit(form, 'Publish', async () => {
         if (!title.value.trim() || !message.value.trim()) throw new Error('Enter a title and assignment.');
-        const result = await call('post', { p_title: title.value.trim(), p_body: message.value.trim(), p_name: entryName });
+        const result = await call('post', { p_title: title.value.trim(), p_body: message.value.trim(), p_name: entryName, p_due_date: deadline.value || null });
         if (stopped) return;
         box.close();
         offset = 0;
@@ -101,6 +117,8 @@
             title.textContent = a.title;
             content.append(make('p', a.author + ' · ' + date(a.created_at), 'hidden-board-meta'),
               make('p', a.body, 'cpt-assignment-text'));
+            const deadline = dueLabel(a.due_date, data.today);
+            if (deadline) content.prepend(deadline);
             const form = make('form', '', 'hidden-board-form');
             const answer = field(form, 'Your answer / comment', 'textarea', 10000, 4);
             form.append(make('p', 'Replying as ' + entryName, 'hidden-board-meta'));
@@ -138,17 +156,25 @@
       await load();
     }
     async function refresh() {
-      if (stopped || document.hidden || panel.hidden) return;
+      if (stopped || document.hidden) return;
       const current = ++version;
       try {
-        const rows = await call('list', { p_offset: offset });
+        const data = await call('list', { p_offset: offset });
         if (stopped || current !== version) return;
+        const rows = data.rows;
+        const count = Number(data.due_today) || 0;
+        const message = count ? (count === 1 ? '1 assignment is due today!' : count + ' assignments are due today!') : '';
+        if (alert.textContent !== message) alert.textContent = message;
+        alert.hidden = !count;
+        onDueToday(count);
         list.replaceChildren();
         if (!rows.length) list.append(make('p', 'No assignments yet.', 'cpt-calendar-empty'));
         for (const item of rows.slice(0, 20)) {
           const row = button('', () => void openAssignment(item.id));
           row.classList.add('cpt-assignment-row');
           row.append(make('strong', item.title), make('small', item.author + ' · ' + item.comment_count + ' comments'));
+          const deadline = dueLabel(item.due_date, data.today);
+          if (deadline) row.append(deadline);
           list.append(row);
         }
         if (offset || rows.length > 20) {
@@ -164,7 +190,7 @@
       } catch (error) { if (current === version) fail(error, status); }
     }
     head.append(make('h3', 'Assignment'), button('Post', newPost, true));
-    root.append(head, list, status);
+    root.append(head, alert, list, status);
     panel.append(root);
     const timer = setInterval(refresh, 10000);
     document.addEventListener('visibilitychange', refresh);
@@ -181,10 +207,16 @@
   window.startHiddenBoardCalendar = ({ rpc, token, make, button, onLocked, entryName }) => {
     const widget = make('aside', '', 'cpt-calendar');
     widget.setAttribute('aria-label', 'Live reading calendar');
+    let dueToday = 0;
+    function updateToggle() {
+      const label = 'Reading calendar' + (dueToday ? ' · ' + dueToday + ' due today' : '') + (panel.hidden ? ' +' : ' −');
+      if (toggle.textContent !== label) toggle.textContent = label;
+      toggle.dataset.dueToday = String(dueToday > 0);
+    }
     const toggle = button('Reading calendar', () => {
       panel.hidden = !panel.hidden;
       toggle.setAttribute('aria-expanded', String(!panel.hidden));
-      toggle.textContent = panel.hidden ? 'Reading calendar +' : 'Reading calendar −';
+      updateToggle();
       if (!panel.hidden) { void refresh(); void assignments.refresh(); }
     });
     toggle.classList.add('cpt-calendar-toggle');
@@ -214,7 +246,8 @@
     panel.append(scope, nav, weekdays, days, detail);
     widget.append(toggle, panel);
     document.body.append(widget);
-    const assignments = startAssignments({ rpc, token, make, button, onLocked, entryName, panel });
+    const assignments = startAssignments({ rpc, token, make, button, onLocked, entryName, panel,
+      onDueToday(count) { dueToday = count; updateToggle(); } });
 
     let post = null;
     let today = boardDate.format();
