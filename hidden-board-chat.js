@@ -52,6 +52,18 @@
     widget.append(panel, toggle);
     document.body.append(widget);
 
+    const onlineCount = node('div', '', 'hidden-board-online-count');
+    onlineCount.setAttribute('role', 'status');
+    onlineCount.setAttribute('aria-live', 'polite');
+    const gallery = document.querySelector('.hidden-board-gallery');
+    gallery?.before(onlineCount);
+    function showOnlineCount(count) {
+      const label = Number.isInteger(count) ? count + ' online now' : 'Connecting…';
+      onlineCount.dataset.state = Number.isInteger(count) ? 'online' : 'pending';
+      if (onlineCount.textContent !== label) onlineCount.textContent = label;
+    }
+    showOnlineCount();
+
     let stopped = false;
     let away = false;
     let ready = false;
@@ -74,6 +86,7 @@
           return row;
         }));
       }
+      showOnlineCount(data.online.length);
       summary.textContent = data.online.length + ' online';
       toggle.textContent = 'CPT Chat · ' + summary.textContent;
       if (!data.messages) return;
@@ -125,6 +138,7 @@
           if (failure.code === 'locked') return onLocked();
           ready = false;
           send.disabled = true;
+          showOnlineCount();
           summary.textContent = 'Reconnecting…';
           toggle.textContent = 'CPT Chat · Reconnecting…';
           feedback.textContent = 'Chat disconnected. Reconnecting…';
@@ -142,6 +156,7 @@
 
     function leave() {
       away = true;
+      showOnlineCount();
       clearTimeout(timer);
       // Keep the final request alive after navigation. The server also expires stale visits.
       const key = window.TYC_SUPABASE_PUBLISHABLE_KEY;
@@ -195,6 +210,7 @@
         window.removeEventListener('pagehide', leave);
         window.removeEventListener('pageshow', resume);
         document.removeEventListener('visibilitychange', poll);
+        onlineCount.remove();
         widget.remove();
       }
     };
