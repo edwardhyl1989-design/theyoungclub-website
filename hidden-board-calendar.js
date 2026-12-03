@@ -155,6 +155,19 @@
           if (post !== postId) void refresh();
         }
       },
+      async unrecord(postId, guest) {
+        saving = true;
+        const request = ++requestVersion;
+        try {
+          const data = await rpc('mark_unread', {
+            p_token: token, p_month: month, p_post: postId, p_guest: guest
+          });
+          if (!stopped && request === requestVersion) update(data);
+        } finally {
+          saving = false;
+          if (request !== requestVersion) void refresh();
+        }
+      },
       stop() {
         stopped = true;
         clearInterval(timer);

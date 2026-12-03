@@ -513,8 +513,21 @@
 
   function renderTopic({ post, replies }) {
     const toolbar = make('div', '', 'hidden-board-topic-toolbar');
+    const read = button('Read', () => openReadDialog(post.id), true);
+    const unread = button('Unread', async () => {
+      read.disabled = unread.disabled = true;
+      try {
+        await calendar.unrecord(post.id, guest);
+        if (topic === post.id) status.textContent = 'Marked as unread.';
+      } catch (failure) {
+        if (failure.code === 'locked') lockBoard();
+        else if (topic === post.id) report(failure);
+      } finally {
+        read.disabled = unread.disabled = false;
+      }
+    });
     toolbar.append(button('Back to posts', () => openTopic(null)),
-      button('Read', () => openReadDialog(post.id), true));
+      actions(read, unread));
     content.replaceChildren(toolbar, entryCard(post),
       make('h2', 'Comments'), button('Write a comment', () => writeForm('reply'), true),
       ...replies.slice(0, 20).map(entryCard),
