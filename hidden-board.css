@@ -373,20 +373,29 @@ body.hidden-board-page {
 
 .hidden-board-page .hidden-board-home {
   display: inline-flex;
-  min-height: 32px;
+  min-height: 36px;
   align-items: center;
-  padding: 3px 12px;
-  border: 1px solid #303d50;
+  gap: 8px;
+  padding: 5px 13px;
+  border: 1px solid #50647e;
   border-radius: 999px;
-  background: #121922;
-  color: #d9e8fb;
+  background: #192436;
+  color: #e4efff;
   text-decoration: none;
   font-size: .875rem;
-  font-weight: 650;
+  font-weight: 700;
+}
+.hidden-board-page .hidden-board-home::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  flex: none;
+  background: #bad9f9;
+  clip-path: polygon(50% 3%, 100% 45%, 88% 45%, 88% 97%, 61% 97%, 61% 64%, 39% 64%, 39% 97%, 12% 97%, 12% 45%, 0 45%);
 }
 .hidden-board-page .hidden-board-home:hover {
-  background: #1d2a3d;
-  border-color: #789fc7;
+  background: #29405b;
+  border-color: #9cbce0;
 }
 .hidden-board-page .hidden-board-title-link > span { color: #bad9f9; }
 .hidden-board-page #hidden-board-status:not(:empty) {
