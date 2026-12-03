@@ -48,3 +48,8 @@
   X-Robots-Tag: noindex, nofollow
 https://dev.theyoungclub.com/*
   X-Robots-Tag: noindex, nofollow
+
+/hidden-board
+  X-Robots-Tag: noindex, nofollow
+/hidden-board.html
+  X-Robots-Tag: noindex, nofollow

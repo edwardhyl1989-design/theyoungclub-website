@@ -1,0 +1,74 @@
+.p-nav > a.hidden-board-star > span {
+  color: #f5bd28;
+  font-size: 1.4rem;
+  line-height: 1;
+  text-shadow: 0 0 2px #806019, 0 0 9px #f9be36, 0 0 15px #ffd56d;
+  animation: hidden-board-star-glow 2.8s ease-in-out infinite alternate;
+}
+@keyframes hidden-board-star-glow {
+  to { text-shadow: 0 0 2px #806019, 0 0 12px #ffa719, 0 0 20px #ffdb69; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p-nav > a.hidden-board-star > span { animation: none; }
+}
+.hidden-board-page { background: #f7f7ef; color: #193729; }
+.hidden-board-main {
+  width: min(800px, calc(100% - 32px));
+  margin: 32px auto 64px;
+}
+.hidden-board-home { color: #245d46; }
+.hidden-board-main h1 { margin: 14px 0; }
+#hidden-board-status:empty { display: none; }
+.hidden-board-panel, .hidden-board-dialog {
+  background: #fff;
+  color: #193729;
+  border: 1px solid #dce4da;
+  border-radius: 12px;
+}
+.hidden-board-panel { padding: clamp(14px, 3vw, 26px); margin-block: 14px; }
+.hidden-board-dialog { width: min(440px, calc(100% - 32px)); padding: 24px; }
+.hidden-board-dialog::backdrop { background: #10241dc2; }
+.hidden-board-form { display: grid; gap: 14px; }
+.hidden-board-form h2, .hidden-board-form p, .hidden-board-panel h2 { margin: 0; }
+.hidden-board-form label { display: grid; gap: 5px; }
+.hidden-board-form input, .hidden-board-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px 10px;
+  font: inherit;
+  background: #fff;
+  color: #193729;
+  border: 1px solid #879e90;
+  border-radius: 6px;
+}
+.hidden-board-form textarea { resize: vertical; }
+.hidden-board-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.hidden-board-button {
+  font: inherit;
+  color: #245d46;
+  background: #fff;
+  border: 1px solid #879e90;
+  border-radius: 6px;
+  padding: 7px 13px;
+  cursor: pointer;
+}
+.hidden-board-button.primary { background: #245d46; color: #fff; }
+.hidden-board-button:disabled { opacity: .55; cursor: default; }
+.hidden-board-row {
+  display: block;
+  width: 100%;
+  padding: 12px 0;
+  text-align: left;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  border-bottom: 1px solid #dce4da;
+  font: inherit;
+  cursor: pointer;
+}
+.hidden-board-row:hover strong { text-decoration: underline; }
+.hidden-board-meta { display: block; margin-block: 4px; color: #476354; font-size: .875rem; }
+.hidden-board-text { white-space: pre-wrap; }
+.hidden-board-title, .hidden-board-text, .hidden-board-meta { overflow-wrap: anywhere; }
+.hidden-board-pagination { margin-top: 14px; }
+.hidden-board-actions[hidden] { display: none; }
