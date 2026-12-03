@@ -628,7 +628,7 @@
         list.scrollIntoView({ block: 'start' });
       }
       chat ??= window.startHiddenBoardChat?.(rpc, token, lockBoard, entryName);
-      calendar ??= window.startHiddenBoardCalendar({ rpc, token, make, button, onLocked: lockBoard });
+      calendar ??= window.startHiddenBoardCalendar({ rpc, token, make, button, onLocked: lockBoard, entryName });
       calendar.show(reading);
       status.textContent = '';
     } catch (failure) {
