@@ -69,6 +69,7 @@
 .hidden-board-row:hover strong { text-decoration: underline; }
 .hidden-board-meta { display: block; margin-block: 4px; color: #476354; font-size: .875rem; }
 .hidden-board-text { white-space: pre-wrap; }
+.hidden-board-text a { color: #a8ccff; text-decoration: underline; }
 .hidden-board-title, .hidden-board-text, .hidden-board-meta { overflow-wrap: anywhere; }
 .hidden-board-pagination { margin-top: 14px; }
 .hidden-board-actions[hidden] { display: none; }

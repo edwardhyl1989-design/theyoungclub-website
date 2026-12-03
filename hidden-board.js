@@ -334,10 +334,33 @@
     }
   }
 
+  function renderBody(body) {
+    const paragraph = make('p', '', 'hidden-board-text');
+    const text = body || '';
+    let cursor = 0;
+    for (const match of text.matchAll(/\bhttps?:\/\/[^\s<>"'“”‘’]+/gi)) {
+      let url = match[0].replace(/[.,;:!?…]+$/u, '');
+      for (const [open, close] of [['(', ')'], ['[', ']'], ['{', '}']]) {
+        while (url.endsWith(close) && url.split(close).length > url.split(open).length) {
+          url = url.slice(0, -1);
+        }
+      }
+      if (!URL.canParse(url)) continue;
+      const link = make('a', url);
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      paragraph.append(text.slice(cursor, match.index), link);
+      cursor = match.index + url.length;
+    }
+    paragraph.append(text.slice(cursor));
+    return paragraph;
+  }
+
   function entryCard(entry) {
     const card = make('article', '', 'hidden-board-panel');
     if (entry.title) card.append(make('h2', entry.title, 'hidden-board-title'));
-    card.append(metadata(entry), make('p', entry.body, 'hidden-board-text'));
+    card.append(metadata(entry), renderBody(entry.body));
     if (entry.can_manage) {
       card.append(actions(button('Edit', () => writeForm('edit', entry)), button('Delete', () => remove(entry))));
     }
