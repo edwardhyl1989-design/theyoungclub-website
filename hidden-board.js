@@ -138,7 +138,7 @@
 
   function unlock() {
     if (gate?.open) return;
-    const { box, form } = dialog('NASM CPT BOARD');
+    const { box, form } = dialog('NASM CPT PREP BOARD');
     gate = box;
     const pin = field(form, '4-digit password', 'input', {
       type: 'password', inputMode: 'numeric', pattern: '[0-9]{4}',
