@@ -48,6 +48,29 @@
   const db = window.supabase?.createClient(window.TYC_SUPABASE_URL, window.TYC_SUPABASE_PUBLISHABLE_KEY);
   let token = readStorage('sessionStorage', tokenKey);
   let guest = readStorage('localStorage', guestKey);
+  const categories = [
+    { id: 'professional', label: '트레이너의 역할·윤리·책임', weight: 10,
+      title: 'Professional Development and Responsibility',
+      detail: 'Define your role, explore career paths, and learn to coach ethically in today’s fitness landscape.' },
+    { id: 'coaching', label: '고객과의 관계·행동 변화 코칭', weight: 15,
+      title: 'Client Relations and Behavioral Coaching',
+      detail: 'Master behavior change, build rapport, and coach with empathy to drive lasting client success.' },
+    { id: 'science', label: '해부학·운동생리학·영양', weight: 15,
+      title: 'Basic and Applied Sciences and Nutrition Concepts',
+      detail: 'Understand movement, body systems, and nutrition to coach with precision and purpose.' },
+    { id: 'assessment', label: '평가 (Assessment)', weight: 16,
+      title: 'Assessment',
+      detail: 'Use assessments to uncover imbalances and personalize programs for measurable progress.' },
+    { id: 'technique', label: '운동 기술 및 지도', weight: 24,
+      title: 'Exercise Technique and Training Instruction',
+      detail: 'Apply the OPT™ Model to coach movement confidently across all training modalities.' },
+    { id: 'programming', label: '프로그램 설계', weight: 20,
+      title: 'Program Design',
+      detail: 'Design inclusive, goal-driven programs tailored to every client’s needs and conditions.' }
+  ];
+  const categoryFor = id => categories.find(category => category.id === id);
+  const routedCategory = () => categoryFor(location.hash.slice(1))?.id || '';
+  let categoryId = routedCategory();
   let topic = null;
   let postOffset = 0;
   let replyOffset = 0;
@@ -153,7 +176,7 @@
 
   async function board(action, params = {}) {
     try {
-      return await rpc('action', { p_token: token, p_guest: guest, p_action: action, ...params });
+      return await rpc('action_v2', { p_token: token, p_guest: guest, p_action: action, ...params });
     } catch (failure) {
       if (failure.code === 'locked') {
         token = null;
@@ -196,6 +219,12 @@
     const title = mode === 'post' || entry?.title
       ? field(form, 'Title', 'input', { required: true, maxLength: 150, value: entry?.title || '' })
       : null;
+    const category = title ? field(form, 'Category', 'select', { required: true }) : null;
+    if (category) {
+      category.add(new Option('Select a category', ''));
+      for (const item of categories) category.add(new Option(item.label, item.id));
+      category.value = mode === 'edit' ? entry.category || '' : categoryId;
+    }
     const name = mode !== 'edit' && !data.session
       ? field(form, 'Display name (optional)', 'input', { maxLength: 40, placeholder: 'Guest' })
       : null;
@@ -207,10 +236,17 @@
         if (!body.value.trim() || (title && !title.value.trim())) throw new Error(messages.invalid);
         try {
           const result = await board(mode, {
-            p_id: entry?.id || topic, p_title: title?.value, p_body: body.value, p_name: name?.value
+            p_id: entry?.id || topic, p_title: title?.value, p_body: body.value,
+            p_name: name?.value, p_category: category?.value
           });
           box.close();
-          if (mode === 'post') openTopic(result.id);
+          if (title && category.value !== categoryId && categoryId) {
+            categoryId = category.value;
+            postOffset = 0;
+            history.replaceState(null, '', '#' + categoryId);
+            renderSidebar();
+          }
+          if (mode === 'post') await openTopic(result.id);
           else await refresh();
         } catch (failure) {
           if (failure.code === 'locked') {
@@ -250,18 +286,72 @@
     return refresh();
   }
 
+  function categoryNav(sidebar = false) {
+    const nav = make('div', '', sidebar ? 'hidden-board-category-list' : 'hidden-board-category-tabs');
+    for (const item of [{ id: '', label: 'ALL' }, ...categories]) {
+      const link = make('a', '', 'hidden-board-category-link');
+      link.href = item.id ? '#' + item.id : '#all';
+      if (categoryId === item.id) link.setAttribute('aria-current', 'page');
+      const label = make('span', item.label);
+      if (item.id) label.lang = 'ko';
+      const heading = make('span', '', 'hidden-board-category-heading');
+      heading.append(label);
+      if (sidebar && item.weight) heading.append(make('strong', item.weight + '%'));
+      link.append(heading);
+      if (sidebar && item.detail) {
+        link.append(make('span', item.title, 'hidden-board-category-title'),
+          make('span', item.detail, 'hidden-board-category-detail'));
+      }
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (categoryId !== item.id) {
+          history.pushState(null, '', link.hash);
+          changeCategory();
+        } else if (topic) openTopic(null);
+      });
+      nav.append(link);
+    }
+    return nav;
+  }
+
+  function renderSidebar() {
+    document.querySelector('#hidden-board-sidebar').replaceChildren(categoryNav(true));
+  }
+
+  function changeCategory() {
+    const next = routedCategory();
+    if (categoryId === next) return;
+    categoryId = next;
+    postOffset = 0;
+    renderSidebar();
+    openTopic(null);
+  }
+
   function renderList(posts) {
     const list = make('div', '', 'hidden-board-panel');
-    if (!posts.length) list.append(make('p', 'No posts yet.'));
+    if (!posts.length) list.append(make('p', 'No posts in this category yet.'));
     for (const post of posts.slice(0, 20)) {
       const row = make('button', '', 'hidden-board-row');
       row.type = 'button';
+      const comments = post.reply_count + (post.reply_count === 1 ? ' comment' : ' comments');
+      const label = categoryFor(post.category)?.label;
       row.append(make('strong', post.title, 'hidden-board-title'),
-        metadata(post, post.reply_count + (post.reply_count === 1 ? ' comment' : ' comments')));
+        metadata(post, [label, comments].filter(Boolean).join(' · ')));
       row.addEventListener('click', () => openTopic(post.id));
       list.append(row);
     }
-    content.replaceChildren(button('New post', () => writeForm('post'), true), list,
+    const top = make('nav');
+    top.setAttribute('aria-label', 'Filter posts by category');
+    top.append(categoryNav());
+    const room = categoryFor(categoryId);
+    const description = make('div', '', 'hidden-board-room');
+    if (room) {
+      description.append(make('h2', room.label + ' · ' + room.weight + '%'),
+        make('p', room.title, 'hidden-board-category-title'),
+        make('p', room.detail, 'hidden-board-category-detail'));
+    }
+    content.replaceChildren(top, ...(room ? [description] : []), button('New post', () => writeForm('post'), true), list,
       pagination(posts, postOffset, offset => { postOffset = offset; refresh(); }));
   }
 
@@ -278,7 +368,8 @@
     status.textContent = 'Loading…';
     try {
       const data = await board(reading ? 'read' : 'list', {
-        p_id: reading, p_offset: reading ? replyOffset : postOffset
+        p_id: reading, p_offset: reading ? replyOffset : postOffset,
+        p_category: reading ? null : categoryId || null
       });
       if (request !== currentRequest) return;
       if (reading) renderTopic(data);
@@ -294,6 +385,9 @@
     }
   }
 
+  renderSidebar();
+  window.addEventListener('popstate', changeCategory);
+  window.addEventListener('hashchange', changeCategory);
   if (token) refresh();
   else unlock();
 })();
