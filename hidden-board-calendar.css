@@ -77,3 +77,20 @@
   .cpt-calendar { top: auto; bottom: max(4.5rem, calc(env(safe-area-inset-bottom) + 3.5rem)); transform: none; }
   .cpt-calendar-panel { max-height: min(42dvh, 22rem); }
 }
+
+.cpt-assignments { border-top: 1px solid #303b4c; margin-top: .65rem; padding-top: .6rem; }
+.cpt-assignment-head { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+.cpt-assignment-head h3 { margin:0; color:inherit; font:700 .9rem/1.4 system-ui,sans-serif; }
+.cpt-assignment-list { display:grid; gap:.35rem; margin-top:.45rem; max-height:12rem; overflow:auto; }
+.cpt-assignment-list p { margin:.15rem 0; }
+.cpt-assignment-row.hidden-board-button { display:grid; text-align:left; gap:.15rem; width:100%; white-space:normal; overflow-wrap:anywhere; }
+.cpt-assignment-row small { color:#bac9da; font-weight:400; }
+.cpt-assignment-dialog { width:min(38rem, calc(100% - 2rem)); max-height:85dvh; overflow:auto; box-sizing:border-box; }
+.cpt-assignment-dialog h2 { margin:0; overflow-wrap:anywhere; }
+.cpt-assignment-body { display:grid; gap:1rem; margin-top:1rem; min-width:0; }
+.cpt-assignment-text { white-space:pre-wrap; overflow-wrap:anywhere; margin:.5rem 0; }
+.cpt-assignment-comments { border-top:1px solid #303b4c; padding-top:.6rem; }
+.cpt-assignment-comments h3 { margin:0 0 .5rem; }
+.cpt-assignment-comment { border-bottom:1px solid #303b4c; padding:.6rem 0; overflow-wrap:anywhere; }
+.cpt-assignment-comment small { display:block; }
+.cpt-assignment-dialog .hidden-board-form { min-width:0; }
