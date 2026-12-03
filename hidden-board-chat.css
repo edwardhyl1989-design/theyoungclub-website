@@ -86,3 +86,36 @@
   font: 1rem/1.25 system-ui, sans-serif;
   box-sizing: border-box;
 }
+
+/* Page-level presence: uses the same authenticated chat heartbeat. */
+.hidden-board-online-count {
+  display: flex;
+  align-items: center;
+  gap: .48rem;
+  width: fit-content;
+  margin: 0 0 .65rem auto;
+  padding: .35rem .75rem;
+  border: 1px solid #294a3b;
+  border-radius: 999px;
+  background: #101a17;
+  color: #a0e5bd;
+  font: 650 .8rem/1.4 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.hidden-board-online-count::before {
+  content: '';
+  flex: 0 0 .48rem;
+  height: .48rem;
+  border-radius: 50%;
+  background: #64dc9a;
+  box-shadow: 0 0 7px #64dc9a88;
+}
+.hidden-board-online-count[data-state="pending"] {
+  color: #b0bece;
+  background: #10151e;
+  border-color: #303b4c;
+}
+.hidden-board-online-count[data-state="pending"]::before {
+  background: #8290a3;
+  box-shadow: none;
+}
