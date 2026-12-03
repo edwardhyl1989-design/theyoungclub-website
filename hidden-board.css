@@ -204,3 +204,41 @@ body.hidden-board-page { background: #000; color: #f2f4f7; min-height: 100vh; }
   .hidden-board-category-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 5px; }
   .hidden-board-category-tabs .hidden-board-category-link { flex: none; }
 }
+
+@media (min-width: 1280px) {
+  .hidden-board-page {
+    --board-width: min(1440px, calc(100vw - clamp(176px, 18vw, 360px)));
+    --gym-rail-width: calc((100vw - var(--board-width)) / 2);
+  }
+  .hidden-board-page .hidden-board-main {
+    position: relative;
+    z-index: 1;
+    width: var(--board-width);
+  }
+  .hidden-board-page:has(#hidden-board-content:not([hidden]))::before,
+  .hidden-board-page:has(#hidden-board-content:not([hidden]))::after {
+    content: "";
+    position: fixed;
+    inset-block-start: 0;
+    width: var(--gym-rail-width);
+    height: min(100vh, 820px);
+    pointer-events: none;
+    background-image:
+      linear-gradient(180deg, #0003, transparent 14%, transparent 64%, #000),
+      var(--gym-inner-fade),
+      url("media/hidden-board/gym-sidewalls.webp");
+    background-size: 100% 100%, 100% 100%, auto 100%;
+    background-position: center, center, var(--gym-scene-position) top;
+    background-repeat: no-repeat;
+  }
+  .hidden-board-page::before {
+    inset-inline-start: 0;
+    --gym-inner-fade: linear-gradient(to right, #0002 55%, #000);
+    --gym-scene-position: 20%;
+  }
+  .hidden-board-page::after {
+    inset-inline-end: 0;
+    --gym-inner-fade: linear-gradient(to left, #0002 55%, #000);
+    --gym-scene-position: 82%;
+  }
+}
