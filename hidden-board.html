@@ -15,6 +15,15 @@
   <link rel="stylesheet" href="hidden-board-calendar.css?v=assignment1">
   <script src="hidden-board-calendar.js?v=assignment1" defer></script>
   <script src="hidden-board.js?v=assignment1" defer></script>
+  <style>
+    .hidden-board-exam-resources { margin-top: 14px; }
+    .hidden-board-exam-resources h4 { margin: 16px 0 6px; padding-top: 10px; border-top: 1px solid #303843; color: #acd1ff; font-size: .94rem; line-height: 1.4; }
+    .hidden-board-exam-resources ul { margin: 6px 0 10px; padding-inline-start: 19px; }
+    .hidden-board-exam-resources li { margin: 5px 0; }
+    .hidden-board-exam-resources a { color: #acd1ff; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+    .hidden-board-exam-resources a:hover, .hidden-board-exam-resources a:focus-visible { color: #fff; }
+    .hidden-board-exam-resources small { display: block; color: #becbda; font-size: .82rem; margin: 2px 0 4px; }
+  </style>
 </head>
 <body class="hidden-board-page">
   <div class="hidden-board-gym-runner" aria-hidden="true"></div>
@@ -41,12 +50,35 @@
           <dl>
             <div><dt>시험 방식</dt><dd>감독관이 있는 폐쇄형 시험(교재·자료 참조 불가)</dd></div>
             <div><dt>문항 수</dt><dd>120문항</dd></div>
-            <div><dt>합격 기준</dt><dd>70점 이상</dd></div>
+            <div><dt>합격 기준</dt><dd>환산 점수 70점 이상</dd></div>
             <div><dt>응시 방법</dt><dd>시험장 또는 온라인</dd></div>
             <div><dt>제한 시간</dt><dd>2시간</dd></div>
             <div><dt>응시 기한</dt><dd>구매일로부터 180일 이내</dd></div>
           </dl>
           <p>NASM-CPT는 미국의 독립적인 자격 프로그램 인증기관인 NCCA의 인증을 받았습니다. NCCA는 자체 기준을 충족하는 자격 프로그램을 인증하며, 이 인증은 고용주와 고객이 자격의 품질과 신뢰성을 판단하는 데 도움이 됩니다.</p>
+          <div class="hidden-board-exam-resources">
+            <h4>Exam Eligibility · 응시 자격</h4>
+            <ul>
+              <li>만 18세 이상</li>
+              <li>고등학교 졸업장 또는 GED</li>
+              <li>시험 응시 전 유효한 CPR/AED 자격증</li>
+              <li>대학 학위, 트레이너 경력 및 NASM 강의 구매는 필수 아님</li>
+            </ul>
+            <p>시험 당일 유효한 정부 발급 사진 신분증과 CPR/AED 자격 증명이 필요합니다. <a href="https://www.nasm.org/resource-center/blog/certification/nasm-cpt-requirements-prerequisites-what-you-need-before-signing-up" target="_blank" rel="noopener noreferrer">공식 응시 자격 확인</a> · <a href="https://www.nasm.org/products/nasm-afaa-cpr-powered-by-asti" target="_blank" rel="noopener noreferrer">온라인 CPR/AED 자격증</a></p>
+            <h4>Exam Registration · 시험 신청</h4>
+            <ul class="hidden-board-exam-links">
+              <li><a href="https://www.nasm.org/products/cpt-7-exam" target="_blank" rel="noopener noreferrer">NASM-CPT 시험만 구매 (NCCA 인증)</a></li>
+              <li><a href="https://www.nasm.org/login" target="_blank" rel="noopener noreferrer">NASM 고객 포털 로그인</a></li>
+              <li><a href="https://www.nasm.org/certified-personal-trainer-exam-info" target="_blank" rel="noopener noreferrer">공식 시험 예약 및 응시 안내</a></li>
+            </ul>
+            <p>구매 후 고객 포털의 Learning → Exams → Available → Schedule에서 PSI 시험을 예약하세요. 시험장 또는 온라인 감독 시험을 선택할 수 있으며 최소 24시간 전에 예약해야 합니다.</p>
+            <h4>Study Materials · 온라인 강의 및 교재</h4>
+            <ul class="hidden-board-exam-links">
+              <li><a href="https://www.nasm.org/products/become-a-personal-trainer" target="_blank" rel="noopener noreferrer">NASM 공식 온라인 Self-Study 강의 구매</a><small>디지털 교재, 학습 자료 및 모의시험 등 (패키지별 구성 상이)</small></li>
+              <li><strong>NASM Essentials of Personal Fitness Training, 7th Edition</strong><small>종이 교재 · ISBN-13: 9781284200881</small><a href="https://booksrun.com/9781284200881-nasm-essentials-of-personal-fitness-training-7th-edition" target="_blank" rel="noopener noreferrer">BooksRun 구매 / 대여</a> · <a href="https://www.abebooks.com/book-search/isbn/9781284200881/" target="_blank" rel="noopener noreferrer">AbeBooks 새책 / 중고책</a></li>
+            </ul>
+            <p>독학 후 시험만 구매할 수 있습니다. NCCA 인증 CPT 감독 시험을 선택하세요. 비감독형 Personal Trainer Certificate 시험과는 다릅니다. 가격과 교재 재고는 판매처에서 확인하세요.</p>
+          </div>
         </section>
         <section lang="en" aria-labelledby="hidden-board-exam-en">
           <h3 id="hidden-board-exam-en">NASM-CPT Certification Exam</h3>
@@ -54,12 +86,35 @@
           <dl>
             <div><dt>Format</dt><dd>Closed-book and proctored</dd></div>
             <div><dt>Questions</dt><dd>120</dd></div>
-            <div><dt>Passing score</dt><dd>70 or higher</dd></div>
+            <div><dt>Passing score</dt><dd>Scaled score of 70 or higher</dd></div>
             <div><dt>Testing options</dt><dd>In person or online</dd></div>
             <div><dt>Time limit</dt><dd>2 hours</dd></div>
             <div><dt>Exam deadline</dt><dd>Within 180 days of purchase</dd></div>
           </dl>
           <p>The NASM-CPT credential is accredited by the NCCA, a nationally recognized independent agency. The NCCA accredits certification programs that meet its standards, helping employers and clients assess the quality and credibility of the credential.</p>
+          <div class="hidden-board-exam-resources">
+            <h4>Exam Eligibility</h4>
+            <ul>
+              <li>At least 18 years old</li>
+              <li>High school diploma or GED</li>
+              <li>Current CPR/AED certification before the exam</li>
+              <li>No college degree, training experience, or NASM prep-course purchase required</li>
+            </ul>
+            <p>Bring current government-issued photo ID and proof of CPR/AED certification on exam day. <a href="https://www.nasm.org/resource-center/blog/certification/nasm-cpt-requirements-prerequisites-what-you-need-before-signing-up" target="_blank" rel="noopener noreferrer">Official eligibility requirements</a> · <a href="https://www.nasm.org/products/nasm-afaa-cpr-powered-by-asti" target="_blank" rel="noopener noreferrer">Online CPR/AED certification</a></p>
+            <h4>Exam Registration</h4>
+            <ul class="hidden-board-exam-links">
+              <li><a href="https://www.nasm.org/products/cpt-7-exam" target="_blank" rel="noopener noreferrer">Purchase the NCCA-accredited NASM-CPT exam only</a></li>
+              <li><a href="https://www.nasm.org/login" target="_blank" rel="noopener noreferrer">Log in to the NASM Customer Portal</a></li>
+              <li><a href="https://www.nasm.org/certified-personal-trainer-exam-info" target="_blank" rel="noopener noreferrer">Official exam scheduling and instructions</a></li>
+            </ul>
+            <p>After purchase, go to Learning → Exams → Available → Schedule in the NASM portal to book your PSI exam. Choose a test center or remote proctoring and schedule at least 24 hours in advance.</p>
+            <h4>Study Materials · Online Courses &amp; Textbooks</h4>
+            <ul class="hidden-board-exam-links">
+              <li><a href="https://www.nasm.org/products/become-a-personal-trainer" target="_blank" rel="noopener noreferrer">Purchase official NASM online self-study courses</a><small>Digital textbook, study tools and practice exams; package contents vary.</small></li>
+              <li><strong>NASM Essentials of Personal Fitness Training, 7th Edition</strong><small>Print textbook · ISBN-13: 9781284200881</small><a href="https://booksrun.com/9781284200881-nasm-essentials-of-personal-fitness-training-7th-edition" target="_blank" rel="noopener noreferrer">BooksRun — buy or rent</a> · <a href="https://www.abebooks.com/book-search/isbn/9781284200881/" target="_blank" rel="noopener noreferrer">AbeBooks — new or used</a></li>
+            </ul>
+            <p>Independent study followed by an exam-only purchase is allowed. Select the NCCA-accredited proctored CPT exam, not the non-proctored Personal Trainer Certificate exam. Check sellers for current pricing and availability.</p>
+          </div>
         </section>
       </aside>
     </div>
