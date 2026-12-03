@@ -6,14 +6,186 @@
   const boardDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Los_Angeles' });
   const dateKey = date => date.toISOString().slice(0, 10);
 
-  window.startHiddenBoardCalendar = ({ rpc, token, make, button, onLocked }) => {
+
+  function startAssignments({ rpc, token, make, button, onLocked, entryName, panel }) {
+    const root = make('section', '', 'cpt-assignments');
+    root.setAttribute('aria-label', 'Assignments');
+    const head = make('div', '', 'cpt-assignment-head');
+    const list = make('div', '', 'cpt-assignment-list');
+    const status = make('p', '', 'cpt-calendar-feedback');
+    status.setAttribute('role', 'status');
+    let offset = 0, stopped = false, version = 0, active = null;
+    const call = (action, args = {}) => rpc('assignment', { p_token: token, p_action: action, ...args });
+    const date = value => new Date(value).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+    const fail = (error, target) => {
+      if (stopped) return;
+      if (error.code === 'locked') { active?.close(); onLocked(); }
+      else target.textContent = error.message || 'Could not sync assignments.';
+    };
+    function modal(heading) {
+      active?.close();
+      const box = make('dialog', '', 'hidden-board-dialog cpt-assignment-dialog');
+      const title = make('h2', heading);
+      title.id = 'cpt-assignment-dialog-title';
+      box.setAttribute('aria-labelledby', title.id);
+      const bar = make('div', '', 'cpt-assignment-head');
+      const body = make('div', '', 'cpt-assignment-body');
+      const close = button('Close', () => box.close());
+      bar.append(title, close);
+      box.append(bar, body);
+      document.body.append(box);
+      active = box;
+      box.addEventListener('close', () => { if (active === box) active = null; box.remove(); }, { once: true });
+      box.showModal();
+      return { box, body, title };
+    }
+    function field(form, labelText, tag, maxLength, rows) {
+      const label = make('label', labelText);
+      const input = make(tag);
+      input.required = true;
+      input.maxLength = maxLength;
+      if (rows) input.rows = rows;
+      label.append(input);
+      form.append(label);
+      return input;
+    }
+    function formSubmit(form, label, callback) {
+      const feedback = make('p', '', 'cpt-calendar-feedback');
+      feedback.setAttribute('role', 'status');
+      const save = button(label, null, true);
+      save.type = 'submit';
+      form.append(save, feedback);
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (save.disabled || stopped) return;
+        save.disabled = true;
+        feedback.textContent = '';
+        try { await callback(); } catch (error) { fail(error, feedback); }
+        finally { save.disabled = false; }
+      });
+    }
+    function newPost() {
+      const { box, body } = modal('New assignment');
+      const form = make('form', '', 'hidden-board-form');
+      const title = field(form, 'Title', 'input', 150);
+      const message = field(form, 'Assignment instructions', 'textarea', 10000, 6);
+      form.append(make('p', 'Posting as ' + entryName, 'hidden-board-meta'));
+      formSubmit(form, 'Publish', async () => {
+        if (!title.value.trim() || !message.value.trim()) throw new Error('Enter a title and assignment.');
+        const result = await call('post', { p_title: title.value.trim(), p_body: message.value.trim(), p_name: entryName });
+        if (stopped) return;
+        box.close();
+        offset = 0;
+        void refresh();
+        void openAssignment(result.id);
+      });
+      body.append(form);
+      title.focus();
+    }
+    async function openAssignment(id) {
+      const { box, body, title } = modal('Assignment');
+      const content = make('div');
+      const comments = make('section', '', 'cpt-assignment-comments');
+      const feedback = make('p', 'Loading…', 'cpt-calendar-feedback');
+      feedback.setAttribute('role', 'status');
+      body.append(content, comments, feedback);
+      let commentOffset = 0, request = 0;
+      let initialized = false;
+      async function load() {
+        const current = ++request;
+        try {
+          const data = await call('read', { p_id: id, p_offset: commentOffset });
+          if (stopped || !box.open || current !== request) return;
+          const a = data.assignment;
+          if (!initialized) {
+            title.textContent = a.title;
+            content.append(make('p', a.author + ' · ' + date(a.created_at), 'hidden-board-meta'),
+              make('p', a.body, 'cpt-assignment-text'));
+            const form = make('form', '', 'hidden-board-form');
+            const answer = field(form, 'Your answer / comment', 'textarea', 10000, 4);
+            form.append(make('p', 'Replying as ' + entryName, 'hidden-board-meta'));
+            formSubmit(form, 'Post comment', async () => {
+              if (!answer.value.trim()) throw new Error('Enter your answer.');
+              await call('comment', { p_id: id, p_body: answer.value.trim(), p_name: entryName });
+              answer.value = '';
+              await load();
+              void refresh();
+            });
+            body.append(form);
+            initialized = true;
+          }
+          const rows = data.comments;
+          comments.replaceChildren(make('h3', 'Comments'));
+          if (!rows.length) comments.append(make('p', 'No comments yet.', 'cpt-calendar-empty'));
+          for (const c of rows.slice(0, 50)) {
+            const item = make('article', '', 'cpt-assignment-comment');
+            item.append(make('strong', c.author), make('small', date(c.created_at), 'hidden-board-meta'),
+              make('p', c.body, 'cpt-assignment-text'));
+            comments.append(item);
+          }
+          if (commentOffset || rows.length > 50) {
+            const nav = make('div', '', 'cpt-assignment-head');
+            const prev = button('Previous', () => { commentOffset = Math.max(0, commentOffset - 50); void load(); });
+            const next = button('Next', () => { commentOffset += 50; void load(); });
+            prev.disabled = commentOffset === 0;
+            next.disabled = rows.length <= 50;
+            nav.append(prev, next);
+            comments.append(nav);
+          }
+          feedback.textContent = '';
+        } catch (error) { if (box.open && current === request) fail(error, feedback); }
+      }
+      await load();
+    }
+    async function refresh() {
+      if (stopped || document.hidden || panel.hidden) return;
+      const current = ++version;
+      try {
+        const rows = await call('list', { p_offset: offset });
+        if (stopped || current !== version) return;
+        list.replaceChildren();
+        if (!rows.length) list.append(make('p', 'No assignments yet.', 'cpt-calendar-empty'));
+        for (const item of rows.slice(0, 20)) {
+          const row = button('', () => void openAssignment(item.id));
+          row.classList.add('cpt-assignment-row');
+          row.append(make('strong', item.title), make('small', item.author + ' · ' + item.comment_count + ' comments'));
+          list.append(row);
+        }
+        if (offset || rows.length > 20) {
+          const nav = make('div', '', 'cpt-assignment-head');
+          const prev = button('‹', () => { offset = Math.max(0, offset - 20); void refresh(); });
+          const next = button('›', () => { offset += 20; void refresh(); });
+          prev.disabled = offset === 0;
+          next.disabled = rows.length <= 20;
+          nav.append(prev, make('span', 'Page ' + (offset / 20 + 1)), next);
+          list.append(nav);
+        }
+        status.textContent = '';
+      } catch (error) { if (current === version) fail(error, status); }
+    }
+    head.append(make('h3', 'Assignment'), button('Post', newPost, true));
+    root.append(head, list, status);
+    panel.append(root);
+    const timer = setInterval(refresh, 10000);
+    document.addEventListener('visibilitychange', refresh);
+    void refresh();
+    return { refresh, stop() {
+      stopped = true;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+      active?.close();
+      root.remove();
+    } };
+  }
+
+  window.startHiddenBoardCalendar = ({ rpc, token, make, button, onLocked, entryName }) => {
     const widget = make('aside', '', 'cpt-calendar');
     widget.setAttribute('aria-label', 'Live reading calendar');
     const toggle = button('Reading calendar', () => {
       panel.hidden = !panel.hidden;
       toggle.setAttribute('aria-expanded', String(!panel.hidden));
       toggle.textContent = panel.hidden ? 'Reading calendar +' : 'Reading calendar −';
-      if (!panel.hidden) void refresh();
+      if (!panel.hidden) { void refresh(); void assignments.refresh(); }
     });
     toggle.classList.add('cpt-calendar-toggle');
     toggle.textContent = 'Reading calendar −';
@@ -42,6 +214,7 @@
     panel.append(scope, nav, weekdays, days, detail);
     widget.append(toggle, panel);
     document.body.append(widget);
+    const assignments = startAssignments({ rpc, token, make, button, onLocked, entryName, panel });
 
     let post = null;
     let today = boardDate.format();
@@ -172,6 +345,7 @@
         stopped = true;
         clearInterval(timer);
         document.removeEventListener('visibilitychange', refresh);
+        assignments.stop();
         widget.remove();
       }
     };
