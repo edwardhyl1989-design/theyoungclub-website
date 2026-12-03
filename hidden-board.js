@@ -8,6 +8,7 @@
   const tokenKey = 'tyc-hidden-board-access';
   const guestKey = 'tyc-hidden-board-author';
   const messages = {
+    invalid_image: 'Choose a readable JPG, PNG, or WebP image.',
     invalid_pin: 'That password is incorrect.',
     rate_limit: 'Too many attempts. Please try again in a few minutes.',
     unavailable: 'The board is temporarily unavailable.',
@@ -206,7 +207,7 @@
 
   async function board(action, params = {}) {
     try {
-      return await rpc('action_v2', { p_token: token, p_guest: guest, p_action: action, ...params });
+      return await rpc('action_v3', { p_token: token, p_guest: guest, p_action: action, ...params });
     } catch (failure) {
       if (failure.code === 'locked') {
         lockBoard();
@@ -294,6 +295,34 @@
     return nav;
   }
 
+  async function encodePostImage(file) {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 12 * 1024 * 1024) {
+      throw new Error('Choose a JPG, PNG, or WebP image up to 12 MB.');
+    }
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      for (const size of [1200, 900, 640, 480]) {
+        const scale = Math.min(1, size / Math.max(image.naturalWidth, image.naturalHeight));
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+        const data = canvas.toDataURL('image/webp', 0.78);
+        if (data.startsWith('data:image/webp;base64,') && data.length <= 349551) {
+          return data.split(',')[1];
+        }
+      }
+    } catch {
+      throw new Error(messages.invalid_image);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+    throw new Error('This image could not be compressed. Try a smaller file.');
+  }
+
   async function writeForm(mode, entry, host) {
     if (!db) return report(new Error(messages.unavailable));
     const { data } = await db.auth.getSession();
@@ -328,6 +357,11 @@
     const body = field(form, 'Message', 'textarea', {
       required: true, rows: mode === 'edit' ? 7 : 4, maxLength: 10000, value: entry?.body || ''
     });
+    const image = title ? field(form, 'Image (optional)', 'input', {
+      type: 'file', accept: 'image/jpeg,image/png,image/webp'
+    }) : null;
+    const removeImage = entry?.image
+      ? field(form, 'Remove current image', 'input', { type: 'checkbox' }) : null;
     const cancel = host ? button('Clear', () => {
       form.reset();
       category.value = categoryId;
@@ -338,7 +372,9 @@
         try {
           const result = await board(mode, {
             p_id: entry?.id || topic, p_title: title?.value, p_body: body.value,
-            p_name: name?.value, p_category: category?.value
+            p_name: name?.value, p_category: category?.value,
+            p_image: image?.files[0] ? await encodePostImage(image.files[0]) : undefined,
+            p_remove_image: removeImage?.checked
           });
           box?.close();
           if (host && !host.isConnected) return;
@@ -399,6 +435,13 @@
     const card = make('article', '', 'hidden-board-panel');
     if (entry.title) card.append(make('h2', entry.title, 'hidden-board-title'));
     card.append(metadata(entry), renderBody(entry.body));
+    if (entry.image) {
+      const image = make('img', '', 'hidden-board-post-image');
+      image.src = 'data:image/webp;base64,' + entry.image;
+      image.alt = entry.title ? 'Study image for ' + entry.title : 'Attached image';
+      image.loading = 'lazy';
+      card.append(image);
+    }
     if (entry.can_manage) {
       card.append(actions(button('Edit', () => writeForm('edit', entry)), button('Delete', () => remove(entry))));
     }
