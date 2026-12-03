@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  window.startHiddenBoardChat = (rpc, token, onLocked) => {
+  window.startHiddenBoardChat = (rpc, token, onLocked, entryName) => {
     const visitor = Array.from(crypto.getRandomValues(new Uint8Array(32)),
       byte => byte.toString(16).padStart(2, '0')).join('');
     const name = number => 'Future CPT ' + number;
@@ -61,15 +61,15 @@
     let request;
     let messageSignature;
     let visitorSignature;
-    const params = action => ({ p_token: token, p_visitor: visitor, p_action: action });
+    const params = action => ({ p_token: token, p_visitor: visitor, p_action: action, p_body: null, p_name: entryName });
 
     function render(data) {
-      const nextVisitors = JSON.stringify([data.visitor, data.online]);
+      const nextVisitors = JSON.stringify([data.visitor, data.online, data.names]);
       if (visitorSignature !== nextVisitors) {
         visitorSignature = nextVisitors;
         visitors.replaceChildren(...data.online.map(number => {
           const row = node('li');
-          row.append(node('span', name(number) + (number === data.visitor ? ' (you)' : '')),
+          row.append(node('span', (data.names?.[number] || name(number)) + (number === data.visitor ? ' (you)' : '')),
             node('span', 'Online', 'cpt-chat-online'));
           return row;
         }));
@@ -87,7 +87,7 @@
           hour: 'numeric', minute: '2-digit'
         }));
         time.dateTime = message.created_at;
-        row.append(node('strong', name(message.sender)), time, node('p', message.body));
+        row.append(node('strong', message.sender_name || name(message.sender)), time, node('p', message.body));
         return row;
       }));
       if (!data.messages.length) log.append(node('p', 'No recent messages. Start the conversation.'));

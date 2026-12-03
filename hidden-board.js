@@ -48,7 +48,9 @@
   };
   const status = document.querySelector('#hidden-board-status');
   const db = window.supabase?.createClient(window.TYC_SUPABASE_URL, window.TYC_SUPABASE_PUBLISHABLE_KEY);
+  const entryNameKey = 'tyc-hidden-board-entry-name';
   let token = readStorage('sessionStorage', tokenKey);
+  let entryName = readStorage('sessionStorage', entryNameKey);
   let guest = readStorage('localStorage', guestKey);
   const categories = [
     { id: 'professional', label: '트레이너의 역할·윤리·책임', weight: 10,
@@ -150,19 +152,42 @@
     submit(form, 'Enter', button(content ? 'Back to Home' : 'Cancel', () => box.close()), async () => {
       const result = await rpc('unlock', { p_pin: pin.value });
       token = result.token;
+      entryName = null;
+      saveStorage('sessionStorage', entryNameKey, null);
       if (!saveStorage('sessionStorage', tokenKey, token) && star) {
         token = null;
         throw new Error('Enable browser storage to open the board from Home.');
       }
       box.close('entered');
       if (star) location.assign(star.href);
-      else await refresh();
+      else requestEntryName();
     });
     box.addEventListener('close', () => {
       if (content && box.returnValue !== 'entered') location.assign('index.html');
     }, { once: true });
     box.showModal();
     pin.focus();
+  }
+
+  function requestEntryName() {
+    const { box, form } = dialog('Enter your name');
+    const input = field(form, 'Name', 'input', { type: 'text', maxLength: 40, required: true, autocomplete: 'name' });
+    submit(form, 'Continue', button('Back to Home', () => box.close()), async () => {
+      const name = input.value.trim().replace(/\s+/g, ' ');
+      if (!name) throw new Error('Enter your name to continue.');
+      entryName = name;
+      saveStorage('sessionStorage', entryNameKey, name);
+      box.close('entered');
+      await refresh();
+    });
+    box.addEventListener('close', () => {
+      if (box.returnValue === 'entered') return;
+      token = null;
+      saveStorage('sessionStorage', tokenKey, null);
+      location.assign('index.html');
+    }, { once: true });
+    box.showModal();
+    input.focus();
   }
 
   if (star) {
@@ -197,6 +222,8 @@
     calendar = null;
     token = null;
     saveStorage('sessionStorage', tokenKey, null);
+    entryName = null;
+    saveStorage('sessionStorage', entryNameKey, null);
     content.hidden = true;
     content.replaceChildren();
     status.textContent = messages.locked;
@@ -517,6 +544,7 @@
   }
 
   async function refresh(scrollToPosts = false) {
+    if (!entryName) return;
     const request = ++currentRequest;
     const reading = topic;
     status.textContent = 'Loading…';
@@ -543,7 +571,7 @@
         list.focus({ preventScroll: true });
         list.scrollIntoView({ block: 'start' });
       }
-      chat ??= window.startHiddenBoardChat?.(rpc, token, lockBoard);
+      chat ??= window.startHiddenBoardChat?.(rpc, token, lockBoard, entryName);
       calendar ??= window.startHiddenBoardCalendar({ rpc, token, make, button, onLocked: lockBoard });
       calendar.show(reading);
       status.textContent = '';
@@ -568,6 +596,7 @@
   renderSidebar();
   window.addEventListener('popstate', changeCategory);
   window.addEventListener('hashchange', changeCategory);
-  if (token) refresh();
+  if (token && entryName) refresh();
+  else if (token) requestEntryName();
   else unlock();
 })();
