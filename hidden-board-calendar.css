@@ -7,9 +7,13 @@
 .cpt-calendar {
   position: fixed;
   z-index: 18;
-  top: 50%;
+  top: max(1rem, env(safe-area-inset-top));
+  bottom: max(4.5rem, calc(env(safe-area-inset-bottom) + 3.5rem));
   right: max(1rem, env(safe-area-inset-right));
-  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
   max-width: calc(100vw - 2rem);
   color: #eff5fc;
   font: 0.875rem/1.4 system-ui, sans-serif;
@@ -17,11 +21,16 @@
 .cpt-calendar-toggle {
   display: block;
   margin-left: auto;
+  flex: 0 0 auto;
+  pointer-events: auto;
   box-shadow: 0 0.35rem 1rem #0008;
 }
 .cpt-calendar-panel {
   width: min(17rem, calc(100vw - 2rem));
-  max-height: min(27rem, calc(100dvh - 10rem));
+  max-height: calc(100dvh - 7.5rem);
+  min-height: 0;
+  pointer-events: auto;
+  overscroll-behavior: contain;
   overflow: auto;
   box-sizing: border-box;
   margin-top: 0.35rem;
@@ -66,7 +75,7 @@
 .cpt-calendar-check { color: #78e6a8; font-weight: 750; }
 .cpt-calendar-detail { border-top: 1px solid #303b4c; margin-top: 0.55rem; padding-top: 0.5rem; }
 .cpt-calendar-detail h3 { margin: 0; color: inherit; font: 650 0.875rem/1.4 system-ui, sans-serif; }
-.cpt-calendar-detail ul { max-height: 6rem; overflow: auto; list-style: none; margin: 0.3rem 0 0; padding: 0; }
+.cpt-calendar-detail ul { list-style: none; margin: 0.3rem 0 0; padding: 0; }
 .cpt-calendar-detail li { padding: 0.14rem 0; overflow-wrap: anywhere; }
 .cpt-calendar-detail li .cpt-calendar-check { margin-right: 0.35rem; }
 .cpt-calendar-detail li small { display: block; margin-left: 1rem; color: #bac9da; }
@@ -74,14 +83,14 @@
 .cpt-calendar-feedback { margin: 0.3rem 0 0; color: #ffd394; }
 .cpt-calendar-feedback:empty { display: none; }
 @media (max-width: 700px) {
-  .cpt-calendar { top: auto; bottom: max(4.5rem, calc(env(safe-area-inset-bottom) + 3.5rem)); transform: none; }
-  .cpt-calendar-panel { max-height: min(42dvh, 22rem); }
+  .cpt-calendar { top: auto; bottom: max(4.5rem, calc(env(safe-area-inset-bottom) + 3.5rem)); }
+  .cpt-calendar-panel { max-height: calc(100dvh - 8rem); }
 }
 
 .cpt-assignments { border-top: 1px solid #303b4c; margin-top: .65rem; padding-top: .6rem; }
 .cpt-assignment-head { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
 .cpt-assignment-head h3 { margin:0; color:inherit; font:700 .9rem/1.4 system-ui,sans-serif; }
-.cpt-assignment-list { display:grid; gap:.35rem; margin-top:.45rem; max-height:12rem; overflow:auto; }
+.cpt-assignment-list { display:grid; gap:.35rem; margin-top:.45rem; min-width:0; }
 .cpt-assignment-list p { margin:.15rem 0; }
 .cpt-assignment-row.hidden-board-button { display:grid; text-align:left; gap:.15rem; width:100%; white-space:normal; overflow-wrap:anywhere; }
 .cpt-assignment-row small { color:#bac9da; font-weight:400; }
@@ -94,3 +103,12 @@
 .cpt-assignment-comment { border-bottom:1px solid #303b4c; padding:.6rem 0; overflow-wrap:anywhere; }
 .cpt-assignment-comment small { display:block; }
 .cpt-assignment-dialog .hidden-board-form { min-width:0; }
+
+/* Assignment deadline status */
+.cpt-calendar-panel[hidden], .cpt-assignment-alert[hidden] { display: none; }
+.cpt-assignment-alert { margin: .5rem 0; padding: .55rem .65rem; border: 1px solid #a74d58; border-radius: .55rem; color: #ffd2d6; background: #391c26; font-weight: 700; overflow-wrap: anywhere; }
+.cpt-assignment-due { display: block; color: #b8d5f4; font-size: .78rem; font-weight: 600; }
+.cpt-assignment-due[data-state="today"] { color: #ff9da8; font-weight: 750; }
+.cpt-assignment-due[data-state="past"] { color: #bac9da; }
+.cpt-calendar-toggle[data-due-today="true"] { border-color: #ff9da8; color: #ffd2d6; }
+.cpt-assignment-dialog input[type="date"] { color-scheme: dark; }
