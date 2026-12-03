@@ -210,12 +210,25 @@
     return row;
   }
 
-  async function writeForm(mode, entry) {
+  async function writeForm(mode, entry, host) {
     if (!db) return report(new Error(messages.unavailable));
     const { data } = await db.auth.getSession();
-    if (mode !== 'edit' && !data.session && !guest) return report(new Error(messages.identity));
+    if (host && !host.isConnected) return;
+    if (mode !== 'edit' && !data.session && !guest) {
+      if (host) host.append(make('p', messages.identity));
+      else report(new Error(messages.identity));
+      return;
+    }
     const labels = { post: 'New post', reply: 'Write a comment', edit: 'Edit ' + (entry?.title ? 'post' : 'comment') };
-    const { box, form } = dialog(labels[mode]);
+    let box;
+    let form;
+    if (host) {
+      form = make('form', '', 'hidden-board-form');
+      form.append(make('h2', labels[mode]));
+      host.append(form);
+    } else {
+      ({ box, form } = dialog(labels[mode]));
+    }
     const title = mode === 'post' || entry?.title
       ? field(form, 'Title', 'input', { required: true, maxLength: 150, value: entry?.title || '' })
       : null;
@@ -229,17 +242,22 @@
       ? field(form, 'Display name (optional)', 'input', { maxLength: 40, placeholder: 'Guest' })
       : null;
     const body = field(form, 'Message', 'textarea', {
-      required: true, rows: mode === 'reply' ? 4 : 7, maxLength: 10000, value: entry?.body || ''
+      required: true, rows: mode === 'edit' ? 7 : 4, maxLength: 10000, value: entry?.body || ''
     });
+    const cancel = host ? button('Clear', () => {
+      form.reset();
+      category.value = categoryId;
+    }) : button('Cancel', () => box.close());
     submit(form, mode === 'edit' ? 'Save changes' : mode === 'post' ? 'Publish' : 'Post comment',
-      button('Cancel', () => box.close()), async () => {
+      cancel, async () => {
         if (!body.value.trim() || (title && !title.value.trim())) throw new Error(messages.invalid);
         try {
           const result = await board(mode, {
             p_id: entry?.id || topic, p_title: title?.value, p_body: body.value,
             p_name: name?.value, p_category: category?.value
           });
-          box.close();
+          box?.close();
+          if (host && !host.isConnected) return;
           if (title && category.value !== categoryId && categoryId) {
             categoryId = category.value;
             postOffset = 0;
@@ -250,12 +268,12 @@
           else await refresh();
         } catch (failure) {
           if (failure.code === 'locked') {
-            box.close();
+            box?.close();
             report(failure);
           } else throw failure;
         }
       });
-    box.showModal();
+    box?.showModal();
   }
 
   async function remove(entry) {
@@ -351,8 +369,10 @@
         make('p', room.title, 'hidden-board-category-title'),
         make('p', room.detail, 'hidden-board-category-detail'));
     }
-    content.replaceChildren(top, ...(room ? [description] : []), button('New post', () => writeForm('post'), true), list,
+    const composer = make('div', '', 'hidden-board-panel');
+    content.replaceChildren(top, ...(room ? [description] : []), composer, list,
       pagination(posts, postOffset, offset => { postOffset = offset; refresh(); }));
+    writeForm('post', null, composer);
   }
 
   function renderTopic({ post, replies }) {
