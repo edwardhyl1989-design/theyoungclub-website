@@ -77,6 +77,7 @@
   let replyOffset = 0;
   let currentRequest = 0;
   let gate;
+  let chat;
 
   async function rpc(name, params) {
     if (!db) throw new Error(messages.unavailable);
@@ -180,6 +181,8 @@
       return await rpc('action_v2', { p_token: token, p_guest: guest, p_action: action, ...params });
     } catch (failure) {
       if (failure.code === 'locked') {
+        chat?.stop();
+        chat = null;
         token = null;
         saveStorage('sessionStorage', tokenKey, null);
         content.hidden = true;
@@ -427,6 +430,16 @@
       if (reading) renderTopic(data);
       else renderList(data);
       content.hidden = false;
+      chat ??= window.startHiddenBoardChat?.(rpc, token, () => {
+        chat?.stop();
+        chat = null;
+        token = null;
+        saveStorage('sessionStorage', tokenKey, null);
+        content.hidden = true;
+        content.replaceChildren();
+        status.textContent = messages.locked;
+        unlock();
+      });
       status.textContent = '';
     } catch (failure) {
       if (request !== currentRequest) return;
