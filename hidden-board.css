@@ -242,3 +242,24 @@ body.hidden-board-page { background: #000; color: #f2f4f7; min-height: 100vh; }
     --gym-scene-position: 82%;
   }
 }
+
+.hidden-board-gym-deadlift { display: none; }
+@media (min-width: 1280px) {
+  .hidden-board-page { --gym-right-upper-height: min(52vh, 426px); }
+  .hidden-board-page:has(#hidden-board-content:not([hidden]))::after {
+    height: var(--gym-right-upper-height);
+  }
+  .hidden-board-page:has(#hidden-board-content:not([hidden])) .hidden-board-gym-deadlift {
+    display: block;
+    position: fixed;
+    inset-block-start: var(--gym-right-upper-height);
+    inset-inline-end: 0;
+    width: var(--gym-rail-width);
+    height: min(48vh, 394px);
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, #000, transparent 14%, transparent 74%, #000),
+      linear-gradient(to left, transparent 65%, #000),
+      url("media/hidden-board/gym-deadlift.webp") 47% 59% / cover no-repeat;
+  }
+}
