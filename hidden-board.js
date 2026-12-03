@@ -214,6 +214,48 @@
     return row;
   }
 
+  function postPagination(posts) {
+    const current = Math.floor(postOffset / 20) + 1;
+    const count = categoryStats?.[categoryId || 'all']?.count ?? 0;
+    const hasMore = posts.length > 20;
+    const total = Math.max(current + Number(hasMore), Math.ceil(count / 20));
+    const nav = make('nav', '', 'hidden-board-actions hidden-board-pagination hidden-board-post-pages');
+    nav.setAttribute('aria-label', 'Post pages');
+
+    const move = page => {
+      postOffset = (page - 1) * 20;
+      refresh(true);
+    };
+    const previous = button('Previous', () => move(current - 1));
+    previous.disabled = current === 1;
+    nav.append(previous);
+
+    const pages = [...new Set([1, current - 1, current, current + 1, total])]
+      .filter(page => page >= 1 && page <= total).sort((a, b) => a - b);
+    let last = 0;
+    for (const page of pages) {
+      if (page > last + 1) {
+        const gap = make('span', '…');
+        gap.setAttribute('aria-hidden', 'true');
+        nav.append(gap);
+      }
+      const control = button(String(page), () => move(page), page === current);
+      control.setAttribute('aria-label', 'Page ' + page);
+      if (page === current) {
+        control.setAttribute('aria-current', 'page');
+        control.disabled = true;
+      }
+      nav.append(control);
+      last = page;
+    }
+
+    const next = button('Next', () => move(current + 1));
+    next.disabled = !hasMore;
+    nav.append(next);
+    nav.hidden = posts.length === 0 && current === 1;
+    return nav;
+  }
+
   async function writeForm(mode, entry, host) {
     if (!db) return report(new Error(messages.unavailable));
     const { data } = await db.auth.getSession();
@@ -364,6 +406,8 @@
 
   function renderList(posts) {
     const list = make('div', '', 'hidden-board-panel');
+    list.id = 'hidden-board-post-list';
+    list.tabIndex = -1;
     if (!posts.length) list.append(make('p', 'No posts in this category yet.'));
     for (const post of posts.slice(0, 20)) {
       const row = make('button', '', 'hidden-board-row');
@@ -403,7 +447,7 @@
     toggle.setAttribute('aria-controls', composer.id);
     toggle.setAttribute('aria-expanded', 'false');
     content.replaceChildren(top, ...(room ? [description] : []), toggle, composer, list,
-      pagination(posts, postOffset, offset => { postOffset = offset; refresh(); }));
+      postPagination(posts));
   }
 
   function renderTopic({ post, replies }) {
@@ -413,7 +457,7 @@
       pagination(replies, replyOffset, offset => { replyOffset = offset; refresh(); }));
   }
 
-  async function refresh() {
+  async function refresh(scrollToPosts = false) {
     const request = ++currentRequest;
     const reading = topic;
     status.textContent = 'Loading…';
@@ -427,9 +471,19 @@
       ]);
       if (request !== currentRequest) return;
       if (stats) categoryStats = stats;
+      if (!reading && !data.length && postOffset > 0) {
+        const count = stats?.[categoryId || 'all']?.count ?? 0;
+        postOffset = count ? Math.min(postOffset - 20, (Math.ceil(count / 20) - 1) * 20) : 0;
+        return refresh(scrollToPosts);
+      }
       if (reading) renderTopic(data);
       else renderList(data);
       content.hidden = false;
+      if (scrollToPosts && !reading) {
+        const list = document.querySelector('#hidden-board-post-list');
+        list.focus({ preventScroll: true });
+        list.scrollIntoView({ block: 'start' });
+      }
       chat ??= window.startHiddenBoardChat?.(rpc, token, () => {
         chat?.stop();
         chat = null;

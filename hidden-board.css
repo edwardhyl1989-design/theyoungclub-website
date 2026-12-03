@@ -281,3 +281,7 @@ body.hidden-board-page { background: #000; color: #f2f4f7; min-height: 100vh; }
 @media (prefers-reduced-motion: reduce) {
   .hidden-board-category-new { animation: none; }
 }
+
+.hidden-board-post-pages { justify-content: center; }
+.hidden-board-post-pages .hidden-board-button[aria-current="page"] { opacity: 1; }
+#hidden-board-post-list { scroll-margin-top: 20px; }
