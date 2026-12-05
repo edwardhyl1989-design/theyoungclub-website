@@ -1,3 +1,21 @@
+/* Site audience routing. This never detects or restricts the language of text. */
+(()=>{'use strict';
+const page=(location.pathname.split('/').filter(Boolean).pop()||'index.html').replace(/\.html$/,'');
+const query=new URLSearchParams(location.search);
+let locale=query.get('site')==='ko'||page==='community-ko'||page==='blog'?'ko':'en';
+const home=page==='index';
+const routes=new Set(['index','the-club','jobs','pta-news','shop','profile','community-explore','auth','blog']);
+function pathFor(raw){try{const u=new URL(raw,location.href);if(u.origin!==location.origin)return null;let p=(u.pathname.split('/').filter(Boolean).pop()||'index').replace(/\.html$/,'');if(p==='community'){u.pathname=u.pathname.replace(/community(?:\.html)?\/?$/,'community-'+locale+'.html');return u;}if(p==='auth'){const next=u.searchParams.get('next');if(next){const n=pathFor(next);if(n)u.searchParams.set('next',n.pathname.replace(/^\//,'')+n.search+n.hash);} }if(routes.has(p)){if(locale==='ko')u.searchParams.set('site','ko');else u.searchParams.delete('site');return u;}return null;}catch{return null;}}
+function paint(){
+for(const a of document.querySelectorAll('a[href]:not([data-tyc-site-flag])')){const u=pathFor(a.getAttribute('href'));if(!u)continue;const original=a.getAttribute('href');if(original.startsWith('#'))continue;const next=u.pathname+u.search+u.hash;if(a.getAttribute('href')!==next)a.setAttribute('href',next);
+if(locale==='en'&&/(?:^|\/)blog\.html$/.test(u.pathname)&&a.closest('header,nav,[data-account-menu]'))a.style.display='none';}
+for(const el of document.querySelectorAll('[data-account-header][data-next]')){const u=pathFor(el.dataset.next);if(u)el.dataset.next=u.pathname.replace(/^\//,'')+u.search+u.hash;}
+if(home){const brand=document.querySelector('.p-brand,.tyc-header-brand');if(brand&&!document.getElementById('tyc-site-flags')){const group=document.createElement('span');group.id='tyc-site-flags';group.setAttribute('aria-label','Choose community site');for(const [lang,flag,label] of [['en','🇺🇸','English site'],['ko','🇰🇷','Korean site']]){const a=document.createElement('a');a.dataset.tycSiteFlag=lang;a.href=lang==='en'?'/index.html':'/index.html?site=ko';a.textContent=flag;a.setAttribute('aria-label',label);a.title=label;if(lang===locale)a.setAttribute('aria-current','page');group.append(a);}brand.after(group);}}
+}
+const style=document.createElement('style');style.textContent='#tyc-site-flags{display:inline-flex;gap:5px;align-items:center;flex:none;margin-inline:5px}#tyc-site-flags a{display:inline-flex;align-items:center;justify-content:center;font-size:20px;line-height:1;padding:4px;border-radius:5px;text-decoration:none}#tyc-site-flags a[aria-current=page]{outline:1px solid #78927f;background:#9bae9b30}@media(max-width:560px){#tyc-site-flags{gap:2px;margin-inline:2px}#tyc-site-flags a{font-size:16px;padding:3px}}';document.head.append(style);
+paint();let pending=false;new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;paint()})}}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]:not([data-tyc-site-flag])');if(a){const u=pathFor(a.getAttribute('href'));if(u&&!a.getAttribute('href').startsWith('#'))a.href=u.href;}},true);
+})();
 /* Shared, stable My Account dropdown: show all authorized links at once. */
 (()=>{'use strict';
  const root=document.querySelector('[data-account-header]');
@@ -658,5 +676,5 @@ a[data-tyc-community-toggle][aria-expanded="true"] .tyc-community-chevron{transf
   document.addEventListener('focusin',e=>{if(active&&!active.contains(e.target)&&!menu.contains(e.target))close();});
   window.addEventListener('resize',position);window.addEventListener('scroll',position,true);window.addEventListener('pageshow',()=>close());
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initCommunityDropdown,{once:true});else initCommunityDropdown();
+ // Archived legacy community dropdown; direct language-specific navigation is now used.
 })();
