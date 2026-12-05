@@ -1,3 +1,21 @@
+/* Site audience routing. This never detects or restricts the language of text. */
+(()=>{'use strict';
+const page=(location.pathname.split('/').filter(Boolean).pop()||'index.html').replace(/\.html$/,'');
+const query=new URLSearchParams(location.search);
+let locale=query.get('site')==='ko'||page==='community-ko'||page==='blog'?'ko':'en';
+const home=page==='index';
+const routes=new Set(['index','the-club','jobs','pta-news','shop','profile','community-explore','auth','blog']);
+function pathFor(raw){try{const u=new URL(raw,location.href);if(u.origin!==location.origin)return null;let p=(u.pathname.split('/').filter(Boolean).pop()||'index').replace(/\.html$/,'');if(p==='community'){u.pathname=u.pathname.replace(/community(?:\.html)?\/?$/,'community-'+locale+'.html');return u;}if(p==='auth'){const next=u.searchParams.get('next');if(next){const n=pathFor(next);if(n)u.searchParams.set('next',n.pathname.replace(/^\//,'')+n.search+n.hash);} }if(routes.has(p)){if(locale==='ko')u.searchParams.set('site','ko');else u.searchParams.delete('site');return u;}return null;}catch{return null;}}
+function paint(){
+for(const a of document.querySelectorAll('a[href]:not([data-tyc-site-flag])')){const u=pathFor(a.getAttribute('href'));if(!u)continue;const original=a.getAttribute('href');if(original.startsWith('#'))continue;const next=u.pathname+u.search+u.hash;if(a.getAttribute('href')!==next)a.setAttribute('href',next);
+if(locale==='en'&&/(?:^|\/)blog\.html$/.test(u.pathname)&&a.closest('header,nav,[data-account-menu]'))a.style.display='none';}
+for(const el of document.querySelectorAll('[data-account-header][data-next]')){const u=pathFor(el.dataset.next);if(u)el.dataset.next=u.pathname.replace(/^\//,'')+u.search+u.hash;}
+if(home){const brand=document.querySelector('.p-brand,.tyc-header-brand');if(brand&&!document.getElementById('tyc-site-flags')){const group=document.createElement('span');group.id='tyc-site-flags';group.setAttribute('aria-label','Choose community site');for(const [lang,flag,label] of [['en','🇺🇸','English site'],['ko','🇰🇷','Korean site']]){const a=document.createElement('a');a.dataset.tycSiteFlag=lang;a.href=lang==='en'?'/index.html':'/index.html?site=ko';a.textContent=flag;a.setAttribute('aria-label',label);a.title=label;if(lang===locale)a.setAttribute('aria-current','page');group.append(a);}brand.after(group);}}
+}
+const style=document.createElement('style');style.textContent='#tyc-site-flags{display:inline-flex;gap:5px;align-items:center;flex:none;margin-inline:5px}#tyc-site-flags a{display:inline-flex;align-items:center;justify-content:center;font-size:20px;line-height:1;padding:4px;border-radius:5px;text-decoration:none}#tyc-site-flags a[aria-current=page]{outline:1px solid #78927f;background:#9bae9b30}@media(max-width:560px){#tyc-site-flags{gap:2px;margin-inline:2px}#tyc-site-flags a{font-size:16px;padding:3px}}';document.head.append(style);
+paint();let pending=false;new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;paint()})}}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]:not([data-tyc-site-flag])');if(a){const u=pathFor(a.getAttribute('href'));if(u&&!a.getAttribute('href').startsWith('#'))a.href=u.href;}},true);
+})();
 /* Shared, stable My Account dropdown: show all authorized links at once. */
 (()=>{'use strict';
  const root=document.querySelector('[data-account-header]');
@@ -466,15 +484,17 @@ const links=[...document.querySelectorAll('.tyc-header-nav > a, .public-topbar n
 const routes={'index.html':'home','blog.html':'blog','community.html':'community','community-ko.html':'community_ko','community-en.html':'community_en','pta-news.html':'news','jobs.html':'jobs','shop.html':'shop','the-club.html':'club'};
 let stamps={home:null}, seen={}, account=null, seenDb=null, authVersion=0, ready=false;
 const currentPath=location.pathname.split('/').filter(Boolean).pop()||'index.html';
-const currentSection=routes[currentPath.includes('.')?currentPath:currentPath+'.html'];
+const audience=new URLSearchParams(location.search).get('site')==='ko'||/community-ko|blog/.test(currentPath)?'ko':'en';
+function audienceSection(k){return ['jobs','club','community'].includes(k)?k+'_'+audience:k;}
+const currentSection=audienceSection(routes[currentPath.includes('.')?currentPath:currentPath+'.html']);
 let openedAt=Date.now();
-const guestSections=new Set(['home','news','club']);
+const guestSections=new Set(['home','news','club_en','club_ko']);
 const guestKey='tyc-nav-seen:guest';
 function mergeSeen(section,value){const t=Date.parse(value);if(Number.isFinite(t))seen[section]=Math.max(seen[section]||0,t);}
 function seenKey(){return account?'tyc-nav-seen:'+account:guestKey;}
 function readCache(){try{const saved=JSON.parse(localStorage.getItem(seenKey())||'{}')||{};for(const [k,v] of Object.entries(saved))if(Number.isFinite(v))seen[k]=Math.max(seen[k]||0,v);}catch{}}
 function cacheSeen(){readCache();try{localStorage.setItem(seenKey(),JSON.stringify(seen));}catch{}}
-function sectionFor(href){try{const u=new URL(href,location.href);if(u.origin!==location.origin)return null;const p=u.pathname.split('/').filter(Boolean).pop()||'index.html';return routes[p.includes('.')?p:p+'.html'];}catch{return null;}}
+function sectionFor(href){try{const u=new URL(href,location.href);if(u.origin!==location.origin)return null;const p=u.pathname.split('/').filter(Boolean).pop()||'index.html';return audienceSection(routes[p.includes('.')?p:p+'.html']);}catch{return null;}}
 function markLocal(section,at){if(!section||section==='shop'||(!account&&!guestSections.has(section)))return;seen[section]=Math.max(seen[section]||0,at);cacheSeen();paint();}
 
 async function markCurrent(){
@@ -538,7 +558,7 @@ function paint(){
  for(const a of links){
   const url=new URL(a.href,location.href);if(url.origin!==location.origin)continue;
   let p=url.pathname.split('/').filter(Boolean).pop()||'index.html';if(!p.includes('.'))p+='.html';
-  const k=routes[p];if(!k)continue;
+  const k=audienceSection(routes[p]);if(!k)continue;
   const communityPending=['community_ko','community_en'].filter(key=>Date.parse(stamps[key])>(seen[key]||0));const t=k==='community'&&('community_ko' in stamps||'community_en' in stamps)?Math.max(...communityPending.map(key=>Date.parse(stamps[key]))):Date.parse(stamps[k]),age=now-t,updated=k==='home'||k==='news';
   const show=k==='shop'||(k==='community'&&('community_ko' in stamps||'community_en' in stamps)?(languagePending('community_ko')||languagePending('community_en')):(ready&&Number.isFinite(t)&&age>=0&&((!account&&!guestSections.has(k))||t>(seen[k]||0))&&(updated||age<newBadgeDuration)));
   let b=a.querySelector('.tyc-nav-bubble');
@@ -658,5 +678,5 @@ a[data-tyc-community-toggle][aria-expanded="true"] .tyc-community-chevron{transf
   document.addEventListener('focusin',e=>{if(active&&!active.contains(e.target)&&!menu.contains(e.target))close();});
   window.addEventListener('resize',position);window.addEventListener('scroll',position,true);window.addEventListener('pageshow',()=>close());
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initCommunityDropdown,{once:true});else initCommunityDropdown();
+ // Archived legacy community dropdown; direct language-specific navigation is now used.
 })();
