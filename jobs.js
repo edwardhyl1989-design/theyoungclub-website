@@ -102,16 +102,16 @@ function getBody(){
  };
 }
 function validateJob(j){
- if(!j.title || !j.company || !j.location || j.description.length<20 || !j.employment_type)return '필수 정보를 입력하고 상세 설명을 최소 20자 작성해 주세요.';
- if(!j.apply_email && !j.apply_url)return '지원 이메일 또는 지원 링크 중 하나를 입력해 주세요.';
+ if(!j.title || !j.company || !j.location || j.description.length<20 || !j.employment_type)return (siteLocale==='ko'?'필수 정보를 입력하고 상세 설명을 최소 20자 작성해 주세요.':"Complete all required fields and enter at least 20 characters in the description.");
+ if(!j.apply_email && !j.apply_url)return (siteLocale==='ko'?'지원 이메일 또는 지원 링크 중 하나를 입력해 주세요.':"Enter either an application email or application link.");
  if(j.pay_min!==null&&(!Number.isFinite(j.pay_min)||j.pay_min<0))return 'Minimum pay must be zero or greater.';
  if(j.pay_max!==null&&(!Number.isFinite(j.pay_max)||j.pay_max<0))return 'Maximum pay must be zero or greater.';
  if(j.pay_min!==null&&j.pay_max!==null&&j.pay_min>j.pay_max)return 'Maximum pay must be greater than minimum pay.';
  if((j.pay_min!==null||j.pay_max!==null)&&!j.pay_unit)return 'Select a unit for structured pay.';
  if(j.expires_at&&j.expires_at<localDay())return 'Closing date cannot be in the past.';
  if(selectedLogo&&(!allowedLogos[selectedLogo.type]||selectedLogo.size===0||selectedLogo.size>2097152))return 'Logo must be JPG, PNG, or WebP under 2MB.';
- if(j.apply_email && !cleanEmail(j.apply_email))return '올바른 지원 이메일 주소를 입력해 주세요.';
- if(j.apply_url && !cleanExternal(j.apply_url))return '지원 링크는 https:// 주소만 사용할 수 있어요.';
+ if(j.apply_email && !cleanEmail(j.apply_email))return (siteLocale==='ko'?'올바른 지원 이메일 주소를 입력해 주세요.':"Enter a valid application email address.");
+ if(j.apply_url && !cleanExternal(j.apply_url))return (siteLocale==='ko'?'지원 링크는 https:// 주소만 사용할 수 있어요.':"Application links must use HTTPS.");
  return null;
 }
 
@@ -227,10 +227,10 @@ function renderCards(){
   const empty=node('div','career-empty');
   empty.append(node('strong','career-empty-title',publicJobs.length?'No matching opportunities':'No approved openings right now'));
   empty.append(node('p','career-empty-description',publicJobs.length?
-    'Try a different role, location, or fewer filters. / 검색 조건을 조금 넓혀보세요.':
-    'New opportunities will appear here once approved. / 승인된 공고가 등록되면 이곳에 표시됩니다.'));
+    (siteLocale==='ko'?'Try a different role, location, or fewer filters. / 검색 조건을 조금 넓혀보세요.':"Try a different role, location, or fewer filters."):
+    (siteLocale==='ko'?'New opportunities will appear here once approved. / 승인된 공고가 등록되면 이곳에 표시됩니다.':"New opportunities will appear here once approved.")));
   if(publicJobs.length){
-   const clear=btn('Clear filters / 필터 초기화',()=>$('jobClearFilters').click(),'secondary');
+   const clear=btn((siteLocale==='ko'?'Clear filters / 필터 초기화':"Clear filters"),()=>$('jobClearFilters').click(),'secondary');
    clear.classList.add('career-empty-clear');
    empty.append(clear);
   }
@@ -393,15 +393,15 @@ function showLogoPreview(path=''){
   const img=node('img');img.src=logoUrl(path);img.alt='Company logo';slot.append(img);
  }else slot.textContent='No logo selected';
 }
-function renderMine(){const root=$('myJobs');root.replaceChildren();if(!mine.length){root.append(node('p','muted','아직 등록한 공고가 없습니다.'));return;}
- mine.forEach(p=>{const row=node('div','rowjob');const info=node('div');info.append(node('strong','',p.title),node('div','small',`${p.company} · ${p.location}`),node('div','status '+p.status,(p.expires_at&&p.expires_at<new Date().toLocaleDateString('en-CA'))?'Expired / Edit to renew':(({pending:'Pending review',approved:'Approved / Public',rejected:'Needs changes'})[p.status]||p.status)));appendJobLanguageBadges(info.firstElementChild,p);if(p.status==='rejected'&&p.rejection_reason)info.append(node('p','small','반려 사유: '+p.rejection_reason));row.append(info,btn('Edit',()=>openJob(p)));root.append(row);});}
+function renderMine(){const root=$('myJobs');root.replaceChildren();if(!mine.length){root.append(node('p','muted',(siteLocale==='ko'?'아직 등록한 공고가 없습니다.':"You have not submitted any jobs yet.")));return;}
+ mine.forEach(p=>{const row=node('div','rowjob');const info=node('div');info.append(node('strong','',p.title),node('div','small',`${p.company} · ${p.location}`),node('div','status '+p.status,(p.expires_at&&p.expires_at<new Date().toLocaleDateString('en-CA'))?'Expired / Edit to renew':(({pending:'Pending review',approved:'Approved / Public',rejected:'Needs changes'})[p.status]||p.status)));appendJobLanguageBadges(info.firstElementChild,p);if(p.status==='rejected'&&p.rejection_reason)info.append(node('p','small',(siteLocale==='ko'?'반려 사유: ':"Rejection reason: ")+p.rejection_reason));row.append(info,btn('Edit',()=>openJob(p)));root.append(row);});}
 function renderPending(){const root=$('pendingJobs');root.replaceChildren();if(!pending.length){root.append(node('p','muted','No job postings to manage.'));return;}
  pending.forEach(p=>{const c=node('article','card');c.append(node('p','eyebrow',`${p.status||'pending'} · ${p.employment_type} · ${fmtDate(p.created_at)}`),node('h3','',p.title),node('div','subline',`${p.company} · ${p.location} · ${listedPay(p)}`),node('p','description',p.description));appendJobLanguageBadges(c.querySelector('h3'),p);const actions=node('div','card-actions');actions.append(btn('Edit',()=>openJob(p)));if(p.status==='pending')actions.append(btn('Approve',()=>moderate(p.id,'approved'),'primary'),btn('Reject',()=>moderate(p.id,'rejected')));c.append(actions);root.append(c);});}
-async function loadPublic(){if(!db)return;const {data,error}=await db.from('job_postings').select('id,owner_id,title,company,location,employment_type,compensation,description,apply_email,apply_url,created_at,published_at,role_type,work_setting,pay_min,pay_max,pay_unit,expires_at,logo_path,korean_speaking,english_speaking,chinese_speaking,japanese_speaking,spanish_speaking').eq('site_language',siteLocale).eq('status','approved').or('expires_at.is.null,expires_at.gte.'+new Date().toLocaleDateString('en-CA')).order('published_at',{ascending:false});if(error){$('publicJobs').replaceChildren(node('p','muted','공고를 불러올 수 없습니다: '+error.message));return;}publicJobs=data||[];jobNicknames=new Map();const owners=[...new Set(publicJobs.map(j=>j.owner_id).filter(Boolean))];for(let i=0;i<owners.length;i+=100){const {data:profiles,error:profileError}=await db.from('club_profiles').select('user_id,nickname').in('user_id',owners.slice(i,i+100));if(profileError){console.warn('Unable to load job nicknames',profileError);continue;}for(const profile of profiles||[]){if(profile.nickname?.trim())jobNicknames.set(profile.user_id,profile.nickname.trim());}}renderCards();if(window.TYC_Views){const map=await window.TYC_Views.counts('job',publicJobs.map(j=>j.id));jobViewMap=map;document.querySelectorAll('#publicJobs [data-view-id]').forEach(el=>{const n=map.get(el.dataset.viewId);if(n!==undefined)paintJobViews(el,n)});}}
+async function loadPublic(){if(!db)return;const {data,error}=await db.from('job_postings').select('id,owner_id,title,company,location,employment_type,compensation,description,apply_email,apply_url,created_at,published_at,role_type,work_setting,pay_min,pay_max,pay_unit,expires_at,logo_path,korean_speaking,english_speaking,chinese_speaking,japanese_speaking,spanish_speaking').eq('site_language',siteLocale).eq('status','approved').or('expires_at.is.null,expires_at.gte.'+new Date().toLocaleDateString('en-CA')).order('published_at',{ascending:false});if(error){$('publicJobs').replaceChildren(node('p','muted',(siteLocale==='ko'?'공고를 불러올 수 없습니다: ':"Unable to load jobs: ")+error.message));return;}publicJobs=data||[];jobNicknames=new Map();const owners=[...new Set(publicJobs.map(j=>j.owner_id).filter(Boolean))];for(let i=0;i<owners.length;i+=100){const {data:profiles,error:profileError}=await db.from('club_profiles').select('user_id,nickname').in('user_id',owners.slice(i,i+100));if(profileError){console.warn('Unable to load job nicknames',profileError);continue;}for(const profile of profiles||[]){if(profile.nickname?.trim())jobNicknames.set(profile.user_id,profile.nickname.trim());}}renderCards();if(window.TYC_Views){const map=await window.TYC_Views.counts('job',publicJobs.map(j=>j.id));jobViewMap=map;document.querySelectorAll('#publicJobs [data-view-id]').forEach(el=>{const n=map.get(el.dataset.viewId);if(n!==undefined)paintJobViews(el,n)});}}
 async function loadMine(){if(!db||!user)return;const {data,error}=await db.from('job_postings').select('*').eq('owner_id',user.id).order('created_at',{ascending:false});if(error){$('myJobs').replaceChildren(node('p','muted',error.message));return;}mine=data||[];renderMine();}
 async function loadPending(){if(!db||!isAdmin)return;const {data,error}=await db.from('job_postings').select('*').order('created_at',{ascending:false});if(error){$('pendingJobs').replaceChildren(node('p','muted',error.message));return;}pending=data||[];renderPending();}
-async function moderate(id,status){if(!user||!isAdmin)return;let reason=null;if(status==='rejected'){reason=prompt('Optional: reason for rejection / 반려 사유')||null;}
- const {error}=await db.from('job_postings').update({status,rejection_reason:reason}).eq('id',id);if(error){alert('처리 실패: '+error.message);return;}await Promise.all([loadPublic(),loadPending(),loadMine()]);}
+async function moderate(id,status){if(!user||!isAdmin)return;let reason=null;if(status==='rejected'){reason=prompt((siteLocale==='ko'?'Optional: reason for rejection / 반려 사유':"Optional: reason for rejection"))||null;}
+ const {error}=await db.from('job_postings').update({status,rejection_reason:reason}).eq('id',id);if(error){alert((siteLocale==='ko'?'처리 실패: ':"Unable to complete the action: ")+error.message);return;}await Promise.all([loadPublic(),loadPending(),loadMine()]);}
 let jobSaving=false,jobOutsideDown=false;
 function setJobSaving(value){jobSaving=value;for(const id of ['saveJobTopBtn','cancelJobTopBtn','jobDiscardSubmit','jobDiscardCancel']){const b=$(id);if(b)b.disabled=value;}const form=$('jobForm');form.setAttribute('aria-busy',String(value));}
 function askJobDiscard(){if(jobSaving||!$('jobDialog').open||$('jobDiscardDialog').open)return;$('jobDiscardDialog').showModal();$('jobKeepEditing').focus();}
@@ -461,12 +461,12 @@ async function onSession(session){user=session?.user||null;isAdmin=false;
  setText('identity',user?`Signed in: ${user.email}${isAdmin?' · Administrator':''}`:'No login is required to browse published job postings.');
  if(user){await loadMine();await loadSaves();if(isAdmin)await loadPending();}else{mine=[];pending=[];savedJobs.clear();renderCards();}
 }
-async function doAuth(mode){if(!db)return;const email=$('authEmail').value.trim(),password=$('authPassword').value;setText('authMessage','');if(!email||!password){setText('authMessage','이메일과 비밀번호를 입력해 주세요.',true);return;}
+async function doAuth(mode){if(!db)return;const email=$('authEmail').value.trim(),password=$('authPassword').value;setText('authMessage','');if(!email||!password){setText('authMessage',(siteLocale==='ko'?'이메일과 비밀번호를 입력해 주세요.':"Enter your email and password."),true);return;}
  const {data,error}=mode==='signup'?await db.auth.signUp({email,password,options:{emailRedirectTo:new URL('jobs.html',location.href).href}}):await db.auth.signInWithPassword({email,password});
  if(error){setText('authMessage',error.message,true);return;}
- if(mode==='signup'&&!data.session){setText('authMessage','가입 확인 이메일을 확인해 주세요. 확인 후 로그인할 수 있습니다.');return;}
+ if(mode==='signup'&&!data.session){setText('authMessage',(siteLocale==='ko'?'가입 확인 이메일을 확인해 주세요. 확인 후 로그인할 수 있습니다.':"Check your verification email before logging in."));return;}
  $('authDialog').close();await onSession(data.session);}
-async function passwordReset(){const email=$('authEmail').value.trim();if(!email){setText('authMessage','먼저 이메일을 입력해 주세요.',true);return;}const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:new URL('jobs.html',location.href).href});setText('authMessage',error?error.message:'비밀번호 재설정 이메일을 확인해 주세요.',!!error);}
+async function passwordReset(){const email=$('authEmail').value.trim();if(!email){setText('authMessage',(siteLocale==='ko'?'먼저 이메일을 입력해 주세요.':"Enter your email address first."),true);return;}const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:new URL('jobs.html',location.href).href});setText('authMessage',error?error.message:(siteLocale==='ko'?'비밀번호 재설정 이메일을 확인해 주세요.':"Check your email for password reset instructions."),!!error);}
 async function init(){
  setupMobileFilters();
  ['jobSearch','jobLocation'].forEach(id=>$(id).addEventListener('input',renderCards));
@@ -482,10 +482,10 @@ async function init(){
  $('newJobBtn').addEventListener('click',()=>openJob());$('jobSidebarPost')?.addEventListener('click',()=>{if(!$('newJobBtn').disabled)$('newJobBtn').click()});$('jobSearchSubmit')?.addEventListener('click',renderCards);setupJobComposerActions();
  $('jobForm').addEventListener('submit',saveJob);$('authForm').addEventListener('submit',e=>{e.preventDefault();doAuth('login');});$('signupSubmit').addEventListener('click',()=>doAuth('signup'));
  $('resetPassword').addEventListener('click',passwordReset);$('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();await onSession(null);});
- if(!configOk||!window.supabase?.createClient){show('setupNotice',true);$('publicJobs').replaceChildren(node('p','muted','회원 게시판을 연결하려면 Supabase 설정이 필요합니다.'));$('authBtn').disabled=true;$('newJobBtn').disabled=true;return;}
+ if(!configOk||!window.supabase?.createClient){show('setupNotice',true);$('publicJobs').replaceChildren(node('p','muted',(siteLocale==='ko'?'회원 게시판을 연결하려면 Supabase 설정이 필요합니다.':"The job board service is not configured. Contact the administrator.")));$('authBtn').disabled=true;$('newJobBtn').disabled=true;return;}
  db=window.supabase.createClient(window.TYC_SUPABASE_URL,window.TYC_SUPABASE_PUBLISHABLE_KEY);
  const {data:{session}}=await db.auth.getSession();await onSession(session);await loadPublic();
  db.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){setTimeout(async()=>{const password=prompt('Enter a new password (at least 6 characters)');if(password){const {error}=await db.auth.updateUser({password});alert(error?error.message:'Password updated.');}},0);}else if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='TOKEN_REFRESHED'){setTimeout(()=>onSession(session),0);}});
 }
-init().catch(err=>{show('setupNotice',true);$('setupNotice').textContent='설정 확인 필요: '+err.message;});
+init().catch(err=>{show('setupNotice',true);$('setupNotice').textContent=(siteLocale==='ko'?'설정 확인 필요: ':"Configuration required: ")+err.message;});
 })();
