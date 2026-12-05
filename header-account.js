@@ -484,15 +484,17 @@ const links=[...document.querySelectorAll('.tyc-header-nav > a, .public-topbar n
 const routes={'index.html':'home','blog.html':'blog','community.html':'community','community-ko.html':'community_ko','community-en.html':'community_en','pta-news.html':'news','jobs.html':'jobs','shop.html':'shop','the-club.html':'club'};
 let stamps={home:null}, seen={}, account=null, seenDb=null, authVersion=0, ready=false;
 const currentPath=location.pathname.split('/').filter(Boolean).pop()||'index.html';
-const currentSection=routes[currentPath.includes('.')?currentPath:currentPath+'.html'];
+const audience=new URLSearchParams(location.search).get('site')==='ko'||/community-ko|blog/.test(currentPath)?'ko':'en';
+function audienceSection(k){return ['jobs','club','community'].includes(k)?k+'_'+audience:k;}
+const currentSection=audienceSection(routes[currentPath.includes('.')?currentPath:currentPath+'.html']);
 let openedAt=Date.now();
-const guestSections=new Set(['home','news','club']);
+const guestSections=new Set(['home','news','club_en','club_ko']);
 const guestKey='tyc-nav-seen:guest';
 function mergeSeen(section,value){const t=Date.parse(value);if(Number.isFinite(t))seen[section]=Math.max(seen[section]||0,t);}
 function seenKey(){return account?'tyc-nav-seen:'+account:guestKey;}
 function readCache(){try{const saved=JSON.parse(localStorage.getItem(seenKey())||'{}')||{};for(const [k,v] of Object.entries(saved))if(Number.isFinite(v))seen[k]=Math.max(seen[k]||0,v);}catch{}}
 function cacheSeen(){readCache();try{localStorage.setItem(seenKey(),JSON.stringify(seen));}catch{}}
-function sectionFor(href){try{const u=new URL(href,location.href);if(u.origin!==location.origin)return null;const p=u.pathname.split('/').filter(Boolean).pop()||'index.html';return routes[p.includes('.')?p:p+'.html'];}catch{return null;}}
+function sectionFor(href){try{const u=new URL(href,location.href);if(u.origin!==location.origin)return null;const p=u.pathname.split('/').filter(Boolean).pop()||'index.html';return audienceSection(routes[p.includes('.')?p:p+'.html']);}catch{return null;}}
 function markLocal(section,at){if(!section||section==='shop'||(!account&&!guestSections.has(section)))return;seen[section]=Math.max(seen[section]||0,at);cacheSeen();paint();}
 
 async function markCurrent(){
@@ -556,7 +558,7 @@ function paint(){
  for(const a of links){
   const url=new URL(a.href,location.href);if(url.origin!==location.origin)continue;
   let p=url.pathname.split('/').filter(Boolean).pop()||'index.html';if(!p.includes('.'))p+='.html';
-  const k=routes[p];if(!k)continue;
+  const k=audienceSection(routes[p]);if(!k)continue;
   const communityPending=['community_ko','community_en'].filter(key=>Date.parse(stamps[key])>(seen[key]||0));const t=k==='community'&&('community_ko' in stamps||'community_en' in stamps)?Math.max(...communityPending.map(key=>Date.parse(stamps[key]))):Date.parse(stamps[k]),age=now-t,updated=k==='home'||k==='news';
   const show=k==='shop'||(k==='community'&&('community_ko' in stamps||'community_en' in stamps)?(languagePending('community_ko')||languagePending('community_en')):(ready&&Number.isFinite(t)&&age>=0&&((!account&&!guestSections.has(k))||t>(seen[k]||0))&&(updated||age<newBadgeDuration)));
   let b=a.querySelector('.tyc-nav-bubble');
