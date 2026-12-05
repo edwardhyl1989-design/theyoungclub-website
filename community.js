@@ -410,12 +410,23 @@ function mountStudyPicker(category,initial={}){
 }
 const careerCategories=["PTA Career / OP","PTA Career / IP","PTA Career / HH","PTA Career / SNF","PTA Career / Travel"];
 const isCareerChild=v=>careerCategories.includes(v);
+let composeCareerPicker;
+function mountCareerPicker(category,initial=''){
+ const label=make('label','','Settings'),select=make('select');
+ select.setAttribute('aria-label','Settings');
+ for(const v of ['',...careerCategories]){const opt=make('option','',v?v.split(' / ')[1]:'General / All');opt.value=v;select.append(opt);}
+ label.append(select);category.closest('label').insertAdjacentElement('afterend',label);
+ function sync(){const active=category.value==='PTA Career';label.hidden=!active;label.style.display=active?'':'none';select.disabled=!active;if(!active)select.value='';}
+ if(isCareerChild(initial))select.value=initial;
+ category.addEventListener('change',sync);sync();
+ return {sync,select,value:()=>category.value==='PTA Career'&&select.value?select.value:category.value};
+}
 const categoryMatches=(t,cat)=>!cat||t.category===cat||(cat==='PTA Career'&&isCareerChild(t.category));
 let careerFilterPanel;
 function renderCareerFilters(cat){
  if(!careerFilterPanel){
   const panel=make('section','community-study-panel');panel.setAttribute('aria-label','PTA Career filters');
-  const head=make('div','community-study-heading');head.append(make('strong','','PTA Career'));
+  const head=make('div','community-study-heading');head.append(make('strong','','Settings'));
   const chips=make('div','community-study-subjects');
   for(const v of ['PTA Career',...careerCategories]){
    const b=make('button','community-study-chip',v==='PTA Career'?'All':v.split(' / ')[1]);b.type='button';b.dataset.career=v;
@@ -839,10 +850,10 @@ function editTopic(topic){
   savePrompt.onclick=()=>{if(!saving){discard.close();form.requestSubmit(topSave);}};
   const categoryLabel=make('label','',(EN?"Category":'Category / 카테고리'));
   const category=make('select');
-  for(const name of ['General','PTA Career',...careerCategories,'PT/PTA School','Study Materials','Compensation & Benefits','License & Exam','CEU','Clinical Discussion','Interventions','Resources']){
+  for(const name of ['General','PTA Career','PT/PTA School','Study Materials','Compensation & Benefits','License & Exam','CEU','Clinical Discussion','Interventions','Resources']){
     const option=make('option','',name);option.value=name;category.append(option);
   }
-  category.value=topic.category;categoryLabel.append(category);
+  category.value=isCareerChild(topic.category)?'PTA Career':topic.category;categoryLabel.append(category);
   const examOption=examBadgeSelector(null,topic.is_exam_pass);
   const syncExamOption=()=>{const on=category.value==='License & Exam';examOption.wrap.hidden=!on;if(!on)examOption.box.checked=false;};
   category.onchange=syncExamOption;syncExamOption();
@@ -852,13 +863,13 @@ function editTopic(topic){
   const previewEditor=createPreviewEditor(topic.public_preview_enabled);
   const destination=isAdmin&&topic.is_notice?noticeDestinationControl(topic.community_language):null;
   // The sticky header provides cancel and save; no duplicate footer.
-  const note=make('p','meta');note.setAttribute('role','status');form.append(top,categoryLabel,examOption.wrap,titleLabel);const interventionPicker=mountInterventionPicker(category,titleInput,topic.title);const studyPicker=mountStudyPicker(category,topic);if(destination)form.append(destination.wrap);form.append(bodyLabel,previewEditor.wrap,note);
+  const note=make('p','meta');note.setAttribute('role','status');form.append(top,categoryLabel,examOption.wrap,titleLabel);const interventionPicker=mountInterventionPicker(category,titleInput,topic.title);const studyPicker=mountStudyPicker(category,topic);const careerPicker=mountCareerPicker(category,topic.category);if(destination)form.append(destination.wrap);form.append(bodyLabel,previewEditor.wrap,note);
   form.onsubmit=async e=>{
     e.preventDefault();if(saving||topSave.disabled||!form.reportValidity())return;
     const newTitle=interventionPicker.finalTitle(),newBody=body.value();
     const validation=topicBodyValidation(newTitle,newBody,body);if(validation){note.textContent=validation;note.scrollIntoView({block:'center'});return;}
     saving=true;topSave.disabled=cancel.disabled=true;
-    const patch={category:category.value,title:newTitle,body:newBody,is_exam_pass:category.value==='License & Exam'&&examOption.box.checked,...previewEditor.payload(newBody)};if(destination)patch.community_language=destination.select.value;
+    const patch={category:careerPicker.value(),title:newTitle,body:newBody,is_exam_pass:category.value==='License & Exam'&&examOption.box.checked,...previewEditor.payload(newBody)};if(destination)patch.community_language=destination.select.value;
     let r;
     try{Object.assign(patch,await studyPicker.payload());let query=db.from('pta_topics').update(patch).eq('id',topic.id).eq('is_deleted',false);if(!isAdmin)query=query.eq('author_id',user.id);r=await query.select('id,community_language');}
     catch(err){r={error:err};}
@@ -1154,7 +1165,7 @@ function setComposePublishing(busy){
  for(const id of ['topicTopPost','topicTopCancel','topicDiscardPost','topicDiscardCancel'])$(id).disabled=busy;
 }
 function resetTopicComposer(){
- $('topicForm').reset();composeInterventionPicker?.sync();composeStudyPicker?.reset();show('topicExamPassArea',false);show('compensationHint',false);
+ $('topicForm').reset();composeCareerPicker?.sync();composeInterventionPicker?.sync();composeStudyPicker?.reset();show('topicExamPassArea',false);show('compensationHint',false);
  $('topicSirenBadge').disabled=true;
  if(composeNoticeDestination){composeNoticeDestination.select.value=communityLanguage;if(composeNoticeDuration)composeNoticeDuration.value='permanent';syncComposeNoticeDestination();}
  composeRich?.set('');composeMessage();
@@ -1188,7 +1199,7 @@ const validation=topicBodyValidation(title,body,composeRich);if(validation){comp
 setComposePublishing(true);
 try{
 const previewChoice=$('topicPreviewEnabled').checked;
-const createPayload={community_language:communityLanguage,author_id:user.id,category:$('topicCategory').value,title,body,is_exam_pass:$('topicCategory').value==='License & Exam'&&$('topicExamPass').checked,...publicPreviewPayload(previewChoice,body)};
+const createPayload={community_language:communityLanguage,author_id:user.id,category:composeCareerPicker.value(),title,body,is_exam_pass:$('topicCategory').value==='License & Exam'&&$('topicExamPass').checked,...publicPreviewPayload(previewChoice,body)};
 if(isAdmin){createPayload.is_notice=$('topicIsNotice').checked;createPayload.show_siren_badge=createPayload.is_notice&&$('topicSirenBadge').checked;if(createPayload.is_notice&&composeNoticeDestination){createPayload.community_language=composeNoticeDestination.select.value;createPayload.notice_duration=composeNoticeDuration?.value||'permanent';}}
 Object.assign(createPayload,await composeStudyPicker.payload());
 const r=await db.from('pta_topics').insert(createPayload).select('id,author_id,category,title,body,created_at,is_hidden,is_deleted,edited_at,post_number,community_post_number,is_notice,is_exam_pass,show_siren_badge,public_preview_enabled,public_preview_text,community_language,notice_duration,notice_published_at,notice_expires_at,study_subject,study_type,study_files').single();
@@ -1249,7 +1260,7 @@ function setupDiscussionMenuDismissal(){
 }
 async function init(){setupDiscussionMenuDismissal();const stateEl=$('licenseState'),studentStateEl=$('studentState'),residenceEl=$('ptaResidenceState');for(const code of states){const label=stateNames[code]+' ('+code+')';const licenseOption=make('option','',label);licenseOption.value=code;stateEl.append(licenseOption);const studentOption=make('option','',label);studentOption.value=code;studentStateEl.append(studentOption);residenceEl.append(studentOption.cloneNode(true))}stateEl.value='';studentStateEl.value='';residenceEl.value='';if(!valid){status((EN?"Public connection configuration is unavailable. Do not enter a secret key.":'Supabase 공개 연결 설정을 확인해 주세요. Secret Key는 입력하면 안 됩니다.'),true);return;}db=window.supabase.createClient(projectURL,pubkey);
 function openVerification(type){if(!user||memberRow||isAdmin)return;$('memberType').value=type;applicantTypeChanged();$('verifyFormTitle').textContent=type+' Verification / '+(type==='PTA'?(EN?"License verification":'면허 인증'):(EN?"Enrollment verification":'재학 인증'));$('verifyPTA').setAttribute('aria-pressed',String(type==='PTA'));$('verifySPTA').setAttribute('aria-pressed',String(type==='SPTA'));show('verifyArea',false);show('requestArea',true);$('requestArea').scrollIntoView({block:'start'});$('displayName').focus({preventScroll:true});}if($('verifyPTA'))$('verifyPTA').onclick=()=>openVerification('PTA');if($('verifySPTA'))$('verifySPTA').onclick=()=>openVerification('SPTA');if($('verifyBack'))$('verifyBack').onclick=()=>{if(upgradeMode){resetUpgradeForm();show('requestArea',false);show('memberArea',true);$('ptaUpgradeButton')?.focus();return;}show('requestArea',false);show('verifyArea',true);$('verifyPTA').focus();};
-$('displayName').addEventListener('input',clearNicknameCheck);$('checkNickname').addEventListener('click',checkNickname);$('memberType').onchange=applicantTypeChanged;$('studentProof').addEventListener('change',proofFileChanged);applicantTypeChanged();$('requestForm').onsubmit=apply;composeNoticeDestination=noticeDestinationControl(communityLanguage);composeNoticeDuration=noticeDurationControl();$('topicNoticeArea').append(composeNoticeDestination.wrap,composeNoticeDuration.wrap);syncComposeNoticeDestination();$('composeBtn').onclick=()=>{$('topicNoticeArea').hidden=!isAdmin;$('topicIsNotice').checked=false;$('topicSirenBadge').checked=false;$('topicSirenBadge').disabled=true;composeNoticeDestination.select.value=communityLanguage;if(composeNoticeDuration)composeNoticeDuration.value='permanent';syncComposeNoticeDestination();$('topicExamPass').checked=false;$('topicPreviewEnabled').checked=false;show('topicExamPassArea',$('topicCategory').value==='License & Exam');composeRich=window.TYC_CommunityRich.mount($('topicRichHost'),'',db,user);if($('filter').value===STUDY_CATEGORY){$('topicCategory').value=STUDY_CATEGORY;$('topicCategory').dispatchEvent(new Event('change'));}composeInterventionPicker?.sync();composeStudyPicker?.sync();composeMessage();$('topicDialog').showModal();};composeInterventionPicker=mountInterventionPicker($('topicCategory'),$('topicTitle'));composeStudyPicker=mountStudyPicker($('topicCategory'));$('topicForm').onsubmit=newTopic;setupTopicComposerDismissal();$('topicIsNotice').addEventListener('change',()=>{const checked=$('topicIsNotice').checked;$('topicSirenBadge').disabled=!checked;if(!checked)$('topicSirenBadge').checked=false;syncComposeNoticeDestination();});
+$('displayName').addEventListener('input',clearNicknameCheck);$('checkNickname').addEventListener('click',checkNickname);$('memberType').onchange=applicantTypeChanged;$('studentProof').addEventListener('change',proofFileChanged);applicantTypeChanged();$('requestForm').onsubmit=apply;composeNoticeDestination=noticeDestinationControl(communityLanguage);composeNoticeDuration=noticeDurationControl();$('topicNoticeArea').append(composeNoticeDestination.wrap,composeNoticeDuration.wrap);syncComposeNoticeDestination();$('composeBtn').onclick=()=>{$('topicNoticeArea').hidden=!isAdmin;$('topicIsNotice').checked=false;$('topicSirenBadge').checked=false;$('topicSirenBadge').disabled=true;composeNoticeDestination.select.value=communityLanguage;if(composeNoticeDuration)composeNoticeDuration.value='permanent';syncComposeNoticeDestination();$('topicExamPass').checked=false;$('topicPreviewEnabled').checked=false;show('topicExamPassArea',$('topicCategory').value==='License & Exam');composeRich=window.TYC_CommunityRich.mount($('topicRichHost'),'',db,user);if($('filter').value===STUDY_CATEGORY){$('topicCategory').value=STUDY_CATEGORY;$('topicCategory').dispatchEvent(new Event('change'));}if($('filter').value==='PTA Career'||isCareerChild($('filter').value)){$('topicCategory').value='PTA Career';$('topicCategory').dispatchEvent(new Event('change'));composeCareerPicker.select.value=isCareerChild($('filter').value)?$('filter').value:'';}composeCareerPicker?.sync();composeInterventionPicker?.sync();composeStudyPicker?.sync();composeMessage();$('topicDialog').showModal();};composeInterventionPicker=mountInterventionPicker($('topicCategory'),$('topicTitle'));composeStudyPicker=mountStudyPicker($('topicCategory'));composeCareerPicker=mountCareerPicker($('topicCategory'));$('topicForm').onsubmit=newTopic;setupTopicComposerDismissal();$('topicIsNotice').addEventListener('change',()=>{const checked=$('topicIsNotice').checked;$('topicSirenBadge').disabled=!checked;if(!checked)$('topicSirenBadge').checked=false;syncComposeNoticeDestination();});
 $('topicCategory').addEventListener('change',()=>{
   const exam=$('topicCategory').value==='License & Exam';show('topicExamPassArea',exam);if(!exam)$('topicExamPass').checked=false;
   const compensation=$('topicCategory').value==='Compensation & Benefits';
