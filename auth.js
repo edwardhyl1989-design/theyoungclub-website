@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const siteParams=new URLSearchParams(location.search);const koreanSite=siteParams.get('site')==='ko'||/(?:community-ko|blog)\.html/.test(siteParams.get('next')||'')||/[?&]site=ko(?:&|$)/.test(siteParams.get('next')||'');
+const siteParams=new URLSearchParams(location.search);const koreanSite=siteParams.get('site')==='ko'||/(?:community-ko|movement-professionals-ko|blog)\.html/.test(siteParams.get('next')||'')||/[?&]site=ko(?:&|$)/.test(siteParams.get('next')||'');
 const $=id=>document.getElementById(id);
 const msg=(s,error=false,kind='')=>{
  const el=$('authMessage');el.replaceChildren();el.classList.toggle('error',error);el.classList.toggle('auth-verification-notice',kind==='verify');
@@ -15,7 +15,7 @@ const msg=(s,error=false,kind='')=>{
  login.addEventListener('click',()=>{mode='login';view();$('authPassword').value='';$('authEmail').focus();});
  content.append(label,title,detail);if(koreanSite)content.append(english);content.append(tip,login);el.append(icon,content);
 };
-const allowed=new Set(['blog.html','post.html','community.html','community-ko.html','community-en.html','the-club.html','fitness-community.html','jobs.html','index.html','profile.html','admin-users.html','admin-members.html','admin-content.html','admin-apparel.html','admin-analytics.html','admin-support.html','shop.html']);
+const allowed=new Set(['blog.html','post.html','community.html','community-ko.html','community-en.html','the-club.html','fitness-community.html','movement-professionals-en.html','movement-professionals-ko.html','jobs.html','index.html','profile.html','admin-users.html','admin-members.html','admin-content.html','admin-apparel.html','admin-analytics.html','admin-support.html','shop.html']);
 const url=new URL(location.href);let next=url.searchParams.get('next')||'community.html';
 // Never redirect to an external URL or unsafe path.
 next=next.split('?')[0];if(!allowed.has(next))next='community.html';if(next==='community.html')next=koreanSite?'community-ko.html':'community-en.html';

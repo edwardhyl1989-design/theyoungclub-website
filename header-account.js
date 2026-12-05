@@ -2,15 +2,17 @@
 (()=>{'use strict';
 const page=(location.pathname.split('/').filter(Boolean).pop()||'index.html').replace(/\.html$/,'');
 const query=new URLSearchParams(location.search);
-let locale=query.get('site')==='ko'||page==='community-ko'||page==='blog'?'ko':'en';
+let locale=page==='movement-professionals-en'?'en':page==='movement-professionals-ko'||query.get('site')==='ko'||page==='community-ko'||['blog','post','qna'].includes(page)?'ko':'en';
 const home=page==='index';
-const routes=new Set(['index','the-club','fitness-community','jobs','pta-news','shop','profile','community-explore','discussion','auth','blog']);
-function pathFor(raw){try{const u=new URL(raw,location.href);if(u.origin!==location.origin)return null;let p=(u.pathname.split('/').filter(Boolean).pop()||'index').replace(/\.html$/,'');if(p==='community'){u.pathname=u.pathname.replace(/community(?:\.html)?\/?$/,'community-'+locale+'.html');return u;}if(p==='auth'){const next=u.searchParams.get('next');if(next){const n=pathFor(next);if(n)u.searchParams.set('next',n.pathname.replace(/^\//,'')+n.search+n.hash);} }if(routes.has(p)){if(locale==='ko')u.searchParams.set('site','ko');else u.searchParams.delete('site');return u;}return null;}catch{return null;}}
+const routes=new Set(['index','the-club','jobs','pta-news','shop','profile','community-explore','discussion','auth','blog','post','qna','about','privacy','terms','product','admin-users','admin-members','admin-content','admin-apparel','admin-analytics','admin-support']);
+function pathFor(raw){try{const u=new URL(raw,location.href);if(u.origin!==location.origin)return null;let p=(u.pathname.split('/').filter(Boolean).pop()||'index').replace(/\.html$/,'');if(p==='movement-professionals'||p==='fitness-community'){u.pathname='/movement-professionals-'+locale+'.html';u.searchParams.delete('site');return u;}if(p==='movement-professionals-en'||p==='movement-professionals-ko'){u.searchParams.delete('site');return u;}if(p==='community'){u.pathname=u.pathname.replace(/community(?:\.html)?\/?$/,'community-'+locale+'.html');return u;}if(p==='auth'){const next=u.searchParams.get('next');if(next){const n=pathFor(next);if(n)u.searchParams.set('next',n.pathname.replace(/^\//,'')+n.search+n.hash);} }if(routes.has(p)){if(locale==='ko')u.searchParams.set('site','ko');else u.searchParams.delete('site');return u;}return null;}catch{return null;}}
 function paint(){
-for(const nav of document.querySelectorAll('header nav.tyc-header-nav,header nav.p-nav,header nav.shop-primary-nav')){
- if(nav.querySelector('a[href*="fitness-community"]'))continue;
- const anchor=[...nav.querySelectorAll('a')].find(a=>a.textContent.trim()==='PTA COMMUNITY');
- if(anchor){const a=document.createElement('a');a.href='fitness-community.html';a.textContent='FITNESS COMMUNITY';if(page==='fitness-community')a.setAttribute('aria-current','page');anchor.after(a);}
+for(const nav of document.querySelectorAll('header nav.tyc-header-nav,header nav.p-nav,header nav.shop-primary-nav,header nav.club-site-links,header nav[aria-label="Main navigation"],header nav[aria-label="Site navigation"]')){
+ let a=[...nav.querySelectorAll('a[href]')].find(el=>/^(?:FITNESS COMMUNITY|MOVEMENT PROFESSIONALS)$/.test(el.textContent.trim())||/(?:fitness-community|movement-professionals)(?:-en|-ko)?(?:\.html)?(?:[?#]|$)/.test(el.getAttribute('href')));
+ if(!a){const links=[...nav.querySelectorAll('a[href]')];const pta=links.find(el=>el.textContent.trim().startsWith('PTA COMMUNITY'));const club=links.find(el=>el.textContent.trim().startsWith('THE CLUB'));const shop=links.find(el=>el.textContent.trim().startsWith('SHOP'));if(!pta&&!club&&!shop)continue;a=document.createElement('a');a.textContent='MOVEMENT PROFESSIONALS';if(pta)pta.after(a);else (club||shop).before(a);}
+ if(a.textContent.trim()!=='MOVEMENT PROFESSIONALS')a.textContent='MOVEMENT PROFESSIONALS';
+ const href='/movement-professionals-'+locale+'.html';if(a.getAttribute('href')!==href)a.setAttribute('href',href);
+ if(page==='movement-professionals-'+locale)a.setAttribute('aria-current','page');
 }
 for(const a of document.querySelectorAll('a[href]:not([data-tyc-site-flag])')){const u=pathFor(a.getAttribute('href'));if(!u)continue;const original=a.getAttribute('href');if(original.startsWith('#'))continue;const next=u.pathname+u.search+u.hash;if(a.getAttribute('href')!==next)a.setAttribute('href',next);
 if(locale==='en'&&/(?:^|\/)blog\.html$/.test(u.pathname)&&a.closest('header,nav,[data-account-menu]'))a.style.display='none';}
@@ -36,7 +38,7 @@ document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]:not([d
  // A per-tab session record also covers browsers that omit the Referrer header.
  const profileReturnKey='tyc-profile-return';
  const currentPage=(window.location.pathname.split('/').filter(Boolean).pop()||'index.html').toLowerCase();
- const isClubPage=/^the-club(?:\.html)?$/.test(currentPage),englishUI=!(new URLSearchParams(location.search).get('site')==='ko'||/^(community-ko|blog|post)(?:\.html)?$/.test(currentPage));
+ const isClubPage=/^the-club(?:\.html)?$/.test(currentPage),englishUI=!(new URLSearchParams(location.search).get('site')==='ko'||/^(community-ko|movement-professionals-ko|blog|post)(?:\.html)?$/.test(currentPage));
  const isShopPage=/^shop(?:\.html)?$/.test(currentPage);
  const isShopContext=isShopPage||/^(?:product|admin-apparel)(?:\.html)?$/.test(currentPage);
  const reportsHref=isClubPage?'the-club.html?reports=1':'admin-content.html';
