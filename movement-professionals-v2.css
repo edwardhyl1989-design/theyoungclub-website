@@ -1,0 +1,125 @@
+/* MOVEMENT PROFESSIONALS · editorial theme. Only this page body and its dialogs are themed. */
+body.fitness-page:has(.mp-grid){background:#f7eee4;color:#171c25}
+.mp-grid{--mp-blue:#122e8b;--mp-ink:#15191e;--mp-muted:#62636a;--mp-coral:#ff7053;--mp-paper:#fffaf4;--mp-line:#e1d6cb;grid-template-columns:minmax(215px,245px) minmax(0,1fr);gap:24px}
+.fitness-shell:has(.mp-grid){width:min(1440px,100% - 48px);margin:24px auto 58px}
+.fitness-shell:has(.mp-grid) .movement-language{margin-bottom:12px}
+.fitness-shell:has(.mp-grid) .movement-language a{background:#fffaf4;border-color:#e1d6cb;color:#17213b;border-radius:999px;padding:7px 14px}
+.fitness-shell:has(.mp-grid) .movement-language a[aria-current=page]{background:#122e8b;color:white;border-color:#122e8b}
+.mp-grid .fitness-side{gap:14px}
+.mp-grid .fitness-panel{background:var(--mp-paper);border:1px solid var(--mp-line);border-radius:13px;padding:17px;color:var(--mp-ink)}
+.mp-grid .fitness-panel h2{font:800 15px/1.25 Arial,sans-serif;letter-spacing:-.02em}
+.mp-side-brand{display:flex;align-items:center;gap:8px;margin:1px 0 24px;color:#101319}
+.mp-side-brand>span{font:900 italic 32px/1 Arial,sans-serif;letter-spacing:-5px;color:var(--mp-blue)}
+.mp-side-brand>strong{font:900 italic 15px/.94 Arial,sans-serif;letter-spacing:-.07em}
+.mp-side-brand em{font-weight:700;font-size:13px}
+.mp-grid .fitness-side .muted{font-size:12px;color:var(--mp-muted)}
+.mp-grid .fitness-categories{display:grid;gap:5px}
+.mp-grid .fitness-categories button{color:var(--mp-ink);border-radius:7px;line-height:1.35;font-size:12px;gap:6px;min-width:0}
+.mp-grid .fitness-categories button[aria-pressed=true]{background:var(--mp-blue);color:#fff}
+.mp-grid .fitness-categories button[aria-pressed=true] .count{color:#d9e1ff}
+.mp-grid .fitness-categories button:hover:not([aria-pressed=true]){background:#eadfd4}
+.mp-topic-line{display:flex;align-items:stretch;gap:2px}
+.mp-topic-line .mp-group-button{flex:1;padding:9px 6px}
+.mp-grid .fitness-categories .mp-expand{flex:0 0 25px;display:grid;place-items:center;padding:0;font-size:17px;color:#5b6472}
+.mp-subtopics{display:grid;gap:2px;margin:3px 0 5px 10px;border-left:1px solid #e2d4c5;padding-left:5px}
+.mp-grid .fitness-categories .mp-subtopic{padding:7px 5px;font-size:11px}
+.mp-category-name{overflow-wrap:anywhere}
+.mp-grid .count{font-variant-numeric:tabular-nums;color:#74747b;flex:none}
+.mp-content{min-width:0;display:grid;gap:14px}
+.mp-grid .mp-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr);align-items:center;background:transparent;color:var(--mp-ink);gap:12px;padding:8px 0 15px;margin:0;border-radius:0;overflow:visible}
+.mp-grid .mp-hero .hero-copy{position:relative;z-index:1;min-width:0}
+.mp-grid .mp-hero .eyebrow{font:800 10px/1.5 Arial,sans-serif;letter-spacing:.09em;color:#52545a;margin-bottom:12px}
+.mp-grid .mp-hero .eyebrow b{padding:0 3px;color:var(--mp-coral)}
+.mp-grid .mp-hero h1{font:900 clamp(28px,3.8vw,61px)/.96 Arial,sans-serif;letter-spacing:-.063em;color:#101218;margin:0 0 18px}
+.mp-grid .mp-hero h1 em{font-style:italic;color:var(--mp-blue);white-space:nowrap;position:relative;display:inline-block}
+.mp-grid .mp-hero h1 em span{color:var(--mp-coral)}
+.mp-grid .mp-hero h1 em:after{content:"";position:absolute;left:0;bottom:-5px;width:100%;height:3px;background:var(--mp-coral);transform-origin:left;transform:scaleX(0);animation:mp-underline 5s ease-in-out infinite}
+@keyframes mp-underline{0%,10%,85%,100%{transform:scaleX(0)}30%,65%{transform:scaleX(1)}}
+.mp-grid .mp-hero .hero-copy>p:not(.eyebrow){font-size:clamp(13px,1.15vw,17px);line-height:1.5;color:#363b43;max-width:470px;margin:0 0 18px}
+.mp-hero-image{position:relative;align-self:stretch;display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;border-radius:11px}
+.mp-hero-image img{width:100%;height:auto;display:block;object-fit:contain;mix-blend-mode:multiply}
+.mp-motion-mark{position:absolute;top:58%;left:47%;color:#fff;font:900 37px/1 Arial,sans-serif;text-shadow:0 0 10px #ff6e4c;animation:mp-arrow 2.8s ease-out infinite}
+@keyframes mp-arrow{0%,100%{opacity:0;transform:translateX(-7px)}28%,48%{opacity:1}75%{opacity:0;transform:translateX(12px)}}
+.mp-hero-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.mp-grid .primary,.fitness-page:has(.mp-grid) .fitness-dialog .primary{background:#122e8b;border-color:#122e8b;color:white;border-radius:999px;padding:10px 17px}
+.mp-grid .primary:hover,.fitness-page:has(.mp-grid) .fitness-dialog .primary:hover{background:#203fa6}
+.mp-outline{border:1px solid var(--mp-blue);color:var(--mp-blue);border-radius:999px;background:transparent;padding:9px 15px;font-size:13px!important;font-weight:700!important}
+.mp-outline:hover{background:#e7eafa}
+.mp-featured{display:grid;grid-template-columns:1.7fr repeat(3,minmax(0,1fr));gap:10px;min-width:0}
+.mp-feature{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:7px;text-align:left;border:1px solid var(--mp-line);border-radius:12px;padding:16px 12px 30px;min-height:174px;background:#fffaf4;color:var(--mp-ink);transition:transform .2s ease,box-shadow .2s ease}
+.mp-feature:hover,.mp-resource:hover{transform:translateY(-3px);box-shadow:0 6px 16px #202a3a18}
+.mp-feature strong{font:800 clamp(12px,1.25vw,18px)/1.14 Arial,sans-serif;letter-spacing:-.025em}
+.mp-feature small{font-size:11px;line-height:1.35;color:#62616a}
+.mp-feature-main{background:linear-gradient(155deg,#1d2d3b,#252e37 66%,#4b4e50);color:white;padding:16px 18px 30px;border-color:#25333c}
+.mp-feature-main strong{font-size:clamp(18px,2vw,30px)}
+.mp-feature-main small{color:#e0e1e5;max-width:230px}
+.mp-feature-main:before{content:"";position:absolute;z-index:-1;width:45%;height:120%;right:-5%;top:-10%;background:repeating-linear-gradient(130deg,transparent 0 15px,#ff70533e 15px 25px,transparent 25px 38px);transform:skewX(-12deg)}
+.mp-kicker{font-size:9px;font-weight:900;letter-spacing:.04em;background:var(--mp-coral);color:#1a1e26;border-radius:4px;padding:3px 6px;max-width:100%}
+.mp-card-icon{font-size:30px;line-height:1;color:var(--mp-blue);margin-bottom:auto}
+.mp-sports{background:linear-gradient(135deg,#e4e9ee,#fffaf4 70%)}
+.mp-education{background:linear-gradient(145deg,#eee1cf,#fffaf4 70%)}
+.mp-wellness{background:linear-gradient(145deg,#f8d7ca,#fffaf4 70%)}
+.mp-card-arrow{position:absolute;bottom:9px;right:11px;border:1px solid currentColor;border-radius:50%;width:19px;height:19px;text-align:center;font:700 12px/17px Arial,sans-serif}
+.mp-resource-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mp-resource{display:flex;align-items:center;gap:12px;text-align:left;background:var(--mp-paper);border:1px solid var(--mp-line);border-radius:10px;padding:13px;color:var(--mp-ink);transition:transform .2s ease,box-shadow .2s ease}
+.mp-resource>span:nth-child(2){display:grid;gap:3px;flex:1;min-width:0}
+.mp-resource small{font:800 10px/1.3 Arial,sans-serif;color:#ad3e25;letter-spacing:.05em}
+.mp-resource strong{font-size:14px;line-height:1.25}
+.mp-resource>span:nth-child(2)>span{font-size:11px;color:var(--mp-muted);line-height:1.4}
+.mp-resource-icon{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:50%;background:#e7ebf8;color:var(--mp-blue);font-size:23px}
+.mp-topics{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 0}
+.mp-topics>strong{font-size:12px;flex:none}
+.mp-topics>div{display:flex;flex-wrap:wrap;gap:5px}
+.mp-chip{background:transparent;border:1px solid #c5bdb7;color:var(--mp-ink);border-radius:999px;padding:5px 11px;font-size:11px!important;font-weight:700!important}
+.mp-chip[aria-pressed=true]{background:var(--mp-blue);border-color:var(--mp-blue);color:white}
+.mp-grid .fitness-board{scroll-margin-top:110px;min-height:380px;padding:22px}
+.mp-grid .board-heading h2{font:900 clamp(22px,2.2vw,31px)/1.2 Arial,sans-serif}
+.mp-grid .board-heading .eyebrow{color:#ad3e25}
+.mp-grid .muted,.mp-grid .post-meta,.mp-grid .post-preview{color:var(--mp-muted)}
+.mp-grid .fitness-controls .search,.mp-grid .fitness-controls select{border-color:var(--mp-line);background:#fff}
+.mp-grid .post-row{color:var(--mp-ink);border-color:var(--mp-line);padding:18px 8px;border-radius:6px}
+.mp-grid .post-row:hover{background:#f4e9dd}
+.mp-grid .topic-tag,.fitness-page:has(.mp-grid) .fitness-dialog .topic-tag{background:#e6ebfc;color:#122e8b}
+.mp-grid .empty strong{font:800 21px Arial,sans-serif;color:var(--mp-ink)}
+.mp-grid .empty{color:var(--mp-muted)}
+.mp-grid .fitness-inline-link{color:var(--mp-blue)!important}
+.mp-grid .badge-list>div{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:#4c5057}
+.fitness-page:has(.mp-grid) .fitness-dialog{background:#fffaf4;color:#171c25;border-color:#e1d6cb}
+.fitness-page:has(.mp-grid) .fitness-dialog h2{font-family:Arial,sans-serif}
+.fitness-page:has(.mp-grid) .fitness-dialog input,.fitness-page:has(.mp-grid) .fitness-dialog select,.fitness-page:has(.mp-grid) .fitness-dialog textarea{background:white;border-color:#ded3c8;color:#171c25}
+.mp-grid :focus-visible,.fitness-page:has(.mp-grid) .fitness-dialog :focus-visible{outline:2px solid #122e8b;outline-offset:3px}
+@media(max-width:1090px) and (min-width:761px){.mp-grid{grid-template-columns:200px minmax(0,1fr);gap:16px}.mp-featured{grid-template-columns:repeat(2,minmax(0,1fr))}.mp-feature{min-height:130px}.mp-grid .fitness-panel{padding:13px}}
+@media(max-width:760px){
+.fitness-shell:has(.mp-grid){width:calc(100% - 24px);margin:14px auto 30px}
+.mp-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+.mp-grid .fitness-side,.mp-grid .mp-content{display:contents}
+.mp-grid .mp-hero{grid-row:1;grid-template-columns:minmax(0,1fr);gap:8px;padding:0}
+.mp-grid .mp-hero h1{font-size:clamp(33px,8.7vw,52px)}
+.mp-grid .mp-hero-image{max-height:230px}
+.mp-grid .mp-hero-image img{width:min(100%,380px);height:auto}
+.mp-grid .fitness-side>.fitness-panel:first-child{grid-row:2}
+.mp-grid .mp-featured{grid-row:3;grid-template-columns:repeat(2,minmax(0,1fr))}
+.mp-grid .mp-feature{min-height:125px}
+.mp-grid .mp-feature-main strong{font-size:20px}
+.mp-grid .mp-feature strong{font-size:16px}
+.mp-grid .mp-resource-row{grid-row:4;grid-template-columns:1fr}
+.mp-grid .mp-topics{grid-row:5;gap:8px}
+.mp-grid .fitness-board{grid-row:6;padding:14px;scroll-margin-top:90px}
+.mp-grid .fitness-side>.fitness-panel:nth-child(2){grid-row:7}
+.mp-grid .fitness-side>.fitness-panel:nth-child(3){grid-row:8}
+.mp-grid .fitness-side .mp-side-brand{margin-bottom:12px}
+.mp-grid .board-heading{align-items:flex-start}
+.mp-grid .board-heading h2{font-size:22px}
+.mp-grid .fitness-controls{margin-top:12px}
+.mp-grid .fitness-controls select{flex:1}
+}
+@media(prefers-reduced-motion:reduce){.mp-motion-mark,.mp-grid .mp-hero h1 em:after{animation:none}.mp-motion-mark{display:none}.mp-feature,.mp-resource{transition:none}}
+
+/* Photo crops from the selected concept artwork; real discussion filters, not sample news. */
+.mp-feature-main:before{background:linear-gradient(90deg,#202b35 0%,#202b3500 75%),url('mp-clinical.webp') center right/cover no-repeat;transform:none;right:0;top:0;width:58%;height:100%}
+.mp-feature:not(.mp-feature-main):before{content:"";position:absolute;inset:0 0 auto;height:58%;z-index:-1;opacity:.95;background:linear-gradient(0deg,#fffaf4 0%,#fffaf400 60%),var(--mp-card-image) center top/cover no-repeat}
+.mp-sports{--mp-card-image:url('mp-sports.webp')}
+.mp-education{--mp-card-image:url('mp-education.webp')}
+.mp-wellness{--mp-card-image:url('mp-rehab.webp')}
+.mp-feature:not(.mp-feature-main) .mp-card-icon{visibility:hidden}
+.mp-feature:not(.mp-feature-main) strong{text-shadow:0 1px 2px #fffaf4}
