@@ -5,22 +5,13 @@ const $=id=>document.getElementById(id),toggle=$('clubMusicToggle'),listButton=$
 const get=(key,fallback)=>{try{return localStorage.getItem('tyc-club-jazz-'+key)??fallback}catch{return fallback}},put=(key,val)=>{try{localStorage.setItem('tyc-club-jazz-'+key,String(val))}catch{}};
 const songs=[
   {
-    "title": "Blues No. 2",
-    "artist": "Michael Huber Trio · Acoustic piano jazz",
-    "file": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e9/Blues_No2_by_Michael_Huber.ogg/Blues_No2_by_Michael_Huber.ogg.mp3",
-    "fallback": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Blues_No2_by_Michael_Huber.ogg",
-    "source": "https://commons.wikimedia.org/wiki/File:Blues_No2_by_Michael_Huber.ogg",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
-  },
-  {
-    "title": "Blues No. 1",
-    "artist": "Michael Huber Trio · Acoustic piano jazz",
-    "file": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/ca/Blues_No1_by_Michael_Huber.ogg/Blues_No1_by_Michael_Huber.ogg.mp3",
-    "fallback": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Blues_No1_by_Michael_Huber.ogg",
-    "source": "https://commons.wikimedia.org/wiki/File:Blues_No1_by_Michael_Huber.ogg",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    "title": "Exploration en do mineur jazz",
+    "artist": "Claude Reid · Acoustic jazz",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/ff/Exploration_en_do_mineur_jazz.flac/Exploration_en_do_mineur_jazz.flac.mp3",
+    "fallback": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Exploration_en_do_mineur_jazz.flac",
+    "source": "https://commons.wikimedia.org/wiki/File:Exploration_en_do_mineur_jazz.flac",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
   }
 ];
 let enabled=get('enabled','1')!=='0',vol=Math.max(0,Math.min(100,Number(get('christmas-lounge-volume','5'))||0))/100;
