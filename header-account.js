@@ -4,7 +4,7 @@ const page=(location.pathname.split('/').filter(Boolean).pop()||'index.html').re
 const query=new URLSearchParams(location.search);
 let locale=query.get('site')==='ko'||page==='community-ko'||page==='blog'?'ko':'en';
 const home=page==='index';
-const routes=new Set(['index','the-club','jobs','pta-news','shop','profile','community-explore','auth','blog']);
+const routes=new Set(['index','the-club','jobs','pta-news','shop','profile','community-explore','discussion','auth','blog']);
 function pathFor(raw){try{const u=new URL(raw,location.href);if(u.origin!==location.origin)return null;let p=(u.pathname.split('/').filter(Boolean).pop()||'index').replace(/\.html$/,'');if(p==='community'){u.pathname=u.pathname.replace(/community(?:\.html)?\/?$/,'community-'+locale+'.html');return u;}if(p==='auth'){const next=u.searchParams.get('next');if(next){const n=pathFor(next);if(n)u.searchParams.set('next',n.pathname.replace(/^\//,'')+n.search+n.hash);} }if(routes.has(p)){if(locale==='ko')u.searchParams.set('site','ko');else u.searchParams.delete('site');return u;}return null;}catch{return null;}}
 function paint(){
 for(const a of document.querySelectorAll('a[href]:not([data-tyc-site-flag])')){const u=pathFor(a.getAttribute('href'));if(!u)continue;const original=a.getAttribute('href');if(original.startsWith('#'))continue;const next=u.pathname+u.search+u.hash;if(a.getAttribute('href')!==next)a.setAttribute('href',next);
@@ -31,7 +31,7 @@ document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]:not([d
  // A per-tab session record also covers browsers that omit the Referrer header.
  const profileReturnKey='tyc-profile-return';
  const currentPage=(window.location.pathname.split('/').filter(Boolean).pop()||'index.html').toLowerCase();
- const isClubPage=/^the-club(?:\.html)?$/.test(currentPage),englishUI=isClubPage||document.documentElement.hasAttribute('data-english-only')||(document.documentElement.dataset.communityLanguage==='en'||/\/community-en(?:\.html)?\/?$/i.test(location.pathname));
+ const isClubPage=/^the-club(?:\.html)?$/.test(currentPage),englishUI=!(new URLSearchParams(location.search).get('site')==='ko'||/^(community-ko|blog|post)(?:\.html)?$/.test(currentPage));
  const isShopPage=/^shop(?:\.html)?$/.test(currentPage);
  const isShopContext=isShopPage||/^(?:product|admin-apparel)(?:\.html)?$/.test(currentPage);
  const reportsHref=isClubPage?'the-club.html?reports=1':'admin-content.html';
