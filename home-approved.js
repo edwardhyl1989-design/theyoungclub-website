@@ -1,4 +1,6 @@
 (()=>{'use strict';
+const siteLocale=new URLSearchParams(location.search).get('site')==='ko'?'ko':'en';
+
 const $=id=>document.getElementById(id),E=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
 const fallback='media/what-is-a-physical-therapy-assistant-do.webp';
 function initHomeCommunityTabs(){
@@ -112,7 +114,10 @@ function initHomeCommunityTabs(){
  }
  select('en');
 }
-initHomeCommunityTabs();
+// Community language switcher archived; site flags now select the board.
+for(const lang of ['en','ko']){const panel=$('p-community-panel-'+lang);if(panel){panel.hidden=lang!==siteLocale;panel.removeAttribute('aria-labelledby');panel.removeAttribute('role');}}
+document.querySelector('.p-community-language-tabs')?.remove();
+if(siteLocale==='en')document.querySelector('.p-blog')?.remove();
 /* Fit only complete public preview rows into the Community panel. The list
    is size-contained on desktop, so its contents cannot resize the Club card. */
 function initCommunityRowFit(){
@@ -290,7 +295,7 @@ if(valid){
   const version=++communityVersion,visibleRows=[];
   // Author metadata is member-only; keep anonymous public previews exactly as before.
   for(const el of document.querySelectorAll('.p-community-author'))el.remove();
-  await Promise.all(['en','ko'].map(async lang=>{
+  await Promise.all([siteLocale].map(async lang=>{
    const target=$('p-community-'+lang+'-items');if(!target)return;
    const english=lang==='en';
    try{
@@ -333,7 +338,7 @@ if(valid){
   const target=$('p-jobs-items');if(!target)return;
   try{
    const today=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'America/Los_Angeles'}).format(new Date());
-   const {data,error}=await db.from('job_postings').select('id,title,company,location,employment_type,korean_speaking,english_speaking,chinese_speaking,japanese_speaking,spanish_speaking').eq('status','approved').or('expires_at.is.null,expires_at.gte.'+today).order('published_at',{ascending:false,nullsFirst:false}).order('id',{ascending:true}).limit(3);
+   const {data,error}=await db.from('job_postings').select('id,title,company,location,employment_type,korean_speaking,english_speaking,chinese_speaking,japanese_speaking,spanish_speaking').eq('site_language',siteLocale).eq('status','approved').or('expires_at.is.null,expires_at.gte.'+today).order('published_at',{ascending:false,nullsFirst:false}).order('id',{ascending:true}).limit(3);
    if(error)throw error;
    const rows=(data||[]).map(p=>{const row=line('work',S(p.title,'Job opening'),[S(p.company),S(p.location),S(p.employment_type)].filter(Boolean).join(' · '),'jobs.html#publicJobs');const langs=['korean','english','chinese','japanese','spanish'].filter(lang=>p[lang+'_speaking']===true);if(langs.length){const group=E('span','job-language-flags');for(const lang of langs){const label=lang[0].toUpperCase()+lang.slice(1)+'-speaking candidates';const badge=E('span','job-korean-badge');badge.title=label;badge.setAttribute('role','img');badge.setAttribute('aria-label',label);const im=E('img');im.src='job-'+lang+'-flag.svg';im.alt='';im.width=18;im.height=12;badge.append(im);group.append(badge);}row.querySelector('strong')?.append(group)}return row});
    target.replaceChildren(...(rows.length?rows:[E('p','p-status','No approved openings right now.')]));
@@ -500,9 +505,9 @@ if(valid){
  function clubRail(id,rows,empty){clubRailUpdates[id]?.set(rows,empty)}
  async function loadClubFeatured(){
   const rows=[],seen=new Set();let failed=false;
-  try{const {data,error}=await db.rpc('club_daily_featured');if(error)throw error;for(const r of data||[]){if(!r.post?.id||!clubIsFeed(r.post)||seen.has(r.post.id))continue;seen.add(r.post.id);rows.push({post:r.post,count:Number(r.daily_likes)||0});if(rows.length===6)break}}catch{failed=true}
+  try{const {data,error}=await db.rpc('club_daily_featured_for_site',{p_site:siteLocale});if(error)throw error;for(const r of data||[]){if(!r.post?.id||(r.post.site_language||'en')!==siteLocale||!clubIsFeed(r.post)||seen.has(r.post.id))continue;seen.add(r.post.id);rows.push({post:r.post,count:Number(r.daily_likes)||0});if(rows.length===6)break}}catch{failed=true}
   if(rows.length<6){try{
-   const {data,error}=await db.from('club_posts').select('id,author_id,title,body,kind,category,media,media_framing,created_at').in('kind',['Photo','Video','Journal']).not('category','in','("Ask a PTA","Opinions","Work","Learning","Tips","Career & Education","Useful Resources")').order('created_at',{ascending:false}).order('id',{ascending:false}).limit(12);
+   const {data,error}=await db.from('club_posts').select('id,author_id,title,body,kind,category,media,media_framing,created_at').eq('site_language',siteLocale).in('kind',['Photo','Video','Journal']).not('category','in','("Ask a PTA","Opinions","Work","Learning","Tips","Career & Education","Useful Resources")').order('created_at',{ascending:false}).order('id',{ascending:false}).limit(12);
    if(error)throw error;
    for(const p of data||[]){if(!clubIsFeed(p)||seen.has(p.id))continue;seen.add(p.id);rows.push({post:p,count:NaN});if(rows.length===6)break}
    failed=false;
@@ -516,13 +521,13 @@ if(valid){
  }
  async function loadClubChallenges(){try{
   const now=Date.now(),cutoff=new Date(now-365*86400000).toISOString(),posts=[];
-  for(let offset=0;;offset+=500){const {data,error}=await db.from('club_posts').select('id,title,body,kind,category,media,media_framing,challenge_days,challenge_activity,challenge_cover,created_at,is_official_challenge').eq('kind','Challenge').gte('created_at',cutoff).order('created_at',{ascending:false}).order('id',{ascending:true}).range(offset,offset+499);if(error)throw error;posts.push(...(data||[]));if(!data||data.length<500)break}
+  for(let offset=0;;offset+=500){const {data,error}=await db.from('club_posts').select('id,title,body,kind,category,media,media_framing,challenge_days,challenge_activity,challenge_cover,created_at,is_official_challenge').eq('site_language',siteLocale).eq('kind','Challenge').gte('created_at',cutoff).order('created_at',{ascending:false}).order('id',{ascending:true}).range(offset,offset+499);if(error)throw error;posts.push(...(data||[]));if(!data||data.length<500)break}
   const active=posts.filter(p=>Date.parse(p.created_at)+(Number(p.challenge_days)||30)*86400000>now),counts=new Map();let ranked=true;
   for(let i=0;i<active.length&&ranked;i+=50){const ids=active.slice(i,i+50).map(p=>p.id);for(let offset=0;;offset+=500){const {data,error}=await db.from('club_likes').select('post_id').in('post_id',ids).order('post_id',{ascending:true}).order('user_id',{ascending:true}).range(offset,offset+499);if(error){ranked=false;break}for(const row of data||[])counts.set(row.post_id,(counts.get(row.post_id)||0)+1);if(!data||data.length<500)break}}
   active.sort((a,b)=>(ranked?(counts.get(b.id)||0)-(counts.get(a.id)||0):0)||Date.parse(b.created_at)-Date.parse(a.created_at)||String(b.id).localeCompare(String(a.id)));
   clubRail('challenges',active.slice(0,6).map(p=>clubCard(p,'challenges',ranked?counts.get(p.id)||0:NaN)),'No active challenges yet.');
  }catch{clubRail('challenges',[],'Challenges are temporarily unavailable.')}}
- async function loadClubDiscussions(){const target=$('p-club-discussions-list');try{const {data,error}=await db.from('club_posts').select('id,title,category,kind,created_at').or('kind.in.(Discussion,Poll),and(kind.not.in.(Challenge,Workout),category.in.("Ask a PTA","Opinions","Work","Learning","Tips","Career & Education","Useful Resources"))').order('created_at',{ascending:false}).order('id',{ascending:false}).limit(4);if(error)throw error;const rows=(data||[]).filter(clubIsDiscussion).map(p=>line('chat',S(p.title,'Discussion'),[S(clubTopic(p)),fmt(p.created_at)].filter(Boolean).join(' · '),'the-club.html#discussions/'+encodeURIComponent(p.id)));target.replaceChildren(...(rows.length?rows:[E('p','p-status','No discussions yet.')]))}catch{target.replaceChildren(E('p','p-status','Discussions are temporarily unavailable.'))}}
+ async function loadClubDiscussions(){const target=$('p-club-discussions-list');try{const {data,error}=await db.from('club_posts').select('id,title,category,kind,created_at').eq('site_language',siteLocale).or('kind.in.(Discussion,Poll),and(kind.not.in.(Challenge,Workout),category.in.("Ask a PTA","Opinions","Work","Learning","Tips","Career & Education","Useful Resources"))').order('created_at',{ascending:false}).order('id',{ascending:false}).limit(4);if(error)throw error;const rows=(data||[]).filter(clubIsDiscussion).map(p=>line('chat',S(p.title,'Discussion'),[S(clubTopic(p)),fmt(p.created_at)].filter(Boolean).join(' · '),'the-club.html#discussions/'+encodeURIComponent(p.id)));target.replaceChildren(...(rows.length?rows:[E('p','p-status','No discussions yet.')]))}catch{target.replaceChildren(E('p','p-status','Discussions are temporarily unavailable.'))}}
  async function loadClubPreviews(){await Promise.allSettled([loadClubFeatured(),loadClubChallenges(),loadClubDiscussions()])}
  let memberVersion=0;
  function setMember(label,description,action,href){const badge=$('p-member-label');badge.textContent=label;badge.classList.toggle('tyc-credential-status',label==='PTA'||label==='SPTA');badge.classList.toggle('is-spta',label==='SPTA');if(label==='PTA'||label==='SPTA')badge.setAttribute('aria-label','Verified '+label);else badge.removeAttribute('aria-label');$('p-member-note').textContent=description;const a=$('p-member-action');a.href=href;a.replaceChildren(document.createTextNode(action+' '),arrow())}
@@ -545,7 +550,7 @@ if(valid){
    else{setMember('BECOME A VERIFIED MEMBER','Apply as a licensed PTA or PTA student. One membership, two communities.','Get verified','community-en.html#verifyArea')}
   }catch{if(v===memberVersion&&box)box.hidden=false}
  }
- Promise.allSettled([loadBlog().catch(()=>note('p-blog-items','Live posts unavailable. View the blog.')),loadCommunity().catch(()=>note('p-community-items','Live previews unavailable. Open the community.')),loadNews().catch(()=>{}),refreshStats(),loadJobs(),loadShop(),loadClubPreviews(),membership()]);db.auth.onAuthStateChange((event)=>{if(event==='INITIAL_SESSION')return;setTimeout(()=>{void membership();void loadShop();void loadClubPreviews();void loadCommunity()},0);});setInterval(()=>{if(!document.hidden)void refreshStats()},60000);
+ Promise.allSettled([siteLocale==='ko'?loadBlog().catch(()=>note('p-blog-items','Live posts unavailable. View the blog.')):Promise.resolve(),loadCommunity().catch(()=>note('p-community-items','Live previews unavailable. Open the community.')),loadNews().catch(()=>{}),refreshStats(),loadJobs(),loadShop(),loadClubPreviews(),membership()]);db.auth.onAuthStateChange((event)=>{if(event==='INITIAL_SESSION')return;setTimeout(()=>{void membership();void loadShop();void loadClubPreviews();void loadCommunity()},0);});setInterval(()=>{if(!document.hidden)void refreshStats()},60000);
 }else{for(const id of ['featured-track','challenges-track','discussions-list'])$('p-club-'+id)?.replaceChildren(E('p','p-status','Live content unavailable. Open THE CLUB.'));note('p-blog-items','Live content is unavailable. Open the blog to explore.');$('p-jobs-items')?.replaceChildren(E('p','p-status','Live openings unavailable. View JOBS.'));}
  // Give the header sprout the same live dialogue without recording another visit.
  // The visitor constellation is now in the HOME header.
