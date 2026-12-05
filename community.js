@@ -408,6 +408,24 @@ function mountStudyPicker(category,initial={}){
   }finally{locked=false;sync();redraw();}
  }};
 }
+const careerCategories=["PTA Career / OP","PTA Career / IP","PTA Career / HH","PTA Career / SNF","PTA Career / Travel"];
+const isCareerChild=v=>careerCategories.includes(v);
+const categoryMatches=(t,cat)=>!cat||t.category===cat||(cat==='PTA Career'&&isCareerChild(t.category));
+let careerFilterPanel;
+function renderCareerFilters(cat){
+ if(!careerFilterPanel){
+  const panel=make('section','community-study-panel');panel.setAttribute('aria-label','PTA Career filters');
+  const head=make('div','community-study-heading');head.append(make('strong','','PTA Career'));
+  const chips=make('div','community-study-subjects');
+  for(const v of ['PTA Career',...careerCategories]){
+   const b=make('button','community-study-chip',v==='PTA Career'?'All':v.split(' / ')[1]);b.type='button';b.dataset.career=v;
+   b.onclick=()=>{$('filter').value=v;$('topicSort').value='newest';renderTopics();};chips.append(b);
+  }
+  panel.append(head,chips);$('community-category-tabs').closest('.community-compact-category-row').insertAdjacentElement('afterend',panel);careerFilterPanel=panel;
+ }
+ careerFilterPanel.hidden=cat!=='PTA Career'&&!isCareerChild(cat);
+ careerFilterPanel.querySelectorAll('[data-career]').forEach(b=>{const active=b.dataset.career===cat;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+}
 function renderStudyFilters(cat){
  if(!studyFilterPanel){
   const panel=make('section','community-study-panel');panel.setAttribute('aria-label','Study Materials filters');
@@ -468,10 +486,11 @@ function categoryTabs(){
  ranking({id:'popular',name:'Most Viewed',icon:'👑',count:rankable.filter(t=>Number(weekly(t.id).week_views||0)>0).length});
  for(const opt of $('filter').options){
   const value=opt.value;
-  const active=currentCategory===value&&(value!==''||!['popular','liked','hall'].includes(currentSort));
+  if(isCareerChild(value))continue;
+  const active=(currentCategory===value||(value==='PTA Career'&&isCareerChild(currentCategory)))&&(value!==''||!['popular','liked','hall'].includes(currentSort));
   const b=make('button','community-category-tab'+(active?' active':''),value||'ALL');
   b.type='button';b.dataset.tabKey='category:'+value;b.setAttribute('aria-pressed',String(active));
-  const n=visible.filter(t=>(!value||t.category===value)&&noticeVisible(t,value,'newest')).length;
+  const n=visible.filter(t=>categoryMatches(t,value)&&noticeVisible(t,value,'newest')).length;
   b.append(make('span','',String(n)));
   b.onclick=()=>{$('filter').value=value;$('topicSort').value='newest';renderTopics();};
   bar.append(b);
@@ -522,11 +541,11 @@ function renderTopics(){
   show('detail',false);$('topics').classList.remove('hidden');
   $('topics').closest('.community-discussions')?.classList.remove('community-reading-mode');
   const root=$('topics'),q=$('search').value.toLowerCase().trim(),cat=$('filter').value;
-  renderStudyFilters(cat);
+  renderStudyFilters(cat);renderCareerFilters(cat);
   if(!root){status((EN?"Could not find the discussion list. Please refresh.":'게시글 목록을 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.'),true);return;}
   root.replaceChildren();
   const sort=$('topicSort').value;
-  const selected=topics.filter(t=>(isAdmin||(!t.is_hidden&&!t.is_deleted&&!noticeExpired(t)))&&noticeVisible(t,cat,sort)&&(!cat||t.category===cat)&&studyMatches(t,cat)&&(!q||`${t.title} ${t.body} ${t.study_subject||''} ${t.study_type||''} ${(t.study_files||[]).map(f=>f.name).join(' ')}`.toLowerCase().includes(q))&&(!$('savedOnly').checked||bookmarks.has(t.id)));
+  const selected=topics.filter(t=>(isAdmin||(!t.is_hidden&&!t.is_deleted&&!noticeExpired(t)))&&noticeVisible(t,cat,sort)&&categoryMatches(t,cat)&&studyMatches(t,cat)&&(!q||`${t.title} ${t.body} ${t.study_subject||''} ${t.study_type||''} ${(t.study_files||[]).map(f=>f.name).join(' ')}`.toLowerCase().includes(q))&&(!$('savedOnly').checked||bookmarks.has(t.id)));
   if(sort==='hall')selected.splice(0,selected.length,...selected.filter(t=>!t.is_notice&&honorActive(t.id)));
  selected.sort((a,b)=>{
   if(!!a.is_notice!==!!b.is_notice)return a.is_notice?-1:1;
@@ -820,7 +839,7 @@ function editTopic(topic){
   savePrompt.onclick=()=>{if(!saving){discard.close();form.requestSubmit(topSave);}};
   const categoryLabel=make('label','',(EN?"Category":'Category / 카테고리'));
   const category=make('select');
-  for(const name of ['General','PTA Career','PT/PTA School','Study Materials','Compensation & Benefits','License & Exam','CEU','Clinical Discussion','Interventions','Resources']){
+  for(const name of ['General','PTA Career',...careerCategories,'PT/PTA School','Study Materials','Compensation & Benefits','License & Exam','CEU','Clinical Discussion','Interventions','Resources']){
     const option=make('option','',name);option.value=name;category.append(option);
   }
   category.value=topic.category;categoryLabel.append(category);
