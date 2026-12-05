@@ -1,24 +1,31 @@
-/* THE CLUB — published Christmas piano and jazzy holiday recordings, with track-specific source and license links. */
+/* THE CLUB — year-round acoustic jazz recordings. */
 (()=>{'use strict';
 const root=document.getElementById('clubMusic');if(!root)return;
-const now=new Date(),month=now.getMonth()+1,day=now.getDate();
-if(!((month===11&&day>=25)||month===12||(month===1&&day<=6)))return;
 const $=id=>document.getElementById(id),toggle=$('clubMusicToggle'),listButton=$('clubMusicListButton'),menu=$('clubMusicMenu'),list=$('clubMusicTracks'),volume=$('clubMusicVolume'),status=$('clubMusicStatus'),level=$('clubMusicLevel');
 const get=(key,fallback)=>{try{return localStorage.getItem('tyc-club-jazz-'+key)??fallback}catch{return fallback}},put=(key,val)=>{try{localStorage.setItem('tyc-club-jazz-'+key,String(val))}catch{}};
 const songs=[
- {
-  "title": "Oh Tannenbaum",
-  "artist": "John Bartmann · Jazzy lo-fi Christmas",
-  "file": "https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/wbc9cX3LhlOMrCk0Jb7bv3o0h7G2jbg49V1KIgkT.mp3",
-  "fallback": "https://upload.wikimedia.org/wikipedia/commons/d/d3/John_Bartmann_-_Oh_Tannenbaum.ogg",
-  "source": "https://commons.wikimedia.org/wiki/File:John_Bartmann_-_Oh_Tannenbaum.ogg",
-  "license": "CC BY 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
- }
+  {
+    "title": "Blues No. 2",
+    "artist": "Michael Huber Trio · Acoustic piano jazz",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e9/Blues_No2_by_Michael_Huber.ogg/Blues_No2_by_Michael_Huber.ogg.mp3",
+    "fallback": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Blues_No2_by_Michael_Huber.ogg",
+    "source": "https://commons.wikimedia.org/wiki/File:Blues_No2_by_Michael_Huber.ogg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  {
+    "title": "Blues No. 1",
+    "artist": "Michael Huber Trio · Acoustic piano jazz",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/ca/Blues_No1_by_Michael_Huber.ogg/Blues_No1_by_Michael_Huber.ogg.mp3",
+    "fallback": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Blues_No1_by_Michael_Huber.ogg",
+    "source": "https://commons.wikimedia.org/wiki/File:Blues_No1_by_Michael_Huber.ogg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+  }
 ];
 let enabled=get('enabled','1')!=='0',vol=Math.max(0,Math.min(100,Number(get('christmas-lounge-volume','5'))||0))/100;
-let index=Math.max(0,Math.min(songs.length-1,parseInt(get('christmas-lounge-track-2026','0'),10)||0)),blocked=false,unlocked=false,failed=false,alternate=false,serial=0,raf=0,failures=0;
-const audio=new Audio();audio.preload='none';audio.volume=vol;audio.loop=true;
+let index=Math.max(0,Math.min(songs.length-1,parseInt(get('acoustic-lounge-track','0'),10)||0)),blocked=false,unlocked=false,failed=false,alternate=false,serial=0,raf=0,failures=0;
+const audio=new Audio();audio.preload='none';audio.volume=vol;audio.loop=false;
 const playingVideos=new Set();
 function currentVideo(v){if(!v.isConnected||v.paused||v.ended||v.closest('[hidden]'))return false;const dialog=v.closest('dialog');return !dialog||dialog.open;}
 function videoBusy(){for(const v of playingVideos){if(!currentVideo(v)){playingVideos.delete(v);if(v.isConnected&&!v.paused&&!v.ended)v.pause();}}return playingVideos.size>0;}
@@ -41,7 +48,7 @@ function sync(gesture=false){
  audio.volume=vol;
  audio.play().then(()=>{if(token!==serial){if(!want())audio.pause();return;}if(!want()){audio.pause();draw();return;}blocked=false;unlocked=true;draw();}).catch(err=>{if(token!==serial)return;if(err?.name==='NotAllowedError'){blocked=true;draw();}else if(err?.name!=='AbortError'&&!audio.error){failed=true;draw();}});
 }
-function choose(i,gesture=true){serial++;audio.pause();index=i;put('christmas-lounge-track-2026',i);alternate=false;failed=false;blocked=false;if(gesture)failures=0;selectSource();enabled=true;put('enabled','1');sync(gesture);}
+function choose(i,gesture=true){serial++;audio.pause();index=i;put('acoustic-lounge-track',i);alternate=false;failed=false;blocked=false;if(gesture)failures=0;selectSource();enabled=true;put('enabled','1');sync(gesture);}
 audio.addEventListener('playing',()=>{unlocked=true;blocked=false;failed=false;failures=0;if(!want())audio.pause();draw();});
 audio.addEventListener('pause',draw);
 audio.addEventListener('ended',()=>{if(want())choose((index+1)%songs.length,false);else draw();});
