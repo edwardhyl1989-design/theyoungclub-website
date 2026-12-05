@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const declaredLanguage=document.documentElement.dataset.communityLanguage;
-const language=declaredLanguage==='ko'||declaredLanguage==='en'?declaredLanguage:(/\/community-en(?:\.html)?\/?$/i.test(location.pathname)||new URLSearchParams(location.search).get('lang')==='en'?'en':'ko'),EN=language==='en';const board=lang=>lang==='en'?'community-en.html':'community-ko.html';
+const language=declaredLanguage==='ko'||declaredLanguage==='en'?declaredLanguage:(/\/community-en(?:\.html)?\/?$/i.test(location.pathname)||new URLSearchParams(location.search).get('lang')==='en'?'en':(new URLSearchParams(location.search).get('site')==='ko'||new URLSearchParams(location.search).get('lang')==='ko'?'ko':'en')),EN=language==='en';const board=lang=>lang==='en'?'community-en.html':'community-ko.html';
 const list=document.getElementById('publicPreviewList');
 const detail=document.getElementById('publicDiscussionDetail');
 const alert=document.getElementById('publicDiscussionStatus');
@@ -49,7 +49,7 @@ if(list){
   }
   for(const p of data){
    const row=node('a','community-preview-row');
-   row.href=path(p.topic_id)+(p.community_language==='both'?'&lang='+language:'');
+   row.href=path(p.topic_id)+'&lang='+language+(language==='ko'?'&site=ko':'');
    const info=node('span','community-preview-info');
    info.append(node('span','community-preview-category',p.category||'DISCUSSION'));
    if(isArchive){
@@ -77,7 +77,7 @@ if(detail){
  }
  client.from('pta_topic_public_previews').select('topic_id,title,category,preview_text,published_at,community_language').eq('topic_id',id).maybeSingle().then(({data:p,error})=>{
   if(error||!p){if(!error&&!p)markUnavailable();if(alert)alert.textContent=(EN?"This preview is unavailable.":'이 게시글은 비공개이거나 공개 미리보기가 해제되었습니다. / This preview is unavailable.');return;}
-  const displayLanguage=p.community_language==='both'?language:p.community_language;
+  const displayLanguage=language;
   document.documentElement.lang=displayLanguage==='en'?'en':'ko';
   if(alert)alert.hidden=true;
   detail.hidden=false;

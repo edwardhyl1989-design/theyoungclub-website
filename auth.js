@@ -1,4 +1,5 @@
 (()=>{'use strict';
+const siteParams=new URLSearchParams(location.search);const koreanSite=siteParams.get('site')==='ko'||/(?:community-ko|blog)\.html/.test(siteParams.get('next')||'')||/[?&]site=ko(?:&|$)/.test(siteParams.get('next')||'');
 const $=id=>document.getElementById(id);
 const msg=(s,error=false,kind='')=>{
  const el=$('authMessage');el.replaceChildren();el.classList.toggle('error',error);el.classList.toggle('auth-verification-notice',kind==='verify');
@@ -6,28 +7,28 @@ const msg=(s,error=false,kind='')=>{
  const icon=document.createElement('span');icon.className='auth-verification-icon';icon.setAttribute('aria-hidden','true');icon.textContent='✉';
  const content=document.createElement('div');content.className='auth-verification-content';
  const label=document.createElement('span');label.className='auth-verification-label';label.textContent='EMAIL VERIFICATION';
- const title=document.createElement('strong');title.className='auth-verification-title';title.textContent='인증 이메일을 보냈습니다!';
- const detail=document.createElement('p');detail.textContent='가입하신 이메일의 받은편지함을 확인하고, 인증 링크를 누른 후 로그인해 주세요.';
+ const title=document.createElement('strong');title.className='auth-verification-title';title.textContent=(koreanSite?'인증 이메일을 보냈습니다!':"Verification email sent!");
+ const detail=document.createElement('p');detail.textContent=(koreanSite?'가입하신 이메일의 받은편지함을 확인하고, 인증 링크를 누른 후 로그인해 주세요.':"Check your inbox and click the verification link before logging in.");
  const english=document.createElement('p');english.className='auth-verification-english';english.textContent='Check your inbox and click the verification link before logging in.';
- const tip=document.createElement('p');tip.className='auth-verification-tip';tip.textContent='메일이 보이지 않나요? 스팸함 또는 프로모션함도 확인해 주세요.';
- const login=document.createElement('button');login.type='button';login.className='auth-verification-login';login.textContent='Go to Log In / 로그인하기';
+ const tip=document.createElement('p');tip.className='auth-verification-tip';tip.textContent=(koreanSite?'메일이 보이지 않나요? 스팸함 또는 프로모션함도 확인해 주세요.':"Can't find the email? Check your spam or promotions folder.");
+ const login=document.createElement('button');login.type='button';login.className='auth-verification-login';login.textContent=(koreanSite?'Go to Log In / 로그인하기':"Go to Log In");
  login.addEventListener('click',()=>{mode='login';view();$('authPassword').value='';$('authEmail').focus();});
- content.append(label,title,detail,english,tip,login);el.append(icon,content);
+ content.append(label,title,detail);if(koreanSite)content.append(english);content.append(tip,login);el.append(icon,content);
 };
 const allowed=new Set(['blog.html','post.html','community.html','community-ko.html','community-en.html','the-club.html','jobs.html','index.html','profile.html','admin-users.html','admin-members.html','admin-content.html','admin-apparel.html','admin-analytics.html','admin-support.html','shop.html']);
 const url=new URL(location.href);let next=url.searchParams.get('next')||'community.html';
 // Never redirect to an external URL or unsafe path.
-if(!allowed.has(next))next='community.html';
+next=next.split('?')[0];if(!allowed.has(next))next='community.html';if(next==='community.html')next=koreanSite?'community-ko.html':'community-en.html';
 const requestedTopic=url.searchParams.get('topic');
 const safeTopic=requestedTopic&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestedTopic)?requestedTopic:null;
 const communityRoute=['community.html','community-ko.html','community-en.html'].includes(next);
-const returnUrl=communityRoute&&safeTopic?next+'?topic='+encodeURIComponent(safeTopic):next;
+const returnParams=new URLSearchParams();if(koreanSite)returnParams.set('site','ko');if(communityRoute&&safeTopic)returnParams.set('topic',safeTopic);const returnUrl=next+(returnParams.size?'?'+returnParams:'');
 $('continueLink').href=returnUrl;
 const communityJoin=communityRoute&&!!safeTopic;
 if($('tycJoinContext'))$('tycJoinContext').hidden=!communityJoin;
 if(next==='admin-apparel.html'){
  const context=$('auth-context');
- if(context)context.textContent='Use your existing The Young Club account to access Apparel Management. Administrator permission is required. / 기존 계정으로 로그인하세요. 관리자 권한이 필요합니다.';
+ if(context)context.textContent=(koreanSite?'Use your existing The Young Club account to access Apparel Management. Administrator permission is required. / 기존 계정으로 로그인하세요. 관리자 권한이 필요합니다.':"Use your existing The Young Club account to access Apparel Management. Administrator permission is required.");
 }
 let mode=url.searchParams.get('mode')==='signup'?'signup':'login',client=null,user=null;
 function view(){const signup=mode==='signup';document.querySelector('.auth-card')?.classList.toggle('is-signup',signup);$('authHeading').textContent=signup?'Welcome to TYC':'Welcome Back';$('authEyebrow').textContent=signup?'THE YOUNG CLUB / CREATE AN ACCOUNT':'THE YOUNG CLUB / MEMBER ACCESS';const context=$('auth-context');if(context&&next!=='admin-apparel.html')context.textContent=communityJoin
@@ -139,7 +140,7 @@ async function init(){if(!window.supabase?.createClient||!/^https:\/\/[\w-]+\.su
  const {data:{session}}=await client.auth.getSession();sessionView(session?.user||null);
  client.auth.onAuthStateChange((event,session)=>{if(['SIGNED_IN','SIGNED_OUT','TOKEN_REFRESHED','INITIAL_SESSION'].includes(event))sessionView(session?.user||null);});
 }
-$('authForm').addEventListener('submit',async e=>{e.preventDefault();if(!client)return;const email=$('authEmail').value.trim(),password=$('authPassword').value,button=$('submitBtn');if(mode==='signup'&&password!==$('authConfirm').value){msg('Passwords do not match. / 비밀번호가 일치하지 않습니다.',true);return;}button.disabled=true;msg('Processing...');try{if(mode==='signup'){const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:new URL('auth.html?next='+encodeURIComponent(next)+(safeTopic?'&topic='+encodeURIComponent(safeTopic):''),location.href).href}});if(error)throw error;if(data.session){sessionView(data.user);const state=await resolveNickname(data.user);if(state==='complete')msg('Account created. You can continue. / 계정이 생성되었습니다.');}else msg('',false,'verify');}else{
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();if(!client)return;const email=$('authEmail').value.trim(),password=$('authPassword').value,button=$('submitBtn');if(mode==='signup'&&password!==$('authConfirm').value){msg((koreanSite?'Passwords do not match. / 비밀번호가 일치하지 않습니다.':"Passwords do not match."),true);return;}button.disabled=true;msg('Processing...');try{if(mode==='signup'){const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:new URL('auth.html?next='+encodeURIComponent(next)+(koreanSite?'&site=ko':'')+(safeTopic?'&topic='+encodeURIComponent(safeTopic):''),location.href).href}});if(error)throw error;if(data.session){sessionView(data.user);const state=await resolveNickname(data.user);if(state==='complete')msg((koreanSite?'Account created. You can continue. / 계정이 생성되었습니다.':"Account created. You can continue."));}else msg('',false,'verify');}else{
  const {data,error}=await client.auth.signInWithPassword({email,password});
  if(error)throw error;
  // Credentials are checked first, so ban reasons are only revealed to
@@ -150,7 +151,7 @@ $('authForm').addEventListener('submit',async e=>{e.preventDefault();if(!client)
   if(blocked){sessionView(null);return;}
  }catch(verificationError){
   try{await client.auth.signOut();}catch{}
-  throw Error('Unable to verify account access. Please try again. / 계정 상태를 확인하지 못했습니다.');
+  throw Error((koreanSite?'Unable to verify account access. Please try again. / 계정 상태를 확인하지 못했습니다.':"Unable to verify account access. Please try again."));
  }
  sessionView(data.user);
  if(await resolveNickname(data.user)==='complete')location.replace(returnUrl);
@@ -162,7 +163,7 @@ $('continueLink').addEventListener('click',event=>{
  event.preventDefault();
  if(!nicknameUI||nicknameState==='complete')location.replace(returnUrl);
 });
-$('resetBtn').addEventListener('click',async()=>{if(!client)return;const email=$('authEmail').value.trim();if(!email){msg('Enter your email address first. / 먼저 이메일을 입력해 주세요.',true);return;}const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:new URL('jobs.html',location.href).href});msg(error?error.message:'Please check your email for reset instructions. / 비밀번호 재설정 이메일을 확인해 주세요.',!!error)});
+$('resetBtn').addEventListener('click',async()=>{if(!client)return;const email=$('authEmail').value.trim();if(!email){msg((koreanSite?'Enter your email address first. / 먼저 이메일을 입력해 주세요.':"Enter your email address first."),true);return;}const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:new URL('jobs.html',location.href).href});msg(error?error.message:(koreanSite?'Please check your email for reset instructions. / 비밀번호 재설정 이메일을 확인해 주세요.':"Please check your email for reset instructions."),!!error)});
 $('logoutBtn').addEventListener('click',async()=>{if(!client)return;const {error}=await client.auth.signOut();if(error)msg(error.message,true);else{mode='login';view();sessionView(null);msg('Signed out.')}});
-view();init().then(()=>{if(!user&&url.searchParams.get('reason')==='idle')msg('You were signed out after 30 minutes of inactivity. Please log in again. / 30분 동안 활동이 없어 자동 로그아웃되었습니다. 다시 로그인해 주세요.');}).catch(e=>msg(e.message,true));
+view();init().then(()=>{if(!user&&url.searchParams.get('reason')==='idle')msg((koreanSite?'You were signed out after 30 minutes of inactivity. Please log in again. / 30분 동안 활동이 없어 자동 로그아웃되었습니다. 다시 로그인해 주세요.':"You were signed out after 30 minutes of inactivity. Please log in again."));}).catch(e=>msg(e.message,true));
 })();
