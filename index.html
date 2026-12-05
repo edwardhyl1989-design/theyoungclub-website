@@ -383,6 +383,11 @@ body.tyc-approved-home .p-editorial-grid .p-vertical-list-arrow:focus-visible{ou
 <style>.p-nav > a.hidden-board-star[hidden]{display:none!important}</style>
 <style id="tyc-home-stable-nav">/* Keep home-only country flags and NASM link from shifting the core navigation. */
 @media(min-width:1350px){body.tyc-approved-home.tyc-unified-header>header.p-header .tyc-home-brand-group{position:relative;gap:0}body.tyc-approved-home.tyc-unified-header>header.p-header .tyc-home-brand-group>#tyc-site-flags{position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%)}body.tyc-approved-home.tyc-unified-header>header.p-header .p-nav.tyc-header-nav{position:relative}body.tyc-approved-home.tyc-unified-header>header.p-header .p-nav.tyc-header-nav>.hidden-board-star:not([hidden]){position:absolute!important;right:0;top:50%;transform:translateY(-50%)!important;min-height:0!important;height:37px;padding-block:8px!important;margin:0!important}}
+/* Keep the flag hit targets above the adjacent navigation grid cell. */
+body.tyc-approved-home.tyc-unified-header>header.p-header .tyc-home-brand-group{position:relative;z-index:8}
+body.tyc-approved-home.tyc-unified-header>header.p-header #tyc-site-flags{z-index:9;pointer-events:auto}
+body.tyc-approved-home.tyc-unified-header>header.p-header #tyc-site-flags>a{position:relative;pointer-events:auto;cursor:pointer}
+body.tyc-approved-home.tyc-unified-header>header.p-header #tyc-site-flags>a>svg{pointer-events:none}
 /* The optional Korean-only shortcut must never increase the shared menu row height. */
 @media(max-width:1349px){
  body.tyc-approved-home.tyc-unified-header>header.p-header .p-nav.tyc-header-nav>a.hidden-board-star:not([hidden]){
