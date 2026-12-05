@@ -1,5 +1,5 @@
 /* MOVEMENT PROFESSIONALS · editorial theme. Only this page body and its dialogs are themed. */
-body.fitness-page:has(.mp-grid){background:#ffffff;color:#171c25}
+body.fitness-page:has(.mp-grid){background:#f7eee4;color:#171c25}
 .mp-grid{--mp-blue:#122e8b;--mp-ink:#15191e;--mp-muted:#62636a;--mp-coral:#ff7053;--mp-paper:#fffaf4;--mp-line:#e1d6cb;grid-template-columns:minmax(215px,245px) minmax(0,1fr);gap:24px}
 .fitness-shell:has(.mp-grid){width:min(1440px,100% - 48px);margin:24px auto 58px}
 .fitness-shell:has(.mp-grid) .movement-language{margin-bottom:12px}
