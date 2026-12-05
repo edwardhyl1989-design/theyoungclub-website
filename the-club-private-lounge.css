@@ -132,3 +132,17 @@ body.club-editorial-theme .center .post .actions button.active:not(.is-liked){ba
 /* Header photo masks and shared glass theme are strictly Club-only. */
 html body.club-editorial-theme>header.club-top.tyc-glass-header::before,
 html body.club-editorial-theme>header.club-top.tyc-glass-header::after{background-image:none!important;background-color:transparent!important}
+
+/* Live QA: contrast for compact legacy components on Home, Discussions and Challenges. */
+body.club-editorial-theme .center #categories .discussion-sort-row>.discussion-sort-option:not(.is-selected):not([aria-pressed=true]){
+ background:var(--lounge-card)!important;color:var(--lounge-gold-light)!important;border-color:var(--lounge-line)!important;box-shadow:none!important
+}
+body.club-editorial-theme .center #feed .club-discussion-table :is(.discussion-views,.discussion-view-icon,.discussion-view-value){color:var(--lounge-muted)}
+body.club-editorial-theme .center :is(#challengePopular,#challengeRecommendations,#myChallengesBody,#challengeCategoryLeaderboard){background:var(--lounge-card);border-color:var(--lounge-line);color:var(--lounge-text)}
+body.club-editorial-theme .center :is(.challenge-browse-link,.challenge-progress-button){background:var(--lounge-raised);color:var(--lounge-gold-light);border-color:var(--lounge-line)}
+body.club-editorial-theme .center :is(.challenge-length,.challenge-secondary,#activeChallengeCount,#activeChallengeSort,.challenge-members p,.challenge-history-table td,.my-challenge-count){color:var(--lounge-muted)}
+body.club-editorial-theme .center .challenge-state{color:#c0d5aa}
+body.club-editorial-theme .center :is(.challenge-cover,.challenge-cover-fallback){background-color:var(--lounge-raised)}
+body.club-editorial-theme .center #homeChallengeTrack .home-challenge-duration{color:var(--lounge-gold-light)!important;background-color:var(--lounge-raised)!important}
+body.club-editorial-theme .center .club-editorial-header>#clubHomeTabs button.active{border-bottom-color:var(--lounge-gold)!important;color:var(--lounge-gold-light)!important}
+body.club-editorial-theme .center :is(.club-topic-scroll-button,.category-scroll-arrow,.topic-scroll-arrow){background:var(--lounge-card);color:var(--lounge-gold-light);border-color:var(--lounge-line)}
