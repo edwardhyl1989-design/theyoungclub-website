@@ -72,7 +72,7 @@ db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'&&user){user=
 function avatar(p){let a=el('img','avatar');a.alt='';if(p?.avatar)a.src=url(p.avatar);else a.src='club-green-sprout.svg';return a}
 let clubVerifiedRoles=new Map();
 async function loadClubVerifiedRoles(){
- const result=await db.rpc('tyc_constellation_members');
+ const result=await db.rpc('tyc_club_public_badges');
  clubVerifiedRoles=!result.error&&Array.isArray(result.data)?new Map(result.data.filter(x=>['PTA','SPTA'].includes(x.member_role)).map(x=>[x.member_id,x.member_role])):new Map();
 }
 function clubVerifiedBadge(id){
