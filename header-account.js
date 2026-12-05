@@ -4,9 +4,14 @@ const page=(location.pathname.split('/').filter(Boolean).pop()||'index.html').re
 const query=new URLSearchParams(location.search);
 let locale=query.get('site')==='ko'||page==='community-ko'||page==='blog'?'ko':'en';
 const home=page==='index';
-const routes=new Set(['index','the-club','jobs','pta-news','shop','profile','community-explore','discussion','auth','blog']);
+const routes=new Set(['index','the-club','fitness-community','jobs','pta-news','shop','profile','community-explore','discussion','auth','blog']);
 function pathFor(raw){try{const u=new URL(raw,location.href);if(u.origin!==location.origin)return null;let p=(u.pathname.split('/').filter(Boolean).pop()||'index').replace(/\.html$/,'');if(p==='community'){u.pathname=u.pathname.replace(/community(?:\.html)?\/?$/,'community-'+locale+'.html');return u;}if(p==='auth'){const next=u.searchParams.get('next');if(next){const n=pathFor(next);if(n)u.searchParams.set('next',n.pathname.replace(/^\//,'')+n.search+n.hash);} }if(routes.has(p)){if(locale==='ko')u.searchParams.set('site','ko');else u.searchParams.delete('site');return u;}return null;}catch{return null;}}
 function paint(){
+for(const nav of document.querySelectorAll('header nav.tyc-header-nav,header nav.p-nav,header nav.shop-primary-nav')){
+ if(nav.querySelector('a[href*="fitness-community"]'))continue;
+ const anchor=[...nav.querySelectorAll('a')].find(a=>a.textContent.trim()==='PTA COMMUNITY');
+ if(anchor){const a=document.createElement('a');a.href='fitness-community.html';a.textContent='FITNESS COMMUNITY';if(page==='fitness-community')a.setAttribute('aria-current','page');anchor.after(a);}
+}
 for(const a of document.querySelectorAll('a[href]:not([data-tyc-site-flag])')){const u=pathFor(a.getAttribute('href'));if(!u)continue;const original=a.getAttribute('href');if(original.startsWith('#'))continue;const next=u.pathname+u.search+u.hash;if(a.getAttribute('href')!==next)a.setAttribute('href',next);
 if(locale==='en'&&/(?:^|\/)blog\.html$/.test(u.pathname)&&a.closest('header,nav,[data-account-menu]'))a.style.display='none';}
 for(const el of document.querySelectorAll('[data-account-header][data-next]')){const u=pathFor(el.dataset.next);if(u)el.dataset.next=u.pathname.replace(/^\//,'')+u.search+u.hash;}
