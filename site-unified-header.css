@@ -259,11 +259,11 @@ html[data-tyc-home-sky] body.club-editorial-theme>header.club-top .club-header-a
     padding-block: 0;
   }
   body.tyc-unified-header > header.p-header .p-nav.tyc-header-nav {
-    --tyc-sky-ink: #20382e;
-    --tyc-sky-accent: #896c39;
+    --tyc-sky-ink: #f5f7f5;
+    --tyc-sky-accent: #e8c77c;
     margin-inline: calc(-1 * var(--p-gutter));
     padding: 10px var(--p-gutter) 3px;
-    background: #fbf7ef;
+    background: #103638 !important;
   }
   body.tyc-unified-header > header.p-header > .tyc-panorama-sky {
     height: 54px;
