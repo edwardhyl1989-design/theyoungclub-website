@@ -1,0 +1,104 @@
+/* Artistic Neutral — Club-only paint layer. Retains existing geometry, controls,
+   shared clock header, music, visitor constellation, and member-owned themes. */
+body.club-editorial-theme {
+  --fest-ivory:#fff; --fest-paper:#fff; --fest-snow:#fff;
+  --fest-line:#e4e3e7; --fest-ink:#29292e; --fest-muted:#64616b;
+  --fest-gold:#756a85; --fest-gold-dark:#504957;
+  --fest-gold-pale:#f2eff4; --fest-gold-line:#d8d1df;
+  --fest-red:#343139; --fest-red-dark:#29282e; --fest-red-pale:#f1edf3; --fest-red-line:#d8d1df;
+  --fest-green:#315842; --fest-green-pale:#e9efe6;
+  --fest-red-gradient:#303037; --fest-red-hover:#48454e;
+  --fest-gold-gradient:#f0edf2; --fest-paper-gradient:#fff;
+  --fest-red-shadow:0 2px 5px #29282e19; --fest-gold-shadow:0 1px 3px #29282e0d;
+  --xmas-deep:#504957; --xmas-cloud:#a8b5c5; --xmas-pink:#dbbfc4;
+  --xmas-shadow:0 2px 6px #29282e0b; --xmas-raised:0 1px 3px #29282e0d;
+  --xmas-primary-shadow:0 2px 5px #29282e19;
+  background:#fff; color:var(--fest-ink);
+}
+body.club-editorial-theme main .layout>.center,
+body.club-editorial-theme main .layout>nav.rail {background:#fff;border-color:var(--fest-line)}
+body.club-editorial-theme main .layout>nav.rail>button.active:not(.rail-create){
+  background:#f0edf2;color:#504957;border-color:#e4dfe8;box-shadow:inset 2px 0 #756a85;
+}
+body.club-editorial-theme main .layout>nav.rail>button:not(.rail-create):is(:hover,:focus-visible){
+  background:#f5f3f6;color:#504957;border-color:#e4dfe8;box-shadow:none;
+}
+body.club-editorial-theme main .layout>nav.rail>.club-rail-art{
+  background-image:url('club-artistic-rail.svg');background-size:100% 100%;background-position:center bottom;background-repeat:no-repeat;color:#62566a;
+}
+body.club-editorial-theme main .layout>nav.rail>.club-rail-art em{color:#62566a;text-shadow:none}
+body.club-editorial-theme .club-rail-art span{border-top-color:#c5b8ce}
+body.club-editorial-theme .center>.club-editorial-header{
+  background:#fff;
+}
+body.club-editorial-theme .center>.club-editorial-header::before{
+  background-image:url('club-artistic-ribbon.svg');background-size:100% 100%;background-position:right center;mix-blend-mode:normal;opacity:1;
+}
+body.club-editorial-theme .center>.club-editorial-header::after{
+  background:linear-gradient(90deg,#fff 0%,#fff 10%,#ffffffeb 19%,#ffffff40 33%,transparent 59%);
+}
+/* Only the decorative seasonal overlays are suppressed. No interactive elements removed. */
+body.club-editorial-theme .club-editorial-header>.club-winter-scene{visibility:hidden}
+body.club-editorial-theme .club-editorial-header .club-intro .club-mark::after{content:none!important}
+body.club-editorial-theme .club-editorial-header .club-intro-wordmark{border-left-color:#e4e3e7}
+body.club-editorial-theme .club-editorial-header>#clubHomeTabs button.active{color:#29292e;border-bottom-color:#756a85}
+body.club-editorial-theme main .center>.club-searchbar .club-searchfield{
+ background:#eff0f2!important;border-color:#e7e6e9!important;color:#504957!important;box-shadow:none!important;
+}
+body.club-editorial-theme main .center>.club-searchbar .club-searchfield #search{
+ background:transparent!important;color:#29292e!important;box-shadow:none!important;
+}
+body.club-editorial-theme main .center>.club-searchbar .club-searchfield #search::placeholder{color:#64616b;opacity:1}
+body.club-editorial-theme main .center>.club-searchbar .club-searchfield:focus-within{border-color:#756a85!important;box-shadow:0 0 0 2px #d8d1df!important}
+body.club-editorial-theme .center .club-featured-post .featured-copy,
+body.club-editorial-theme .center #homeChallengeTrack .featured-copy{background:#fff}
+body.club-editorial-theme .center :is(#feed>.post,#feed>.club-challenge-card,#feed>.feed-row,.featured-track>.club-featured-post,#homeChallengeTrack>.home-challenge-card,#activeChallengeTrack>.challenge-compact){
+ border-color:var(--fest-line);box-shadow:var(--xmas-shadow);
+}
+body.club-editorial-theme .center :is(#categories button,#contentTypes button,.challenge-browse-filters>button,.featured-carousel-arrow,.discussion-detail-nav button){
+ box-shadow:0 1px 3px #29282e0d;
+}
+body.club-editorial-theme .center #categories button:not(.active):not(.is-selected):not([aria-pressed=true]):hover,
+body.club-editorial-theme .center #contentTypes button:not(.active):not(.is-selected):not([aria-pressed=true]):hover{
+ border-color:#d8d1df;box-shadow:0 2px 5px #29282e12;
+}
+/* All topic labels stay legible; the small icons carry the multicolour palette.
+   Home/Feed topic order is General, Fitness, Wellness, Lifestyle, Food, Travel, Pilates, Yoga, PT. */
+body.club-editorial-theme .center #categories button{--topic-art:#756a85}
+body.club-editorial-theme .center #categories button:nth-child(9n+1){--topic-art:#88556f}
+body.club-editorial-theme .center #categories button:nth-child(9n+2){--topic-art:#50738c}
+body.club-editorial-theme .center #categories button:nth-child(9n+3){--topic-art:#a45a54}
+body.club-editorial-theme .center #categories button:nth-child(9n+4){--topic-art:#65816d}
+body.club-editorial-theme .center #categories button:nth-child(9n+5){--topic-art:#896b93}
+body.club-editorial-theme .center #categories button:nth-child(9n+6){--topic-art:#a36e43}
+body.club-editorial-theme .center #categories button:nth-child(9n+7){--topic-art:#5d806d}
+body.club-editorial-theme .center #categories button:nth-child(9n+8){--topic-art:#815a88}
+body.club-editorial-theme .center #categories button:nth-child(9n+9){--topic-art:#a36e43}
+body.club-editorial-theme .center #categories button:not(.active):not(.is-selected):not([aria-pressed=true]) .topic-icon{color:var(--topic-art)!important}
+body.club-editorial-theme .highlight-avatar .avatar{border-color:#d8d1df}
+body.club-editorial-theme .highlight-member:is(:hover,:focus-visible) .highlight-avatar{box-shadow:0 0 0 3px #f1edf3,0 2px 6px #29282e19}
+body.club-editorial-theme .center .club-discussion-table th{background:#f4f3f5}
+body.club-editorial-theme .center .club-discussion-table td{border-color:#e9e7eb}
+body.club-editorial-theme .center #feed .club-discussion-table tbody tr:hover{background:#f6f4f7}
+body.club-editorial-theme .center .club-points-card{background:#fff;border-color:#e4e3e7}
+body.club-editorial-theme .center .challenge-progress-bar::-webkit-progress-value,
+body.club-editorial-theme #clubPoints .club-points-track-fill{background:linear-gradient(90deg,#c5b8ce,#756a85)}
+body.club-editorial-theme #clubPostMenu:not(.club-post-sidebar-menu){background:#fff;border-color:#e4e3e7;color:#29292e}
+body.club-editorial-theme #clubPostMenu:not(.club-post-sidebar-menu) .club-post-menu-label{border-color:#e4e3e7;color:#64616b}
+body.club-editorial-theme #clubPostMenu:not(.club-post-sidebar-menu)>button{color:#29292e}
+body.club-editorial-theme #clubPostMenu:not(.club-post-sidebar-menu)>button:is(:hover,:focus-visible){background:#f2eff4;color:#504957}
+body.club-editorial-theme #clubPostMenu:not(.club-post-sidebar-menu) .club-post-icon{color:#756a85}
+body.club-editorial-theme .tyc-support-widget{
+ --chat-paper:#fff;--chat-bg:#f5f4f6;--chat-line:#e4e3e7;--chat-ink:#29292e;--chat-gold:#756a85;--chat-green:#504957;--chat-muted:#64616b;
+}
+body.club-editorial-theme .tyc-support-widget>.tyc-support-launcher{
+ background:#fff;border-color:#e4e3e7;color:#29292e;box-shadow:0 2px 8px #29282e12;
+}
+body.club-editorial-theme .tyc-support-widget>.tyc-support-launcher:hover{background:#f2eff4;border-color:#d8d1df}
+body.club-editorial-theme .tyc-support-widget .tyc-support-heading{background:#f5f3f6}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ body.club-editorial-theme .center #feed>article.post:not(:active):hover,
+ body.club-editorial-theme .center #feed>.club-challenge-card:not(:active):hover,
+ body.club-editorial-theme .center #feed.is-space-gallery>.space-post-tile:not(:active):hover,
+ body.club-editorial-theme .center .featured-track>.club-featured-post:not(:active):hover{border-color:#cbc2d3;box-shadow:0 5px 14px #29282e15}
+}
