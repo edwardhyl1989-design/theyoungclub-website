@@ -11,7 +11,27 @@ body.tyc-shared-home-header>.p-header *,body.tyc-shared-home-header>.p-header *:
 body.tyc-shared-home-header>.p-header .p-brand-type small{line-height:1}
 @media(max-width:600px){body.tyc-shared-home-header>.p-header .p-header-inner{align-items:center;justify-content:normal}body.tyc-shared-home-header>.p-header .p-nav>a{min-height:0;max-width:none;white-space:nowrap;letter-spacing:normal;line-height:1.25}}
 </style><link rel="stylesheet" href="profile-editorial-theme.css?v=1"><link rel="stylesheet" href="site-unified-header.css?v=star-pulse-fix-20261127"><script src="site-unified-header-clock.js?v=star-pulse-fix-20261127"></script><link rel="stylesheet" href="site-readable-typography.css?v=trial1">
-<link rel="stylesheet" href="member-credential-badges.css?v=credential-c1"></head>
+<link rel="stylesheet" href="member-credential-badges.css?v=credential-c1"><style id="professional-verification-polish">
+#professional-verification{--pv-ink:#203e33;--pv-muted:#62736b;--pv-border:#dce5df;padding:clamp(20px,4vw,36px);box-sizing:border-box}
+#professional-verification[hidden],#professional-verification fieldset[hidden]{display:none!important}
+#professional-verification .profile-section-title{margin:0 0 8px;color:var(--pv-ink)}
+#professional-verification .profile-detail{max-width:680px;line-height:1.65;color:var(--pv-muted)}
+#professional-status{display:block;margin:18px 0 22px;padding:12px 16px;border:1px solid var(--pv-border);border-radius:10px;background:#f1f5f2;color:#456254;font-size:13px;overflow-wrap:anywhere}
+#professional-form{display:grid;gap:18px;width:100%;max-width:760px}
+#professional-form label{display:grid;gap:7px;min-width:0;margin:0;font-size:13px;font-weight:600;color:var(--pv-ink)}
+#professional-form select,#professional-form input{box-sizing:border-box;width:100%;min-width:0;min-height:46px;padding:11px 13px;border:1px solid #d2ddd6;border-radius:9px;background:#fff;color:#203e33;font:inherit;font-weight:400;transition:border-color .15s,box-shadow .15s}
+#professional-form select:focus,#professional-form input:focus{outline:2px solid #527e67;outline-offset:2px}
+#professional-form fieldset{min-width:0;margin:0;padding:20px;border:1px solid var(--pv-border);border-radius:12px;background:#f8faf8;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+#professional-form #professional-cert{grid-template-columns:1fr}
+#professional-form input[type=file]{padding:9px;font-size:13px}
+#professional-form input[type=file]::file-selector-button{border:0;border-radius:6px;padding:9px 12px;margin-right:10px;background:#e6eee8;color:#203e33;cursor:pointer}
+#professional-form button[type=submit]{min-height:46px;border-radius:9px;background:#214b39;color:#fff;font-weight:600;letter-spacing:.02em;transition:background .15s}
+#professional-form button[type=submit]:hover:not(:disabled){background:#32634c}
+#professional-form button:disabled{opacity:.6;cursor:wait}
+#professional-message{margin:12px 0 0;color:var(--pv-ink);overflow-wrap:anywhere}
+#professional-message:empty{display:none}
+@media(max-width:600px){#professional-form fieldset{grid-template-columns:1fr;padding:15px;gap:14px}}
+</style></head>
 <body class="tyc-profile-page tyc-approved-home tyc-shared-home-header profile-editorial tyc-unified-header">
 <header class="p-header tyc-site-header"><div class="p-header-inner tyc-header-inner"><a class="p-brand tyc-header-brand" href="index.html" aria-label="The PTA Club by The Young Club — Home"><span class="p-brand-mark"><img src="tyc-sprout-mark.svg" alt="" width="43" height="32"><img class="p-live-wing" src="tyc-gold-wing-star.svg?v=gold32" alt="" aria-hidden="true"></span><span class="p-brand-type"><strong>THE PTA CLUB</strong><small>BY THE YOUNG CLUB</small></span></a><nav class="p-nav tyc-header-nav" aria-label="Main navigation"><a href="index.html">HOME</a><a href="blog.html">PTA BLOG</a><a href="community.html">PTA COMMUNITY</a><a href="movement-professionals.html">MOVEMENT PROFESSIONALS</a><a href="the-club.html">THE CLUB</a><a href="pta-news.html">PTA NEWS</a><a href="jobs.html">JOBS</a><a href="shop.html">SHOP</a></nav><div class="p-account-slot"><span class="p-account blog-account" data-account-header data-next="profile.html"><a class="blog-login-link" data-login-link href="auth.html?next=profile.html"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2c0-4 4-6 9-6s9 2 9 6v2Z"/></svg><span>Log In</span></a><span class="blog-account-signed" data-account-signed hidden><button class="blog-account-trigger" data-account-trigger type="button" aria-haspopup="true" aria-expanded="false" aria-controls="account-menu-profile"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2c0-4 4-6 9-6s9 2 9 6v2Z"/></svg><span>My Account</span><span aria-hidden="true">⌄</span></button><span class="blog-account-menu" id="account-menu-profile" data-account-menu hidden><a href="profile.html" aria-current="page">My Profile</a><button type="button" data-account-logout>Log Out</button></span></span></span></div></div></header>
 <main class="wrap profile-main"><div class="profile-hero"><div class="profile-kicker">THE YOUNG CLUB · MEMBER CENTER</div><h1>My Profile</h1><p class="profile-intro">Manage your account and view your PTA Community membership status.</p></div>
