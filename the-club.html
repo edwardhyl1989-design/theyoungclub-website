@@ -1473,10 +1473,13 @@ main .layout > nav.rail > button.rail-create.tyc-nav-tap{animation:tyc-rail-post
 <meta property="og:url" content="https://theyoungclub.com/the-club.html">
 <link rel="canonical" href="https://theyoungclub.com/the-club.html">
 <style id="club-ivory-navy-preview">
-body.club-editorial-theme{--tyc-sky-ink:#f9f5ed;--tyc-sky-accent:#e8c27a;--tyc-sky-border:#bca16b}
-body.club-editorial-theme>header.club-top{background:#102535!important;color:#fff!important;border-color:#bca16b!important}
-body.club-editorial-theme>header.club-top :is(.p-brand-type,.p-brand-type strong,.p-brand-type small,.club-site-links a){color:#f9f5ed!important}
-body.club-editorial-theme>header.club-top .club-site-links a[aria-current=page]{color:#f4ce83!important;text-decoration:none!important;box-shadow:inset 0 -3px #e9bd69!important;background:transparent!important}
+/* Development preview: preserve the live panorama and daytime colors; recolor only the night sky. */
+html[data-tyc-home-sky="night"] body.club-editorial-theme{--tyc-sky-ink:#f9f5ed;--tyc-sky-accent:#e8c27a;--tyc-sky-border:#bca16b}
+html[data-tyc-home-sky="night"] body.club-editorial-theme>header.club-top:has(>.club-site-links){background:linear-gradient(180deg,#102535,#203b5b)!important;color:#fff!important;border-color:#bca16b!important}
+html[data-tyc-home-sky="night"] body.club-editorial-theme>header.club-top:has(>.club-site-links):not([data-tyc-sky-ready]){background-image:linear-gradient(180deg,#102535,#203b5b)!important}
+html[data-tyc-home-sky="night"] body.club-editorial-theme>header.club-top>.tyc-panorama-sky{filter:url("#club-night-navy-filter")}
+html[data-tyc-home-sky="night"] body.club-editorial-theme>header.club-top :is(.p-brand-type,.p-brand-type strong,.p-brand-type small,.club-site-links a){color:#f9f5ed!important}
+html[data-tyc-home-sky="night"] body.club-editorial-theme>header.club-top .club-site-links a[aria-current=page]{color:#f4ce83!important;text-decoration:none!important;box-shadow:inset 0 -3px #e9bd69!important;background:transparent!important}
 body.club-editorial-theme main,body.club-editorial-theme main .layout,body.club-editorial-theme main .center{background-color:#faf6f0!important;color:#252321}
 body.club-editorial-theme main .layout>nav.rail{background-color:#faf5ee!important}
 body.club-editorial-theme main .club-editorial-header{background-color:#faf5ee!important}
@@ -1633,4 +1636,4 @@ refresh();window.addEventListener('pageshow',refresh);document.addEventListener(
  },true);
  reduced.addEventListener?.('change',()=>{if(reduced.matches)for(const b of rail.querySelectorAll('.tyc-nav-tap')){clearTimeout(timers.get(b));b.classList.remove('tyc-nav-tap');timers.delete(b);}});
 })();
-</script></body></html>
+</script><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none"><defs><filter id="club-night-navy-filter" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  .30 .70 0 0 0  -.60 .60 1 0 0  0 0 0 1 0"/></filter></defs></svg></body></html>
