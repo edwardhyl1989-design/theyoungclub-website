@@ -199,3 +199,20 @@ body.club-editorial-theme .center .highlight-member .highlight-avatar{
   box-shadow:0 0 0 2px var(--highlight-ring),0 4px 7px #443c4d35,0 7px 11px #443c4d21;
  }
 }
+
+/* Club Highlights: gold shimmer belongs only to the existing online avatar ring. */
+body.club-editorial-theme .center .highlight-member.is-online .highlight-avatar{
+  border-color:#f6d88a;
+  background:conic-gradient(from 25deg,#bc8b39,#fff5c4 23%,#d29a3c 43%,#fff6d1 70%,#bc8b39);
+  box-shadow:0 0 0 1px #cc9c48,0 0 8px #e9bf5e80,0 4px 8px #443c4d25;
+  animation:club-highlight-online-glow 2.6s ease-in-out infinite;
+}
+@keyframes club-highlight-online-glow{
+  0%,100%{box-shadow:0 0 0 1px #c59746,0 0 5px #e5b84e55,0 4px 8px #443c4d25}
+  45%{box-shadow:0 0 0 1px #e7be65,0 0 10px 2px #f5d579a0,0 4px 8px #443c4d25}
+  63%{box-shadow:0 0 0 1px #d9ac50,0 0 6px #f4d17b70,0 4px 8px #443c4d25}
+  77%{box-shadow:0 0 0 1px #f1d480,0 0 9px 1px #f5d57990,0 4px 8px #443c4d25}
+}
+@media(prefers-reduced-motion:reduce){
+ body.club-editorial-theme .center .highlight-member.is-online .highlight-avatar{animation:none}
+}

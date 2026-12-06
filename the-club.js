@@ -145,15 +145,44 @@ function renderHomeChallenges(){
  track.scrollLeft=Math.min(offset,Math.max(0,track.scrollWidth-track.clientWidth));
 }
 
+// Only the current public Highlight members' online status is returned; no timestamps.
+let highlightOnlineIds=new Set(),highlightPresenceAt=0,highlightPresencePending=false;
+function paintHighlightPresence(){
+ const online=user&&Date.now()-highlightPresenceAt<45000?highlightOnlineIds:new Set();
+ for(const b of $('highlightMembers')?.querySelectorAll('.highlight-member[data-member-id]')||[]){
+  const active=online.has(b.dataset.memberId),name=b.dataset.memberName;
+  b.classList.toggle('is-online',active);
+  b.title=name+(active?' · Online':'');
+  b.setAttribute('aria-label','View posts by '+name+(active?', online':''));
+ }
+}
+async function refreshHighlightPresence(){
+ if(!user||document.hidden||!['home','feed'].includes(tab)||highlightPresencePending)return;
+ if(Date.now()-highlightPresenceAt<20000)return;
+ const uid=user.id;
+ highlightPresencePending=true;
+ try{
+  const {data,error}=await db.rpc('tyc_club_highlight_online',{p_locale:siteLocale});
+  if(user?.id!==uid)return;
+  if(error)throw error;
+  highlightOnlineIds=new Set((data||[]).map(row=>row.member_id));
+  highlightPresenceAt=Date.now();
+ }catch{highlightOnlineIds.clear();highlightPresenceAt=0;}
+ finally{highlightPresencePending=false;paintHighlightPresence();}
+}
+setInterval(()=>{paintHighlightPresence();void refreshHighlightPresence();},30000);
+window.addEventListener('focus',()=>{paintHighlightPresence();void refreshHighlightPresence();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){paintHighlightPresence();void refreshHighlightPresence();}});
 function renderHighlights(){
  const strip=$('clubHighlights'),track=$('highlightMembers');if(!strip||!track)return;
  strip.hidden=!['home','feed'].includes(tab);
  const newest=posts.filter(p=>sectionOf(p)==='feed').sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)||String(b.id).localeCompare(String(a.id)));const ids=[...new Set(newest.map(p=>p.author_id))].filter(id=>profiles.has(id)).slice(0,30);
  track.replaceChildren();
  for(const id of ids){const p=profiles.get(id);const b=btn('',()=>{spaceId=id;$('search').value='';switchTab('space');$('space').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});},'highlight-member');
- b.setAttribute('aria-label','View posts by '+p.nickname);b.title=p.nickname;
+ b.dataset.memberId=id;b.dataset.memberName=p.nickname;b.setAttribute('aria-label','View posts by '+p.nickname);b.title=p.nickname;
  const ring=el('span','highlight-avatar');const pic=avatar(p);pic.loading='lazy';pic.decoding='async';pic.onerror=()=>{pic.onerror=null;pic.src='club-green-sprout.svg'};ring.append(pic);b.append(ring,el('span','highlight-name',p.nickname));track.append(b);}
  $('highlightEmpty').hidden=ids.length>0;
+ paintHighlightPresence();void refreshHighlightPresence();
 }
 /* Compact, accessible featured carousel arrows. Keep touch swipe available,
    but never show a visible browser horizontal scrollbar. */
@@ -490,7 +519,7 @@ let loadVersion=0,activeClubLoads=0;
 // Read only the signed-in member's bookmarks, including entries beyond the recent Feed window.
 async function readSavedIds(uid){if(!uid)return [];const rows=[];const size=200;for(let offset=0;;offset+=size){const batch=await checked(db.from('club_saved').select('post_id').eq('user_id',uid).order('post_id',{ascending:true}).range(offset,offset+size-1));rows.push(...batch);if(batch.length<size)break;}return rows;}
 async function readSavedPosts(ids,recent){const byId=new Map(recent.map(p=>[p.id,p]));const missing=[...ids].filter(id=>!byId.has(id));for(let i=0;i<missing.length;i+=50){const batch=await checked(db.from('club_posts').select('*').in('id',missing.slice(i,i+50)));for(const p of batch)byId.set(p.id,p);}return [...ids].map(id=>byId.get(id)).filter(Boolean);}
-async function load(){const v=++loadVersion,uid=user?.id;activeClubLoads++;try{let data=await Promise.all([checked(db.from('club_posts').select('*').eq('site_language',siteLocale).order('created_at',{ascending:false}).limit(100)),checked(db.from('club_profiles').select('*')),challengePages(()=>db.from('club_likes').select('*').order('post_id',{ascending:true}).order('user_id',{ascending:true})),checked(db.from('club_votes').select('*')),readSavedIds(uid),readChallengeData(),readChallengePosts()]);data[0]=[...data[0].filter(p=>p.kind!=='Challenge'),...data[6]];const nextSaved=new Set(data[4].map(x=>x.post_id));const nextSavedPosts=await readSavedPosts(nextSaved,data[0]);if(v!==loadVersion||user?.id!==uid)return;[posts,,likes,votes]=data;profiles=new Map(data[1].map(p=>[p.user_id,p]));me=profiles.get(user?.id)||null;setHeaderAvatar();saved=nextSaved;savedPosts=nextSavedPosts;applyChallengeData(data[5]);await Promise.all([refreshCommentCounts(),loadClubVerifiedRoles(),refreshClubViewCounts()]);if(v!==loadVersion)return;render();void refreshFeatured();if(admin)await loadReports()}catch(e){if(v===loadVersion)status('Unable to load: '+e.message)}finally{activeClubLoads--;}}
+async function load(){const v=++loadVersion,uid=user?.id;activeClubLoads++;try{let data=await Promise.all([checked(db.from('club_posts').select('*').eq('site_language',siteLocale).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(100)),checked(db.from('club_profiles').select('*')),challengePages(()=>db.from('club_likes').select('*').order('post_id',{ascending:true}).order('user_id',{ascending:true})),checked(db.from('club_votes').select('*')),readSavedIds(uid),readChallengeData(),readChallengePosts()]);data[0]=[...data[0].filter(p=>p.kind!=='Challenge'),...data[6]];const nextSaved=new Set(data[4].map(x=>x.post_id));const nextSavedPosts=await readSavedPosts(nextSaved,data[0]);if(v!==loadVersion||user?.id!==uid)return;[posts,,likes,votes]=data;profiles=new Map(data[1].map(p=>[p.user_id,p]));me=profiles.get(user?.id)||null;setHeaderAvatar();saved=nextSaved;savedPosts=nextSavedPosts;applyChallengeData(data[5]);await Promise.all([refreshCommentCounts(),loadClubVerifiedRoles(),refreshClubViewCounts()]);if(v!==loadVersion)return;render();void refreshFeatured();if(admin)await loadReports()}catch(e){if(v===loadVersion)status('Unable to load: '+e.message)}finally{activeClubLoads--;}}
 
 /* Profile photo crop: local preview, pointer drag and zoom, square output. */
 let avatarCrop=null,avatarCropVersion=0;
