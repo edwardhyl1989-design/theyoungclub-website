@@ -122,7 +122,7 @@ if(siteLocale==='en')document.querySelector('.p-blog')?.remove();
    is size-contained on desktop, so its contents cannot resize the Club card. */
 function initCommunityRowFit(){
  const club=document.querySelector('.p-editorial-grid>.p-club-large');
- const panel=document.querySelector('.p-left-stack>.p-community');
+ const panel=document.querySelector('.p-left-stack>.p-home-community-pair');
  const lists=[...['en','ko'].map(lang=>$('p-community-'+lang+'-items')),$('p-movement-items')].filter(Boolean);
  if(!club||!panel||!lists.length)return;
  const desktop=matchMedia('(min-width:561px)');let frame=0;
