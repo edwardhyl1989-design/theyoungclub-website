@@ -411,6 +411,21 @@ body.tyc-approved-home .p-home-community-pair .p-row[data-fit-hidden]{display:no
 body.tyc-approved-home .p-home-community-pair [data-fit-fill]>.p-row:not([data-fit-hidden]){flex:1 0 auto}
 @media(min-width:561px){body.tyc-approved-home .p-home-community-pair .p-community-group>.p-panel-content{contain:size}}
 @media(max-width:560px){body.tyc-approved-home .p-left-stack>.p-home-community-pair{flex:0 0 auto;grid-template-rows:repeat(2,minmax(300px,1fr))}body.tyc-approved-home .p-home-community-pair .p-community-group>.p-panel-content>.p-row:nth-child(n+6){display:none}}
+</style><style id="home-community-theme-colors">
+/* Match destination page palettes; color-only overrides. */
+body.tyc-approved-home .p-editorial-grid .p-movement-panel{
+ --ribbon-start:#122e8b;--ribbon-mid:#203fa6;--ribbon-end:#122e8b;--ribbon-accent:#ff7053;
+}
+body.tyc-approved-home .p-editorial-grid .p-club-large{
+ --ribbon-start:#14263D;--ribbon-mid:#253C57;--ribbon-end:#14263D;--ribbon-accent:#D9BF83;
+}
+body.tyc-approved-home .p-editorial-grid .p-club-large>.p-panel-head h2{color:#F4DFAD}
+body.tyc-approved-home .p-editorial-grid .p-club-large .p-club-preview:is([aria-labelledby="p-club-featured-heading"],[aria-labelledby="p-club-challenges-heading"])>.p-club-preview-head{
+ --club-tab-start:#14263D;--club-tab-end:#253C57;--club-tab-track:#F5F0E6;--club-tab-track-end:#E3D9C5;--club-tab-ink:#14263D;
+ --ribbon-accent:#D9BF83;box-shadow:inset 0 0 0 1px #9C793C20;
+}
+body.tyc-approved-home .p-editorial-grid .p-club-large .p-club-preview:is([aria-labelledby="p-club-featured-heading"],[aria-labelledby="p-club-challenges-heading"])>.p-club-preview-head h3,
+body.tyc-approved-home .p-editorial-grid .p-club-large .p-club-preview:is([aria-labelledby="p-club-featured-heading"],[aria-labelledby="p-club-challenges-heading"])>.p-club-preview-head h3 small{color:#F4DFAD}
 </style></head>
 <body class="tyc-approved-home tyc-unified-header">
 <header class="p-header tyc-site-header"><div class="p-header-inner tyc-header-inner"><a class="p-brand tyc-header-brand" href="index.html" aria-label="The PTA Club by The Young Club — Home"><span class="p-brand-mark"><img src="tyc-sprout-mark.svg" alt="" width="43" height="32"><img class="p-live-wing" src="tyc-gold-wing-star.svg?v=gold32" alt="" aria-hidden="true"></span><span class="p-brand-type"><strong>THE PTA CLUB</strong><small>BY THE YOUNG CLUB</small></span></a><nav class="p-nav tyc-header-nav" aria-label="Main navigation"><a href="index.html" aria-current="page">HOME</a><a href="blog.html">PTA BLOG</a><a href="community.html">PTA COMMUNITY</a><a href="movement-professionals.html">MOVEMENT COMMUNITY</a><a href="the-club.html">THE CLUB</a><a href="pta-news.html">PTA NEWS</a><a href="jobs.html">JOBS</a><a href="shop.html">SHOP</a></nav><script>(function(){const star=document.querySelector(".hidden-board-star");const ko=new URLSearchParams(location.search).get("site")==="ko";if(star)star.hidden=!ko;const blog=document.querySelector("header.p-header nav a[href=\"blog.html\"]");if(blog&&!ko)blog.style.display="none";})();</script><div class="p-account-slot"><span class="p-account blog-account" data-account-header data-next="index.html"><a class="blog-login-link" data-login-link href="auth.html?next=index.html"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2c0-4 4-6 9-6s9 2 9 6v2Z"/></svg><span>Log In</span></a><span class="blog-account-signed" data-account-signed hidden><button class="blog-account-trigger" data-account-trigger type="button" aria-haspopup="true" aria-expanded="false" aria-controls="p-account-menu"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2c0-4 4-6 9-6s9 2 9 6v2Z"/></svg><span>My Account</span><span aria-hidden="true">⌄</span></button><span class="blog-account-menu" id="p-account-menu" data-account-menu hidden><a href="profile.html">My Profile</a><button type="button" data-account-logout>Log Out</button></span></span></span></div></div></header>
