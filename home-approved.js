@@ -123,7 +123,7 @@ if(siteLocale==='en')document.querySelector('.p-blog')?.remove();
 function initCommunityRowFit(){
  const club=document.querySelector('.p-editorial-grid>.p-club-large');
  const panel=document.querySelector('.p-left-stack>.p-community');
- const lists=['en','ko'].map(lang=>$('p-community-'+lang+'-items')).filter(Boolean);
+ const lists=[...['en','ko'].map(lang=>$('p-community-'+lang+'-items')),$('p-movement-items')].filter(Boolean);
  if(!club||!panel||!lists.length)return;
  const desktop=matchMedia('(min-width:561px)');let frame=0;
  function fit(){
@@ -332,6 +332,18 @@ if(valid){
     row.querySelector('.p-row-text')?.append(info);
    }
   }catch{/* Do not expose member information or interrupt public previews on access failure. */}
+ };
+ let movementVersion=0;
+ const loadMovement=async()=>{
+  const target=$('p-movement-items');if(!target)return;
+  const version=++movementVersion,english=siteLocale==='en';
+  const href='movement-professionals-'+siteLocale+'.html';
+  try{
+   const {data,error}=await db.from('fitness_posts').select('id,title,category,created_at').eq('audience',siteLocale).order('created_at',{ascending:false}).order('id',{ascending:true}).limit(30);
+   if(version!==movementVersion)return;if(error)throw error;
+   const rows=(data||[]).map(p=>line('chat',S(p.title).replace(/\*\*/g,'').trim(),[S(p.category),fmt(p.created_at)].filter(Boolean).join(' · '),href+'?topic='+encodeURIComponent(p.id)));
+   target.replaceChildren(...(rows.length?rows:[E('p','p-community-empty',english?'No discussions yet.':'아직 게시글이 없습니다.')]));
+  }catch{if(version===movementVersion)target.replaceChildren(E('p','p-community-empty',english?'Unable to load discussions.':'게시글을 불러오지 못했습니다.'));}
  };
  const loadNews=async()=>{const {data,error}=await db.from('pta_daily_news').select('id,title_en,category,article_published_at,source_name').eq('status','published').not('title_en','ilike','[TEST]%').order('article_published_at',{ascending:false,nullsFirst:false}).order('created_at',{ascending:false}).limit(50);if(error)throw error;const rows=(data||[]).slice(0,50).map(p=>line('news',S(p.title_en,'PTA News'),[S(p.source_name),fmt(p.article_published_at)].filter(Boolean).join(' · '),'pta-news.html#daily-briefing'));$('p-news-items').replaceChildren(...rows)};
  const loadJobs=async()=>{
@@ -550,7 +562,7 @@ if(valid){
    else{setMember('BECOME A VERIFIED MEMBER','Apply as a licensed PTA or PTA student. One membership, two communities.','Get verified','community-en.html#verifyArea')}
   }catch{if(v===memberVersion&&box)box.hidden=false}
  }
- Promise.allSettled([siteLocale==='ko'?loadBlog().catch(()=>note('p-blog-items','Live posts unavailable. View the blog.')):Promise.resolve(),loadCommunity().catch(()=>note('p-community-items','Live previews unavailable. Open the community.')),loadNews().catch(()=>{}),refreshStats(),loadJobs(),loadShop(),loadClubPreviews(),membership()]);db.auth.onAuthStateChange((event)=>{if(event==='INITIAL_SESSION')return;setTimeout(()=>{void membership();void loadShop();void loadClubPreviews();void loadCommunity()},0);});setInterval(()=>{if(!document.hidden)void refreshStats()},60000);
+ Promise.allSettled([siteLocale==='ko'?loadBlog().catch(()=>note('p-blog-items','Live posts unavailable. View the blog.')):Promise.resolve(),loadCommunity().catch(()=>note('p-community-items','Live previews unavailable. Open the community.')),loadMovement(),loadNews().catch(()=>{}),refreshStats(),loadJobs(),loadShop(),loadClubPreviews(),membership()]);db.auth.onAuthStateChange((event)=>{if(event==='INITIAL_SESSION')return;setTimeout(()=>{void membership();void loadShop();void loadClubPreviews();void loadCommunity();void loadMovement()},0);});setInterval(()=>{if(!document.hidden)void refreshStats()},60000);
 }else{for(const id of ['featured-track','challenges-track','discussions-list'])$('p-club-'+id)?.replaceChildren(E('p','p-status','Live content unavailable. Open THE CLUB.'));note('p-blog-items','Live content is unavailable. Open the blog to explore.');$('p-jobs-items')?.replaceChildren(E('p','p-status','Live openings unavailable. View JOBS.'));}
  // Give the header sprout the same live dialogue without recording another visit.
  // The visitor constellation is now in the HOME header.
