@@ -102,3 +102,72 @@ body.club-editorial-theme .tyc-support-widget .tyc-support-heading{background:#f
  body.club-editorial-theme .center #feed.is-space-gallery>.space-post-tile:not(:active):hover,
  body.club-editorial-theme .center .featured-track>.club-featured-post:not(:active):hover{border-color:#cbc2d3;box-shadow:0 5px 14px #29282e15}
 }
+
+/* Soft Gallery (70%) + Editorial Detail (30%).
+   Paint-only enhancement: no padding, widths, heights, layout, or behavior changes. */
+body.club-editorial-theme .center .club-home-featured-pair{
+  background:linear-gradient(115deg,#f8f6fa 0%,#f1edf6 48%,#f5f3f9 67%,#f0f3f7 100%);
+  border-radius:12px;
+  box-shadow:0 0 0 7px #f6f4f8,0 0 0 8px #ece8f0;
+}
+body.club-editorial-theme .center .club-home-featured-pair>section{
+  border-color:#e1dbe7;
+}
+body.club-editorial-theme .center .club-home-featured-pair :is(.featured-heading h2 svg){
+  color:#776486;
+}
+body.club-editorial-theme .center .club-home-featured-pair #homeChallenges .featured-heading h2 svg{
+  color:#65778b;
+}
+body.club-editorial-theme .center .club-home-featured-pair :is(.club-featured-post,.home-challenge-card){
+  border-color:#e0dce6;
+  box-shadow:0 2px 5px #39314212,0 5px 10px #3931420e,0 1px 0 #fff inset;
+}
+body.club-editorial-theme .center .club-home-featured-pair .home-challenge-card{
+  border-color:#dfe4ea;
+  box-shadow:0 2px 5px #35425612,0 5px 10px #3542560d,0 1px 0 #fff inset;
+}
+body.club-editorial-theme .center>.club-highlights{
+  background:
+    radial-gradient(ellipse at 22% 65%,#e9dfea88 0%,transparent 57%),
+    radial-gradient(ellipse at 57% 76%,#e3e7f088 0%,transparent 49%),
+    linear-gradient(100deg,#faf8fc 0%,#f8f7fb 40%,#fff 86%);
+  border-bottom-color:#e8e4eb;
+  border-radius:10px 10px 0 0;
+}
+body.club-editorial-theme .center .club-highlights h2 svg{color:#806d88}
+body.club-editorial-theme .center .highlight-member{
+  --highlight-ring:#c6b6d1;
+}
+body.club-editorial-theme .center .highlight-member:nth-child(4n+2){--highlight-ring:#adbdcf}
+body.club-editorial-theme .center .highlight-member:nth-child(4n+3){--highlight-ring:#d5b3bd}
+body.club-editorial-theme .center .highlight-member:nth-child(4n+4){--highlight-ring:#adbfba}
+body.club-editorial-theme .center .highlight-member .highlight-avatar{
+  background:linear-gradient(145deg,#fff,var(--highlight-ring));
+  box-shadow:0 0 0 1px var(--highlight-ring),0 3px 7px #443c4d22;
+}
+body.club-editorial-theme .center .highlight-member:is(:hover,:focus-visible) .highlight-avatar{
+  box-shadow:0 0 0 2px var(--highlight-ring),0 5px 10px #443c4d26;
+}
+/* Individual topic washes reuse the existing icon palette, never the clock header. */
+body.club-editorial-theme .center #categories button:not(.active):not(.is-selected):not([aria-pressed=true]):has(.topic-icon){
+  background:#f7f5f8;
+  background:linear-gradient(155deg,#fff 0%,color-mix(in srgb,var(--topic-art,#756a85) 10%,white) 100%);
+  border-color:#e3dfe7;
+  border-color:color-mix(in srgb,var(--topic-art,#756a85) 23%,white);
+  box-shadow:0 1px 2px #342d4010,0 3px 5px #342d400b,inset 0 1px 0 #fff;
+}
+@media(hover:hover) and (pointer:fine){
+ body.club-editorial-theme .center #categories button:not(.active):not(.is-selected):not([aria-pressed=true]):has(.topic-icon):hover{
+  background:color-mix(in srgb,var(--topic-art,#756a85) 15%,white);
+  border-color:color-mix(in srgb,var(--topic-art,#756a85) 46%,white);
+  box-shadow:0 3px 8px #342d4019;
+ }
+ body.club-editorial-theme .center .club-home-featured-pair :is(.club-featured-post,.home-challenge-card):hover{
+  border-color:#c9bfd4;
+  box-shadow:0 5px 12px #3931421c;
+ }
+}
+@media(max-width:640px){
+ body.club-editorial-theme .center .club-home-featured-pair{box-shadow:0 0 0 4px #f6f4f8,0 0 0 5px #ece8f0}
+}
