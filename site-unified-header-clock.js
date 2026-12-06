@@ -102,7 +102,7 @@ function init(){
  const header=document.querySelector('body.tyc-unified-header>header.p-header');
  if(!header)return;
  const route=(location.pathname.split('/').filter(Boolean).pop()||'index').replace(/\.html$/,'');
- if(!['community','community-ko','community-en','community-explore','discussion','admin-users'].includes(route))return;
+ if(!['community','community-ko','community-en','community-explore','discussion','admin-users','movement-professionals-en','movement-professionals-ko'].includes(route))return;
  let host=null,busy=false,signature='';
  function seed(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
  function randomFrom(s){return ()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296;};}
