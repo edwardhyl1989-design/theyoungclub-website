@@ -6,10 +6,10 @@
    width:100%;
    min-width:0;
    overflow:visible;
-   border:1px solid #dce6da;
+   border:1px solid #e0dee2;
    border-radius:12px;
    background:#fff;
-   box-shadow:0 3px 12px rgba(20,66,39,.08);
+   box-shadow:0 3px 12px rgba(44,36,50,.08);
  }
  #feed.is-discussion-board .club-discussion-table,
  #feed.is-discussion-board .club-discussion-table tbody{
@@ -36,7 +36,7 @@
    margin:0;
    padding:6px 10px!important;
    border:0;
-   border-bottom:1px solid #e7eee7!important;
+   border-bottom:1px solid #ebe9ec!important;
    border-radius:0;
    background:#fff;
    cursor:pointer;
@@ -49,14 +49,14 @@
    border-radius:0 0 11px 11px;
  }
  #feed.is-discussion-board .club-discussion-table tbody tr.discussion-notice-row{
-   background:#eff6ec;
+   background:#f1eff3;
  }
  #feed.is-discussion-board .club-discussion-table tbody tr.discussion-selected-row{
-   background:#e5f0e5;
-   box-shadow:inset 3px 0 #44845b;
+   background:#ebe9ec;
+   box-shadow:inset 3px 0 #655a6e;
  }
  #feed.is-discussion-board .club-discussion-table tbody tr:focus-visible{
-   outline:2px solid #397a54;
+   outline:2px solid #5b4f64;
    outline-offset:-3px;
  }
  #feed.is-discussion-board .club-discussion-table tbody tr:has(.feed-menu[open]){
@@ -149,7 +149,7 @@
    padding:2px 0!important;
    border:0;
    background:transparent;
-   color:#2f674a;
+   color:#4c4254;
    gap:1px;
    font:650 10px/1.15 system-ui,-apple-system,sans-serif;
  }
@@ -206,7 +206,7 @@
    top:100%;
    min-width:116px;
    max-width:min(230px,calc(100vw - 24px));
-   box-shadow:0 8px 24px rgba(14,49,30,.17);
+   box-shadow:0 8px 24px rgba(32,26,37,.17);
  }
  #feed.is-discussion-board .club-discussion-table .discussion-empty{
    grid-column:1/-1!important;
@@ -257,7 +257,7 @@
  #feed.is-discussion-board .club-discussion-table .discussion-date{
    display:block!important;
    grid-column:4;grid-row:1;
-   color:#6d8575;
+   color:#7a7082;
    font-size:10px;
    text-align:right;
    white-space:nowrap;
@@ -342,7 +342,7 @@
    padding:2px 0!important;
    border:0!important;
    background:transparent!important;
-   color:#24543b!important;
+   color:#3d3444!important;
    font:600 9px/1.3 system-ui,-apple-system,sans-serif!important;
    text-align:left!important;
    overflow:hidden!important;
@@ -355,7 +355,7 @@
    min-width:0!important;
    overflow:hidden!important;
    text-align:center!important;
-   color:#617966;
+   color:#6e6575;
    font:500 9px/1.3 system-ui,-apple-system,sans-serif!important;
    white-space:nowrap!important;
    font-variant-numeric:tabular-nums;
@@ -493,7 +493,7 @@
    min-width:21px!important;
    max-width:21px!important;
    min-height:21px!important;
-   border:1px solid #d9e6dc;
+   border:1px solid #e0dde2;
    border-radius:50%;
    object-fit:cover;
  }
@@ -662,7 +662,7 @@
 }
 
 /* Compact table columns: reserve flexible width for the title, not metadata. */
-#feed.is-discussion-board .discussion-views{color:#597363;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+#feed.is-discussion-board .discussion-views{color:#675e6e;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
 #feed.is-discussion-board .discussion-view-icon{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-right:3px}
 #feed.is-discussion-board .discussion-view-value{vertical-align:middle}
 @media (min-width:761px){

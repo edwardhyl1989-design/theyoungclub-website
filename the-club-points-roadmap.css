@@ -7,7 +7,7 @@
   max-width:none!important;
   min-width:0;
   margin:20px 0 32px!important;
-  color:#183d2d;
+  color:#2b2530;
   text-align:left;
 }
 #clubPoints .club-points-card{
@@ -81,7 +81,7 @@
   font-size:10px;
   font-weight:800;
   letter-spacing:.095em;
-  color:#446e54;
+  color:#5a5260;
 }
 #clubPoints .club-points-roadmap-head small{
   font-size:10px;
@@ -92,7 +92,7 @@
   font-size:10px;
   font-weight:500;
   letter-spacing:0;
-  color:#7d9782;
+  color:#8b8193;
   opacity:.8;
 }
 #clubPoints .club-points-track{
@@ -118,13 +118,13 @@
 }
 #clubPoints .club-points-track-line{
   right:calc(100% / 6);
-  background:linear-gradient(90deg,rgba(26,87,54,.11),rgba(35,99,62,.25),rgba(26,87,54,.11));
+  background:linear-gradient(90deg,rgba(57,47,66,.11),rgba(68,57,77,.25),rgba(57,47,66,.11));
 }
 #clubPoints .club-points-track-fill{
   width:var(--club-points-progress,0%);
   max-width:66.666%;
-  background:linear-gradient(90deg,rgba(42,118,75,.3),rgba(38,125,75,.55));
-  box-shadow:0 0 9px rgba(45,118,73,.13);
+  background:linear-gradient(90deg,rgba(81,68,92,.3),rgba(83,68,95,.55));
+  box-shadow:0 0 9px rgba(83,70,93,.13);
   transition:width .35s ease;
 }
 #clubPoints .club-points-milestone{
@@ -144,7 +144,7 @@
   border:0;
   border-radius:8px;
   background:none;
-  color:#4f7960;
+  color:#655c6c;
   font-family:inherit;
   font-size:inherit;
   text-align:center;
@@ -161,15 +161,15 @@
   position:relative;
   z-index:1;
   margin:0;
-  border:1px solid rgba(45,114,70,.32);
+  border:1px solid rgba(81,68,91,.32);
   border-radius:50%;
-  background:rgba(60,132,84,.16);
-  box-shadow:0 0 0 6px rgba(28,96,51,.045),inset 0 1px 1px rgba(255,255,255,.63);
+  background:rgba(97,84,108,.16);
+  box-shadow:0 0 0 6px rgba(63,51,73,.045),inset 0 1px 1px rgba(255,255,255,.63);
   transition:background .2s ease,box-shadow .2s ease,border-color .2s ease;
 }
 #clubPoints .club-points-milestone-label{
   display:block;
-  color:#4f7d5a;
+  color:#675e6e;
   font-size:14px;
   font-weight:760;
   line-height:1.2;
@@ -184,11 +184,11 @@
   opacity:1;
 }
 #clubPoints .club-points-milestone.is-reached .club-points-milestone-dot{
-  background:#397b53;
-  border-color:#397b53;
-  box-shadow:0 0 0 6px rgba(46,109,65,.10),0 0 10px rgba(50,132,76,.19);
+  background:#5b4f65;
+  border-color:#5b4f65;
+  box-shadow:0 0 0 6px rgba(79,67,88,.10),0 0 10px rgba(92,78,104,.19);
 }
-#clubPoints .club-points-milestone.is-reached .club-points-milestone-label{color:#19533a}
+#clubPoints .club-points-milestone.is-reached .club-points-milestone-label{color:#372d3f}
 #clubPoints .club-points-milestone:hover,
 #clubPoints .club-points-milestone:focus-visible,
 #clubPoints .club-points-milestone.is-open{
@@ -198,12 +198,12 @@
 #clubPoints .club-points-milestone:hover .club-points-milestone-dot,
 #clubPoints .club-points-milestone:focus-visible .club-points-milestone-dot,
 #clubPoints .club-points-milestone.is-open .club-points-milestone-dot{
-  background:rgba(40,117,72,.45);
-  border-color:rgba(36,110,65,.65);
-  box-shadow:0 0 0 8px rgba(35,101,56,.1);
+  background:rgba(80,66,91,.45);
+  border-color:rgba(74,61,85,.65);
+  box-shadow:0 0 0 8px rgba(69,57,79,.1);
 }
 #clubPoints .club-points-milestone:focus-visible{
-  outline:2px solid #387a54;
+  outline:2px solid #5a4e64;
   outline-offset:2px;
 }
 #clubPoints .club-points-milestone-tooltip{
@@ -217,10 +217,10 @@
   max-width:none;
   padding:12px 14px;
   margin:0;
-  border:1px solid rgba(245,255,245,.13);
+  border:1px solid rgba(250,249,251,.13);
   border-radius:11px;
-  background:rgba(17,63,43,.98);
-  box-shadow:0 12px 27px rgba(6,35,21,.19);
+  background:rgba(41,33,47,.98);
+  box-shadow:0 12px 27px rgba(21,17,24,.19);
   color:#fff;
   font-size:11px;
   line-height:1.5;
@@ -236,12 +236,12 @@
   z-index:20;
 }
 #clubPoints .club-points-milestone-tooltip strong{
-  color:#e2f3e3;
+  color:#ebe8ed;
   font-size:12px;
   font-weight:750;
 }
 #clubPoints .club-points-milestone-tooltip > span:last-child{
-  color:#c4dbca;
+  color:#d0ccd3;
   font-size:10px;
 }
 #clubPoints .club-points-milestone:first-of-type .club-points-milestone-tooltip{
@@ -270,7 +270,7 @@
 }
 #clubPoints .club-points-roadmap-foot{
   margin:7px 0 0;
-  color:#879d88;
+  color:#938a9a;
   font-size:10px;
   line-height:1.5;
   text-align:center;
