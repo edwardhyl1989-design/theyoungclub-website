@@ -78,3 +78,17 @@ html body.tyc-unified-header>header.p-header .tyc-home-brand-group>#tyc-site-fla
  }
  html body.club-editorial-theme>header.club-top.tyc-mobile-open:has(>.club-site-links)>.club-site-links{width:100%!important;margin-inline:0!important}
 }
+
+/* Mobile navigation final override, including legacy theme selectors. */
+@media screen and (max-width:720px){
+html:root body:is(.tyc-unified-header,.club-editorial-theme,body) header:is(.p-header,.club-top,.shop-header) :is(nav.p-nav,nav.club-site-links,nav.shop-primary-nav):not(#tyc-unused-nav){
+background:#103638!important;background-image:none!important;color:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+width:calc(100% + 28px)!important;max-width:none!important;margin-inline:-14px!important;padding-inline:14px!important;overflow-x:auto!important;justify-content:flex-start!important;
+}
+html:root body:is(.tyc-unified-header,.club-editorial-theme,body) header:is(.p-header,.club-top,.shop-header) :is(nav.p-nav,nav.club-site-links,nav.shop-primary-nav):not(#tyc-unused-nav)>a{
+color:#fff!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important;border-color:transparent!important;opacity:1!important;filter:none!important;
+}
+html:root body:is(.tyc-unified-header,.club-editorial-theme,body) header:is(.p-header,.club-top,.shop-header) :is(nav.p-nav,nav.club-site-links,nav.shop-primary-nav):not(#tyc-unused-nav)>a:is([aria-current]:not([aria-current="false"]),.active,.is-active){
+color:#ffe2a0!important;border-bottom-color:#d7b66d!important;text-shadow:0 0 5px #d7b66d80!important;
+}
+}
