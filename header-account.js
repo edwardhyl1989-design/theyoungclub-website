@@ -19,8 +19,8 @@ const mastheadLabels={'HOME':'Home','PTA BLOG':'PTA Blog','PTA COMMUNITY':'PTA C
 for(const a of document.querySelectorAll('header :is(nav.p-nav,nav.club-site-links,nav.shop-primary-nav)>a')){
  for(const n of a.childNodes){if(n.nodeType!==3)continue;const label=mastheadLabels[n.textContent.trim().toUpperCase()];if(label&&n.textContent.trim()!==label)n.textContent=n.textContent.replace(n.textContent.trim(),label);}
 }
-for(const e of document.querySelectorAll('header .p-brand-type strong,header .shop-brand-text')){
- const label={'THE PTA CLUB':'The PTA Club','THE CLUB':'The Club','THE YOUNG CLUB':'The Young Club'}[e.textContent.trim().toUpperCase()];if(label&&e.textContent.trim()!==label)e.textContent=label;
+for(const e of document.querySelectorAll('header .p-brand-type strong')){
+ const label={'THE PTA CLUB':'The PTA Club','THE CLUB':'The Club'}[e.textContent.trim().toUpperCase()];if(label&&e.textContent.trim()!==label)e.textContent=label;
 }
 for(const a of document.querySelectorAll('a[href]:not([data-tyc-site-flag])')){const u=pathFor(a.getAttribute('href'));if(!u)continue;const original=a.getAttribute('href');if(original.startsWith('#'))continue;const next=u.pathname+u.search+u.hash;if(a.getAttribute('href')!==next)a.setAttribute('href',next);
 if(locale==='en'&&/(?:^|\/)blog\.html$/.test(u.pathname)&&a.closest('header,nav,[data-account-menu]'))a.style.display='none';}
@@ -704,7 +704,7 @@ a[data-tyc-community-toggle][aria-expanded="true"] .tyc-community-chevron{transf
 html:root body header:is(.p-header,.club-top,.shop-header) :is(nav.p-nav,nav.club-site-links,nav.shop-primary-nav)>a:not(#tyc-unused-nav){
  font-family:Inter,Arial,'Noto Sans KR',sans-serif!important;font-weight:500!important;font-size:13px!important;letter-spacing:0!important;text-transform:none!important;
 }
-html:root body header:is(.p-header,.club-top,.shop-header) :is(.p-brand-type strong,.shop-brand-text){
+html:root body header:is(.p-header,.club-top) .p-brand-type strong{
  font-family:Inter,Arial,sans-serif!important;font-weight:600!important;letter-spacing:-.035em!important;text-transform:none!important;
 }
 html:root body header:is(.p-header,.club-top,.shop-header) .p-brand-type small{
