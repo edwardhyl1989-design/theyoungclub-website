@@ -15,12 +15,9 @@ for(const nav of document.querySelectorAll('header nav.tyc-header-nav,header nav
  if(page==='movement-professionals-'+locale)a.setAttribute('aria-current','page');
 }
 // Approved mixed-case masthead labels; retain badge nodes and event handlers.
-const mastheadLabels={'HOME':'Home','PTA BLOG':'PTA Blog','PTA COMMUNITY':'PTA Community','MOVEMENT COMMUNITY':'Movement Community','THE CLUB':'The Club','PTA NEWS':'PTA News','JOBS':'Jobs','SHOP':'Shop'};
+const mastheadLabels={'HOME':'Home','PTA BLOG':'PTA Blog','PTA COMMUNITY':'PTA Community','MOVEMENT COMMUNITY':'Movement Community','THE CLUB':'THE CLUB','PTA NEWS':'PTA News','JOBS':'Jobs','SHOP':'Shop'};
 for(const a of document.querySelectorAll('header :is(nav.p-nav,nav.club-site-links,nav.shop-primary-nav)>a')){
  for(const n of a.childNodes){if(n.nodeType!==3)continue;const label=mastheadLabels[n.textContent.trim().toUpperCase()];if(label&&n.textContent.trim()!==label)n.textContent=n.textContent.replace(n.textContent.trim(),label);}
-}
-for(const e of document.querySelectorAll('header .p-brand-type strong')){
- const label={'THE PTA CLUB':'The PTA Club','THE CLUB':'The Club'}[e.textContent.trim().toUpperCase()];if(label&&e.textContent.trim()!==label)e.textContent=label;
 }
 for(const a of document.querySelectorAll('a[href]:not([data-tyc-site-flag])')){const u=pathFor(a.getAttribute('href'));if(!u)continue;const original=a.getAttribute('href');if(original.startsWith('#'))continue;const next=u.pathname+u.search+u.hash;if(a.getAttribute('href')!==next)a.setAttribute('href',next);
 if(locale==='en'&&/(?:^|\/)blog\.html$/.test(u.pathname)&&a.closest('header,nav,[data-account-menu]'))a.style.display='none';}
@@ -701,22 +698,14 @@ a[data-tyc-community-toggle][aria-expanded="true"] .tyc-community-chevron{transf
  const link=document.createElement('link');link.rel='stylesheet';link.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap';document.head.append(link);
  const style=document.createElement('style');style.id='tyc-approved-masthead-font';
  style.textContent=`
-html:root body header:is(.p-header,.club-top,.shop-header) :is(nav.p-nav,nav.club-site-links,nav.shop-primary-nav)>a:not(#tyc-unused-nav){
+html:root body header:is(.p-header,.club-top,.shop-header) :is(nav.p-nav,nav.club-site-links,nav.shop-primary-nav)>a:not(#tyc-unused-nav):not([href*='the-club']){
  font-family:Inter,Arial,'Noto Sans KR',sans-serif!important;font-weight:500!important;font-size:13px!important;letter-spacing:0!important;text-transform:none!important;
 }
-html:root body header:is(.p-header,.club-top) .p-brand-type strong{
- font-family:Inter,Arial,sans-serif!important;font-weight:600!important;letter-spacing:-.035em!important;text-transform:none!important;
-}
-html:root body header:is(.p-header,.club-top,.shop-header) .p-brand-type small{
- font-family:Inter,Arial,sans-serif!important;font-weight:500!important;letter-spacing:.10em!important;
-}
 @media(max-width:1450px){
- html:root body header:is(.p-header,.club-top,.shop-header) :is(nav.p-nav,nav.club-site-links,nav.shop-primary-nav)>a:not(#tyc-unused-nav){font-size:12px!important}
+ html:root body header:is(.p-header,.club-top,.shop-header) :is(nav.p-nav,nav.club-site-links,nav.shop-primary-nav)>a:not(#tyc-unused-nav):not([href*='the-club']){font-size:12px!important}
 }
 @media(max-width:720px){
- html:root body header:is(.p-header,.club-top,.shop-header) :is(nav.p-nav,nav.club-site-links,nav.shop-primary-nav)>a:not(#tyc-unused-nav){font-size:12px!important}
- html:root body header:is(.p-header,.club-top,.shop-header) .p-brand-type strong{font-size:clamp(12px,3.5vw,15px)!important}
- html:root body header:is(.p-header,.club-top,.shop-header) .p-brand-type small{font-size:clamp(6px,1.8vw,8px)!important}
+ html:root body header:is(.p-header,.club-top,.shop-header) :is(nav.p-nav,nav.club-site-links,nav.shop-primary-nav)>a:not(#tyc-unused-nav):not([href*='the-club']){font-size:12px!important}
 }
 `;document.head.append(style);
 })();
