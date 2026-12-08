@@ -9,10 +9,18 @@ function pathFor(raw){try{const u=new URL(raw,location.href);if(u.origin!==locat
 function paint(){
 for(const nav of document.querySelectorAll('header nav.tyc-header-nav,header nav.p-nav,header nav.shop-primary-nav,header nav.club-site-links,header nav[aria-label="Main navigation"],header nav[aria-label="Site navigation"]')){
  let a=[...nav.querySelectorAll('a[href]')].find(el=>/^(?:FITNESS COMMUNITY|MOVEMENT PROFESSIONALS|MOVEMENT COMMUNITY)$/.test(el.textContent.trim())||/(?:fitness-community|movement-professionals)(?:-en|-ko)?(?:\.html)?(?:[?#]|$)/.test(el.getAttribute('href')));
- if(!a){const links=[...nav.querySelectorAll('a[href]')];const pta=links.find(el=>el.textContent.trim().startsWith('PTA COMMUNITY'));const club=links.find(el=>el.textContent.trim().startsWith('THE CLUB'));const shop=links.find(el=>el.textContent.trim().startsWith('SHOP'));if(!pta&&!club&&!shop)continue;a=document.createElement('a');a.textContent='MOVEMENT COMMUNITY';if(pta)pta.after(a);else (club||shop).before(a);}
- if(a.textContent.trim()!=='MOVEMENT COMMUNITY')a.textContent='MOVEMENT COMMUNITY';
+ if(!a){const links=[...nav.querySelectorAll('a[href]')];const pta=links.find(el=>el.textContent.trim().toUpperCase().startsWith('PTA COMMUNITY'));const club=links.find(el=>el.textContent.trim().toUpperCase().startsWith('THE CLUB'));const shop=links.find(el=>el.textContent.trim().toUpperCase().startsWith('SHOP'));if(!pta&&!club&&!shop)continue;a=document.createElement('a');a.textContent='MOVEMENT COMMUNITY';if(pta)pta.after(a);else (club||shop).before(a);}
+ if(!Array.from(a.childNodes).some(n=>n.nodeType===3&&n.textContent.trim().toUpperCase()==='MOVEMENT COMMUNITY'))a.textContent='Movement Community';
  const href='/movement-professionals-'+locale+'.html';if(a.getAttribute('href')!==href)a.setAttribute('href',href);
  if(page==='movement-professionals-'+locale)a.setAttribute('aria-current','page');
+}
+// Approved mixed-case masthead labels; retain badge nodes and event handlers.
+const mastheadLabels={'HOME':'Home','PTA BLOG':'PTA Blog','PTA COMMUNITY':'PTA Community','MOVEMENT COMMUNITY':'Movement Community','THE CLUB':'The Club','PTA NEWS':'PTA News','JOBS':'Jobs','SHOP':'Shop'};
+for(const a of document.querySelectorAll('header :is(nav.p-nav,nav.club-site-links,nav.shop-primary-nav)>a')){
+ for(const n of a.childNodes){if(n.nodeType!==3)continue;const label=mastheadLabels[n.textContent.trim().toUpperCase()];if(label&&n.textContent.trim()!==label)n.textContent=n.textContent.replace(n.textContent.trim(),label);}
+}
+for(const e of document.querySelectorAll('header .p-brand-type strong,header .shop-brand-text')){
+ const label={'THE PTA CLUB':'The PTA Club','THE CLUB':'The Club','THE YOUNG CLUB':'The Young Club'}[e.textContent.trim().toUpperCase()];if(label&&e.textContent.trim()!==label)e.textContent=label;
 }
 for(const a of document.querySelectorAll('a[href]:not([data-tyc-site-flag])')){const u=pathFor(a.getAttribute('href'));if(!u)continue;const original=a.getAttribute('href');if(original.startsWith('#'))continue;const next=u.pathname+u.search+u.hash;if(a.getAttribute('href')!==next)a.setAttribute('href',next);
 if(locale==='en'&&/(?:^|\/)blog\.html$/.test(u.pathname)&&a.closest('header,nav,[data-account-menu]'))a.style.display='none';}
@@ -639,7 +647,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){readCache
 (()=>{
  'use strict';
  function initCommunityDropdown(){
-  const triggers=[...document.querySelectorAll('header nav a[href], .tyc-header-nav a[href]')].filter(a=>{try{const u=new URL(a.href,location.href);return u.origin===location.origin&&/\/community(?:\.html)?\/?$/.test(u.pathname)&&!u.search&&!u.hash&&a.textContent.trim().startsWith('PTA COMMUNITY');}catch{return false;}});
+  const triggers=[...document.querySelectorAll('header nav a[href], .tyc-header-nav a[href]')].filter(a=>{try{const u=new URL(a.href,location.href);return u.origin===location.origin&&/\/community(?:\.html)?\/?$/.test(u.pathname)&&!u.search&&!u.hash&&a.textContent.trim().toUpperCase().startsWith('PTA COMMUNITY');}catch{return false;}});
   if(!triggers.length||document.getElementById('tyc-community-nav-dropdown'))return;
   const style=document.createElement('style');
   style.textContent=`
@@ -686,4 +694,29 @@ a[data-tyc-community-toggle][aria-expanded="true"] .tyc-community-chevron{transf
   window.addEventListener('resize',position);window.addEventListener('scroll',position,true);window.addEventListener('pageshow',()=>close());
  }
  // Archived legacy community dropdown; direct language-specific navigation is now used.
+})();
+
+/* Shared approved masthead typography — no palette or geometry changes. */
+(()=>{
+ const link=document.createElement('link');link.rel='stylesheet';link.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap';document.head.append(link);
+ const style=document.createElement('style');style.id='tyc-approved-masthead-font';
+ style.textContent=`
+html:root body header:is(.p-header,.club-top,.shop-header) :is(nav.p-nav,nav.club-site-links,nav.shop-primary-nav)>a:not(#tyc-unused-nav){
+ font-family:Inter,Arial,'Noto Sans KR',sans-serif!important;font-weight:500!important;font-size:13px!important;letter-spacing:0!important;text-transform:none!important;
+}
+html:root body header:is(.p-header,.club-top,.shop-header) :is(.p-brand-type strong,.shop-brand-text){
+ font-family:Inter,Arial,sans-serif!important;font-weight:600!important;letter-spacing:-.035em!important;text-transform:none!important;
+}
+html:root body header:is(.p-header,.club-top,.shop-header) .p-brand-type small{
+ font-family:Inter,Arial,sans-serif!important;font-weight:500!important;letter-spacing:.10em!important;
+}
+@media(max-width:1450px){
+ html:root body header:is(.p-header,.club-top,.shop-header) :is(nav.p-nav,nav.club-site-links,nav.shop-primary-nav)>a:not(#tyc-unused-nav){font-size:12px!important}
+}
+@media(max-width:720px){
+ html:root body header:is(.p-header,.club-top,.shop-header) :is(nav.p-nav,nav.club-site-links,nav.shop-primary-nav)>a:not(#tyc-unused-nav){font-size:12px!important}
+ html:root body header:is(.p-header,.club-top,.shop-header) .p-brand-type strong{font-size:clamp(12px,3.5vw,15px)!important}
+ html:root body header:is(.p-header,.club-top,.shop-header) .p-brand-type small{font-size:clamp(6px,1.8vw,8px)!important}
+}
+`;document.head.append(style);
 })();
