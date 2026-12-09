@@ -289,7 +289,7 @@
   }
   function editReport(r){
     if(!canWrite||busy)return;
-    editing={state:r.state,setting:r.setting,employment_type:r.employment_type};
+    editing={report_slot:r.report_slot};
     $('pay-state').value=r.state; setting.value=r.setting; employment.value=r.employment_type;
     hhUnit.value=reportUnit(r); syncSetting(true); rate.value=Number(r.rate).toFixed(2);
     gas.checked=r.gas_reimbursement===true; experience.value=r.experience_years==null?'':String(r.experience_years);
@@ -311,10 +311,10 @@
     const version=authVersion;
     busy=true;fields.disabled=true;button.disabled=true;reportFeedback('Deleting your report…');
     try{
-      const {data,error}=await db.from('pta_pay_insights').delete().eq('state',r.state).eq('setting',r.setting).eq('employment_type',r.employment_type).select('state');
+      const {data,error}=await db.from('pta_pay_insights').delete().eq('report_slot',r.report_slot).select('report_slot');
       if(version!==authVersion)return;
       if(error||data?.length!==1)throw error||new Error('Delete denied or report not found');
-      if(editing&&editing.state===r.state&&editing.setting===r.setting&&editing.employment_type===r.employment_type){clearEdit();say('');}
+      if(editing&&editing.report_slot===r.report_slot){clearEdit();say('');}
       reportFeedback('Your pay report has been deleted.');
       await Promise.all([readReports(),readMap(),readAdmin(),readDistribution()]);
     }catch(error){
@@ -340,9 +340,9 @@
     listMessage('Loading your reports…');
     table.hidden = true; $('pay-pages').hidden = true; count.textContent = '';
     try {
-      let query = db.from('pta_pay_insights').select('state,setting,employment_type,rate,rate_unit,gas_reimbursement,report_month,experience_years',{count:'exact'});
+      let query = db.from('pta_pay_insights').select('report_slot,state,setting,employment_type,rate,rate_unit,gas_reimbursement,report_month,experience_years',{count:'exact'});
       for(const [el,column] of filters) if($(el).value) query = query.eq(column,$(el).value);
-      const {data,error,count:total} = await query.order('report_month',{ascending:false}).order('state').order('setting').order('employment_type').order('rate').order('gas_reimbursement').range(page*pageSize,(page+1)*pageSize-1);
+      const {data,error,count:total} = await query.order('report_month',{ascending:false}).order('state').order('setting').order('employment_type').order('rate').order('gas_reimbursement').order('report_slot').range(page*pageSize,(page+1)*pageSize-1);
       if(id !== requestId || !canRead) return;
       if(error) throw error;
       const n = total ?? 0;
@@ -350,7 +350,7 @@
         const all=filters.some(([el])=>$(el).value)?await db.from('pta_pay_insights').select('state',{count:'exact',head:true}):{count:n};
         if(id!==requestId||!canRead)return;
         const limit=$('pay-limit-status');
-        if(!all.error&&Number.isInteger(all.count)){limit.textContent=canAdmin?all.count+' reports · Administrator (no report limit).':all.count+' / 4 reports used.'+(all.count>=4?' Limit reached. Edit or delete an existing report to make room.':'');limit.hidden=false;}
+        if(!all.error&&Number.isInteger(all.count)){limit.textContent=all.count+' reports · No report limit.';limit.hidden=false;}
       }
       if(page > 0 && n <= page*pageSize){ page = Math.max(0,Math.ceil(n/pageSize)-1); return readReports(); }
       count.textContent = n + (n === 1 ? ' report' : ' reports');
@@ -485,21 +485,17 @@
     try {
       let changed=!!original;
       if(original){
-        const updated=await db.from('pta_pay_insights').update(payload).eq('state',original.state).eq('setting',original.setting).eq('employment_type',original.employment_type).select('state');
+        const updated=await db.from('pta_pay_insights').update(payload).eq('report_slot',original.report_slot).select('report_slot');
         if(updated.error||updated.data?.length!==1)throw updated.error||new Error('Update denied');
       }else{
         const inserted=await db.from('pta_pay_insights').insert(payload);
         if(version!==authVersion)return;
-        if(inserted.error?.code==='23505'){
-          const updated=await db.from('pta_pay_insights').update({rate:payload.rate,rate_unit:payload.rate_unit,gas_reimbursement:payload.gas_reimbursement,experience_years:payload.experience_years}).eq('state',payload.state).eq('setting',payload.setting).eq('employment_type',payload.employment_type).select('state');
-          if(updated.error||updated.data?.length!==1)throw updated.error||new Error('Update denied');
-          changed=true;
-        }else if(inserted.error)throw inserted.error;
+        if(inserted.error)throw inserted.error;
       }
       if(version!==authVersion)return;
       clearEdit(); say(changed?'Your pay report has been updated.':'Your pay has been registered privately. Thank you!');
       page=0; void readReports(); void readMap(); void readDistribution(); if(canAdmin){adminPage=0;void readAdmin();}
-    } catch(error) { if(version===authVersion)say(error?.code==='PT004'?'You have reached the 4-report limit. Edit or delete an existing report before adding another.':error?.code==='23505'&&original?'A report already exists for this state, setting and employment type. Choose a different combination or edit that report.':'Your report could not be saved. Please check your membership and try again.',true); }
+    } catch(error) { if(version===authVersion)say('Your report could not be saved. Please check your membership and try again.',true); }
     finally {busy=false;fields.disabled=!canWrite;}
   });
   if(!window.supabase?.createClient || !window.TYC_SUPABASE_URL || !window.TYC_SUPABASE_PUBLISHABLE_KEY){
