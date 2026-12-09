@@ -26,6 +26,10 @@
   const mapRates = [...document.querySelectorAll('[data-map-rate]')];
   const mapPicker = $('pay-map-state'), mapNames = new Map([...mapPicker.options].map(o=>[o.value,o.textContent]));
   let mapSetting = 'ALL', mapEmployment = 'ALL', mapExperience = 'ALL', mapState = 'CA', mapStats = new Map(), mapRequest = 0, mapReady = false;
+  const mapPopup=$('pay-map-popup');
+  const mapVisual=document.querySelector('.pay-map-visual');
+  const overlay=mapPopup?.parentElement;
+  let popupAnchor=null;
   const mapUnit = () => mapSetting === 'ALL' ? '' : mapSetting === 'Home Health' ? (mapEmployment==='Full-time'?'hr':mapEmployment==='Per Visit'?'visit':'') : 'hr';
   function syncMapFilters(){
     const hh=mapSetting==='Home Health', part=$('pay-map-part-time');
@@ -37,6 +41,41 @@
     experienceButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mapExperience===mapExperience)));
   }
   const mapMessage = message => { $('pay-map-message').textContent=message; $('pay-map-message').hidden=!message; };
+  function closeMapPopup(restoreFocus=false){
+    const previous=popupAnchor;
+    popupAnchor=null;
+    if(mapPopup){mapPopup.hidden=true;mapPopup.style.visibility='';}
+    mapNodes.forEach(n=>n.setAttribute('aria-expanded','false'));
+    if(restoreFocus&&previous)previous.focus({preventScroll:true});
+  }
+  function positionMapPopup(){
+    if(!mapPopup||!popupAnchor||mapPopup.hidden||!overlay||!mapVisual)return;
+    const view=mapVisual.getBoundingClientRect(), outer=overlay.getBoundingClientRect();
+    const shape=popupAnchor.getBoundingClientRect();
+    const label=mapRates.find(n=>n.dataset.mapRate===mapState&&(popupAnchor.contains(n)||n.parentElement.classList.contains('pay-map-label')));
+    const candidate=label?.getBoundingClientRect();
+    const visible=r=>r&&r.right>view.left&&r.left<view.right&&r.bottom>view.top&&r.top<view.bottom;
+    const anchor=visible(candidate)?candidate:shape;
+    if(!visible(anchor)){mapPopup.style.visibility='hidden';return;}
+    mapPopup.style.visibility='';
+    const leftEdge=view.left-outer.left+4,rightEdge=view.right-outer.left-4;
+    const topEdge=view.top-outer.top+4,bottomEdge=view.bottom-outer.top-4;
+    const aLeft=Math.max(view.left,anchor.left)-outer.left;
+    const aRight=Math.min(view.right,anchor.right)-outer.left;
+    const aTop=Math.max(view.top,anchor.top)-outer.top;
+    const aBottom=Math.min(view.bottom,anchor.bottom)-outer.top;
+    const w=mapPopup.offsetWidth,h=mapPopup.offsetHeight,gap=9;
+    const clamp=(v,min,max)=>Math.max(min,Math.min(v,Math.max(min,max)));
+    let x,y;
+    if(aRight+gap+w<=rightEdge){x=aRight+gap;y=(aTop+aBottom-h)/2;}
+    else if(aLeft-gap-w>=leftEdge){x=aLeft-gap-w;y=(aTop+aBottom-h)/2;}
+    else{
+      x=(aLeft+aRight-w)/2;
+      y=aBottom+gap+h<=bottomEdge?aBottom+gap:aTop-gap-h;
+    }
+    mapPopup.style.left=clamp(x,leftEdge,rightEdge-w)+'px';
+    mapPopup.style.top=clamp(y,topEdge,bottomEdge-h)+'px';
+  }
   function paintMap(){
     const rates=[...mapStats.values()].map(r=>r.rate), low=Math.min(...rates), high=Math.max(...rates);
     const colors=rate=>{
@@ -65,7 +104,12 @@
     const current=mapStats.get(mapState);
     $('pay-map-detail-rate').textContent=current?currency.format(current.rate)+(mapUnit()?' / '+mapUnit():''):'—';
     $('pay-map-annual').textContent=current?annualCurrency.format(current.rate*40*52):'—';
-    $('pay-map-annual-formula').textContent=current?currency.format(current.rate)+' × 40 × 52 = '+annualCurrency.format(current.rate*40*52):'Average rate × 40 × 52';
+    $('pay-map-annual-formula').textContent=current?currency.format(current.rate)+' × 40 × 52':'Average rate × 40 × 52';
+    if(mapPopup){
+      $('pay-map-popup-state').textContent=mapNames.get(mapState);
+      $('pay-map-popup-status').textContent=current?'Illustrative gross annual equivalent · mixed rates may not reflect actual earnings.':!canRead?'Log in as a verified member to see averages.':mapReady?'No reports match these filters.':'Average not available.';
+      positionMapPopup();
+    }
     $('pay-map-detail-count').textContent=current?'Average based on '+current.count+' '+(current.count===1?'report':'reports'):mapReady?'No reports match these filters':'Average pay · unavailable';
     const total=[...mapStats.values()].reduce((sum,r)=>sum+r.count,0);
     $('pay-map-total').textContent=mapReady?total+' '+(total===1?'report':'reports')+' · '+mapStats.size+' '+(mapStats.size===1?'jurisdiction':'jurisdictions'):'';
@@ -89,12 +133,31 @@
       mapStats=next;mapReady=true;paintMap();mapMessage(next.size?'':'No member pay reports match these filters.');
     }catch{if(request===mapRequest&&canRead)resetMap('Could not load averages. Select a setting to retry.');}
   }
-  function chooseMapState(code){if(mapNames.has(code)){mapState=code;paintMap();}}
+  function chooseMapState(code,anchor=null){
+    if(!mapNames.has(code))return;
+    const toggleOff=popupAnchor===anchor&&anchor!==null&&mapState===code;
+    closeMapPopup();
+    mapState=code;
+    if(mapPopup&&anchor&&!toggleOff){
+      popupAnchor=anchor;
+      mapPopup.hidden=false;
+      anchor.setAttribute('aria-expanded','true');
+    }
+    paintMap();
+  }
   mapPicker.addEventListener('change',()=>chooseMapState(mapPicker.value));
   mapNodes.forEach(node=>{
-    node.addEventListener('click',()=>chooseMapState(node.dataset.mapState));
-    node.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseMapState(node.dataset.mapState);}});
+    if(mapPopup){node.setAttribute('aria-controls','pay-map-popup');node.setAttribute('aria-expanded','false');}
+    node.addEventListener('click',()=>chooseMapState(node.dataset.mapState,node));
+    node.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseMapState(node.dataset.mapState,node);}});
   });
+  if(mapPopup){
+    $('pay-map-popup-close').addEventListener('click',()=>closeMapPopup(true));
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&popupAnchor){event.preventDefault();closeMapPopup(true);}});
+    mapVisual.addEventListener('scroll',positionMapPopup,{passive:true});
+    window.addEventListener('resize',positionMapPopup);
+    if(typeof ResizeObserver==='function')new ResizeObserver(positionMapPopup).observe(mapVisual);
+  }
   mapButtons.forEach(button=>button.addEventListener('click',()=>{
     const next=button.dataset.mapSetting;
     if((next==='Home Health')!==(mapSetting==='Home Health'))mapEmployment='ALL';
