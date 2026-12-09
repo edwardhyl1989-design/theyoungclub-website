@@ -265,6 +265,25 @@
   }));
   paintDistribution();
 
+  const salaryBasis=$('pay-salary-basis'), salaryHours=$('pay-salary-hours');
+  function convertedRate(){
+    const amount=Number(rate.value), hours=Number(salaryHours.value);
+    return salaryBasis.value==='hourly'?amount:Math.round((amount*(salaryBasis.value==='monthly'?12:1)/(52*hours)+Number.EPSILON)*100)/100;
+  }
+  function syncSalary(){
+    const visit=previousUnit==='visit';
+    if(visit)salaryBasis.value='hourly';
+    const salary=!visit&&salaryBasis.value!=='hourly';
+    $('pay-salary-basis-row').hidden=visit;salaryBasis.disabled=visit;
+    $('pay-salary-hours-row').hidden=!salary;salaryHours.disabled=!salary;salaryHours.required=salary;
+    rate.max=salary?'9999999999.99':'1000';
+    $('pay-rate-label').textContent=visit?'$ Rate / visit':salaryBasis.value==='monthly'?'Gross monthly salary ($)':salaryBasis.value==='annual'?'Gross annual salary ($)':'$ Rate / hour';
+    const price=convertedRate();
+    $('pay-salary-preview').hidden=!salary;
+    $('pay-salary-preview').textContent=salary&&Number.isFinite(price)&&price>0&&price<=1000?'Estimated hourly rate: '+currency.format(price)+' / hr':'Enter salary and weekly hours.';
+  }
+  salaryBasis.addEventListener('change',()=>{rate.value='';syncSalary();});
+  salaryHours.addEventListener('input',syncSalary);rate.addEventListener('input',syncSalary);
   function syncSetting(preserve=false) {
     const hh=setting.value==='Home Health', hhFullTime=hh&&employment.value==='Full-time';
     if(hhFullTime&&!previousHHFullTime&&!preserve)hhUnit.value='hour';
@@ -272,7 +291,7 @@
     if(!preserve && (hh!==homeHealth||unit!==previousUnit))rate.value='';
     if(hh!==homeHealth&&!preserve)gas.checked=false;
     homeHealth=hh;previousHHFullTime=hhFullTime;previousUnit=unit;
-    $('pay-rate-label').textContent=unit==='visit'?'$ Rate / visit':'$ Rate / hour';
+    syncSalary();
     $('pay-hh-unit-row').hidden=!hhFullTime;hhUnit.disabled=!hhFullTime;
     $('pay-gas-row').hidden=!hh;gas.disabled=!hh;
   }
@@ -291,7 +310,7 @@
     if(!canWrite||busy)return;
     editing={report_slot:r.report_slot};
     $('pay-state').value=r.state; setting.value=r.setting; employment.value=r.employment_type;
-    hhUnit.value=reportUnit(r); syncSetting(true); rate.value=Number(r.rate).toFixed(2);
+    hhUnit.value=reportUnit(r); salaryBasis.value=r.salary_input_basis||'hourly'; salaryHours.value=r.salary_weekly_hours||40; syncSetting(true); rate.value=Number(r.salary_input_amount??r.rate).toFixed(2); syncSalary();
     gas.checked=r.gas_reimbursement===true; experience.value=r.experience_years==null?'':String(r.experience_years);
     $('pay-register-heading').textContent='Edit your pay';
     $('pay-submit').textContent='Save changes →'; $('pay-edit-notice').hidden=false;
@@ -344,7 +363,7 @@
     listMessage('Loading your reports…');
     table.hidden = true; $('pay-pages').hidden = true; count.textContent = '';
     try {
-      let query = db.from('pta_pay_insights').select('report_slot,state,setting,employment_type,rate,rate_unit,gas_reimbursement,report_month,experience_years',{count:'exact'});
+      let query = db.from('pta_pay_insights').select('report_slot,state,setting,employment_type,rate,rate_unit,gas_reimbursement,report_month,experience_years,salary_input_basis,salary_input_amount,salary_weekly_hours',{count:'exact'});
       for(const [el,column] of filters) if($(el).value) query = query.eq(column,$(el).value);
       const {data,error,count:total} = await query.order('report_month',{ascending:false}).order('state').order('setting').order('employment_type').order('rate').order('gas_reimbursement').order('report_slot').range(page*pageSize,(page+1)*pageSize-1);
       if(id !== requestId || !canRead) return;
@@ -362,7 +381,7 @@
       for(const r of data || []){
         const tr = document.createElement('tr');
         const month = new Date(r.report_month + 'T00:00:00Z').toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
-        const cells = [r.state,r.setting,r.employment_type,currency.format(Number(r.rate))+(reportUnit(r)==='visit'?' / visit':' / hr'),r.setting==='Home Health'?(r.gas_reimbursement?'Yes':'No'):'—',experienceLabel(r.experience_years),month];
+        const cells = [r.state,r.setting,r.employment_type,currency.format(Number(r.rate))+(reportUnit(r)==='visit'?' / visit':' / hr')+(r.salary_input_basis?' ('+currency.format(Number(r.salary_input_amount))+' / '+(r.salary_input_basis==='monthly'?'mo':'yr')+')':''),r.setting==='Home Health'?(r.gas_reimbursement?'Yes':'No'):'—',experienceLabel(r.experience_years),month];
         for(const val of cells){ const td = document.createElement('td'); td.textContent = val; tr.append(td); }
         const action=document.createElement('td'), button=document.createElement('button');
         button.type='button';button.className='pay-edit-button';button.textContent='Edit';
@@ -481,9 +500,9 @@
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if(!canWrite || !db || busy || !form.reportValidity()) return;
-    const price = Number(rate.value);
+    const price = convertedRate();
     if(!Number.isFinite(price) || price <= 0 || price > 1000){say('Enter a valid USD rate.',true);return;}
-    const payload = {state:$('pay-state').value,setting:setting.value,employment_type:$('pay-type').value,rate:price,rate_unit:previousUnit,gas_reimbursement:homeHealth?gas.checked:null,experience_years:Number(experience.value)};
+    const payload = {state:$('pay-state').value,setting:setting.value,employment_type:$('pay-type').value,rate:price,rate_unit:previousUnit,salary_input_basis:salaryBasis.value==='hourly'?null:salaryBasis.value,salary_input_amount:salaryBasis.value==='hourly'?null:Number(rate.value),salary_weekly_hours:salaryBasis.value==='hourly'?null:Number(salaryHours.value),gas_reimbursement:homeHealth?gas.checked:null,experience_years:Number(experience.value)};
     const version = authVersion, original=editing;
     busy = true; fields.disabled = true; say('Saving your report…');
     try {
