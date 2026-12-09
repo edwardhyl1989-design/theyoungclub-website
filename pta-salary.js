@@ -13,6 +13,71 @@
   document.querySelector('.pta-salary-back').href = community;
   const login = 'auth.html?next=pta-salary.html' + (korean ? '&site=ko' : '');
   const currency = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2});
+
+  const mapButtons = [...document.querySelectorAll('[data-map-setting]')];
+  const mapNodes = [...document.querySelectorAll('[data-map-state]')];
+  const mapRates = [...document.querySelectorAll('[data-map-rate]')];
+  const mapPicker = $('pay-map-state'), mapNames = new Map([...mapPicker.options].map(o=>[o.value,o.textContent]));
+  let mapSetting = 'Outpatient', mapState = 'CA', mapStats = new Map(), mapRequest = 0, mapReady = false;
+  const mapUnit = () => mapSetting === 'Home Health' ? 'visit' : 'hr';
+  const mapMessage = message => { $('pay-map-message').textContent=message; $('pay-map-message').hidden=!message; };
+  function paintMap(){
+    const rates=[...mapStats.values()].map(r=>r.rate), low=Math.min(...rates), high=Math.max(...rates);
+    const colors=rate=>{
+      const t=high>low?(rate-low)/(high-low):.5;
+      return 'rgb('+[119,112,68].map((x,i)=>Math.round(x+([255,231,162][i]-x)*t)).join(',')+')';
+    };
+    $('pay-map-active').textContent=mapSetting;
+    $('pay-map-unit').textContent='USD / '+(mapUnit()==='hr'?'hour':'visit');
+    mapButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mapSetting===mapSetting)));
+    for(const node of mapNodes){
+      const code=node.dataset.mapState, rec=mapStats.get(code);
+      node.dataset.hasData=String(!!rec);
+      if(rec)node.style.setProperty('--state-color',colors(rec.rate));else node.style.removeProperty('--state-color');
+      node.setAttribute('aria-pressed',String(code===mapState));
+      const label=mapNames.get(code)+': '+(rec?currency.format(rec.rate)+' per '+mapUnit()+', '+rec.count+' '+(rec.count===1?'report':'reports'):mapReady?'No reports':'Average not available');
+      node.setAttribute('aria-label',label);
+      const title=node.querySelector('title');if(title)title.textContent=label;
+    }
+    for(const node of mapRates){
+      const rec=mapStats.get(node.dataset.mapRate);
+      node.textContent=rec?currency.format(rec.rate):'—';
+      node.parentElement.dataset.hasData=String(!!rec);
+    }
+    mapPicker.value=mapState;
+    const current=mapStats.get(mapState);
+    $('pay-map-detail-rate').textContent=current?currency.format(current.rate)+' / '+mapUnit():'—';
+    $('pay-map-detail-count').textContent=current?'Average based on '+current.count+' '+(current.count===1?'report':'reports'):mapReady?'No reports for this setting':'Average pay · unavailable';
+    const total=[...mapStats.values()].reduce((sum,r)=>sum+r.count,0);
+    $('pay-map-total').textContent=mapReady?total+' '+(total===1?'report':'reports')+' · '+mapStats.size+' '+(mapStats.size===1?'jurisdiction':'jurisdictions'):'';
+  }
+  function resetMap(message){
+    ++mapRequest;mapStats=new Map();mapReady=false;paintMap();mapMessage(message);
+  }
+  async function readMap(){
+    if(!db||!canRead){resetMap('Average pay is available to verified community members.');return;}
+    resetMap('Loading state averages…');
+    const request=mapRequest, selected=mapSetting;
+    try{
+      const {data,error}=await db.rpc('pta_pay_state_averages',{p_setting:selected});
+      if(request!==mapRequest||!canRead)return;
+      if(error)throw error;
+      const next=new Map();
+      for(const row of data||[]){
+        const rate=Number(row.average_rate), count=Number(row.report_count);
+        if(mapNames.has(row.state)&&Number.isFinite(rate)&&rate>0&&Number.isSafeInteger(count)&&count>0)next.set(row.state,{rate,count});
+      }
+      mapStats=next;mapReady=true;paintMap();mapMessage(next.size?'':'No member pay reports for this setting yet.');
+    }catch{if(request===mapRequest&&canRead)resetMap('Could not load averages. Select a setting to retry.');}
+  }
+  function chooseMapState(code){if(mapNames.has(code)){mapState=code;paintMap();}}
+  mapPicker.addEventListener('change',()=>chooseMapState(mapPicker.value));
+  mapNodes.forEach(node=>{
+    node.addEventListener('click',()=>chooseMapState(node.dataset.mapState));
+    node.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseMapState(node.dataset.mapState);}});
+  });
+  mapButtons.forEach(button=>button.addEventListener('click',()=>{mapSetting=button.dataset.mapSetting;void readMap();}));
+  paintMap();
   function syncSetting() {
     const hh = setting.value === 'Home Health';
     if(hh !== homeHealth) { rate.value = ''; gas.checked = false; }
@@ -71,11 +136,11 @@
   $('pay-next').addEventListener('click',()=>{page++;void readReports();});
   async function refreshAccess(){
     const version = ++authVersion;
-    canRead = canWrite = false; setAccess('Checking member access…'); resetList('Checking member access…');
+    canRead = canWrite = false; setAccess('Checking member access…'); resetList('Checking member access…'); resetMap('Checking member access…');
     try {
       const {data:{user},error:authError} = await db.auth.getUser();
       if(version !== authVersion) return;
-      if(!user){ setAccess('Log in to view member pay reports and register your pay.',login,'Log in'); listMessage('Reports are available to verified community members.'); return; }
+      if(!user){ setAccess('Log in to view member pay reports and register your pay.',login,'Log in'); listMessage('Reports are available to verified community members.'); resetMap('Log in as a verified community member to see averages.'); return; }
       if(authError) throw authError;
       const [membership, allowed] = await Promise.all([db.from('pta_members').select('member_type,membership_status').eq('user_id',user.id).maybeSingle(),db.rpc('pta_is_member')]);
       if(version !== authVersion) return;
@@ -86,8 +151,8 @@
       else if(canRead) setAccess('Only verified licensed PTA members can register pay. You can still compare member reports.');
       else setAccess('Verified community membership is required.',community,'Go to PTA Community');
       comparison.hidden = !canRead;
-      if(canRead){ page=0; void readReports(); } else listMessage('Reports are available to verified community members.');
-    } catch { if(version === authVersion){ setAccess('Unable to check access. Please refresh and try again.'); listMessage('Unable to load member reports.'); } }
+      if(canRead){ page=0; void readReports(); void readMap(); } else { listMessage('Reports are available to verified community members.'); resetMap('Average pay is available to verified community members.'); }
+    } catch { if(version === authVersion){ setAccess('Unable to check access. Please refresh and try again.'); listMessage('Unable to load member reports.'); resetMap('Unable to check member access. Please refresh.'); } }
   }
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -106,12 +171,12 @@
       } else if(inserted.error) throw inserted.error;
       if(version !== authVersion) return;
       say(inserted.error ? 'Your anonymous pay report has been updated.' : 'Your pay has been registered anonymously. Thank you!');
-      form.reset(); syncSetting(); page=0; void readReports();
+      form.reset(); syncSetting(); page=0; void readReports(); void readMap();
     } catch { if(version === authVersion) say('Your report could not be saved. Please check your membership and try again.',true); }
     finally {busy=false;fields.disabled=!canWrite;}
   });
   if(!window.supabase?.createClient || !window.TYC_SUPABASE_URL || !window.TYC_SUPABASE_PUBLISHABLE_KEY){
-    setAccess('Connection unavailable. Please refresh and try again.'); listMessage('Unable to load member reports.'); return;
+    setAccess('Connection unavailable. Please refresh and try again.'); listMessage('Unable to load member reports.'); resetMap('Connection unavailable. Please refresh.'); return;
   }
   db = window.supabase.createClient(window.TYC_SUPABASE_URL,window.TYC_SUPABASE_PUBLISHABLE_KEY);
   db.auth.onAuthStateChange((event)=>{ if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='USER_UPDATED') setTimeout(()=>{say('');void refreshAccess();},0); });

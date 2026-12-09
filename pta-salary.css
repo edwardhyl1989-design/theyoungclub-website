@@ -234,3 +234,45 @@ body.pta-salary-page > .home-footer .tyc-visitor-micro { color:#e4c987; }
 @media(max-width:920px) { .pta-salary-page .pay-form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .pta-salary-page .pay-gold-button { grid-column:1/-1; } }
 @media(max-width:520px) { .pta-salary-page .pay-form-grid,.pta-salary-page .pay-filters { gap:9px; } .pta-salary-page .pay-filters { grid-template-columns:1fr; } .pta-salary-page .pay-form-grid select,.pta-salary-page .pay-form-grid input { font-size:16px; } }
 @media(max-width:350px) { .pta-salary-page .pay-form-grid { grid-template-columns:1fr; } }
+
+/* Member-reported state averages — navy and gold, scoped to Pay Insights. */
+.pta-salary-page .pay-map-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,215px);gap:18px;align-items:start}
+.pta-salary-page .pay-map-main,.pta-salary-page .pay-map-side{min-width:0}
+.pta-salary-page .pay-map-main{background:radial-gradient(ellipse at 40% 30%,#243d52,#102235 78%);border:1px solid #bd995c44;border-radius:12px;padding:12px}
+.pta-salary-page .pay-map-top{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--pay-ink);font:700 14px/1.5 Arial,sans-serif;padding:2px 6px}
+.pta-salary-page .pay-map-top span{font-size:11px;color:var(--pay-gold);white-space:nowrap}
+.pta-salary-page .pay-map-visual{overflow:hidden}
+.pta-salary-page .pay-map-svg{display:block;width:100%;height:auto;overflow:visible}
+.pta-salary-page .pay-state-shape{fill:#2b4051;stroke:#688090;stroke-width:1.1;stroke-linejoin:round;cursor:pointer;transition:fill .22s,stroke .22s}
+.pta-salary-page .pay-state-shape[data-has-data="true"]{fill:var(--state-color,#b99c62);stroke:#e9cc86}
+.pta-salary-page .pay-state-shape:hover,.pta-salary-page .pay-state-shape:focus-visible,.pta-salary-page .pay-state-shape[aria-pressed="true"]{stroke:#ffe6a5;stroke-width:2.4;outline:none}
+.pta-salary-page .pay-state-shape[aria-pressed="true"]{filter:drop-shadow(0 0 4px #f5d68a77)}
+.pta-salary-page .pay-map-label{pointer-events:none}
+.pta-salary-page .pay-map-code{fill:#dce5ea;font:700 15px Arial,sans-serif}
+.pta-salary-page .pay-map-number{fill:#b9c9d5;font:600 14px Arial,sans-serif}
+.pta-salary-page .pay-map-label[data-has-data="true"] .pay-map-code,.pta-salary-page .pay-map-label[data-has-data="true"] .pay-map-number,.pta-salary-page .pay-map-inset[data-has-data="true"] text{fill:#fff6d6;paint-order:stroke;stroke:#152538;stroke-width:2px;stroke-linejoin:round}
+.pta-salary-page .pay-map-inset{cursor:pointer;outline:none}
+.pta-salary-page .pay-map-inset rect{fill:#2b4051;stroke:#688090;stroke-width:1}
+.pta-salary-page .pay-map-inset[data-has-data="true"] rect{fill:var(--state-color,#b99c62);stroke:#e9cc86}
+.pta-salary-page .pay-map-inset[aria-pressed="true"] rect,.pta-salary-page .pay-map-inset:hover rect,.pta-salary-page .pay-map-inset:focus-visible rect{stroke:#ffe6a5;stroke-width:2}
+.pta-salary-page .pay-map-inset-label{fill:#a7bac8;font:700 11px Arial,sans-serif;letter-spacing:.5px}
+.pta-salary-page .pay-map-inset-rule{stroke:#657987;stroke-width:1;stroke-dasharray:4 5}
+.pta-salary-page .pay-map-legend{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:8px 5px 3px;font:400 11px/1.5 Arial,sans-serif;color:var(--pay-muted)}
+.pta-salary-page .pay-map-legend span{display:inline-flex;gap:6px;align-items:center}
+.pta-salary-page .pay-map-legend i{display:inline-block;height:10px;border-radius:3px}
+.pta-salary-page .pay-map-no-data{width:13px;background:#2b4051;border:1px solid #688090}
+.pta-salary-page .pay-map-scale{width:66px;background:linear-gradient(90deg,#777044,#d6b46b,#ffe7a2)}
+.pta-salary-page .pay-map-message{font:500 12px/1.5 Arial,sans-serif;margin:7px 5px 0;color:var(--pay-gold)}
+.pta-salary-page .pay-map-side-label{display:block;font:700 10px/1.5 Arial,sans-serif;letter-spacing:.12em;color:var(--pay-gold);margin-bottom:9px}
+.pta-salary-page .pay-map-settings{display:grid;gap:6px}
+.pta-salary-page .pay-map-settings button{width:100%;min-height:37px;text-align:left;padding:8px 11px;border:1px solid #bd995c55;border-radius:7px;background:#112437;color:#dbe4eb;font:600 12px/1.35 Arial,sans-serif;cursor:pointer;transition:background .2s,border-color .2s}
+.pta-salary-page .pay-map-settings button[aria-pressed="true"]{background:linear-gradient(115deg,#c9a45f,#f1dfa6 55%,#c9a45f);border-color:#efdba0;color:#17283a;box-shadow:0 2px 10px #0004}
+.pta-salary-page .pay-map-settings button:hover:not([aria-pressed="true"]){border-color:#e4c987;background:#21394d}
+.pta-salary-page .pay-map-detail{margin-top:16px;border-top:1px solid #bd995c44;padding-top:13px;display:flex;flex-direction:column;gap:7px}
+.pta-salary-page .pay-map-detail .pay-map-side-label{margin:0}
+.pta-salary-page .pay-map-detail select{box-sizing:border-box;width:100%;min-height:37px;border:1px solid #c6a97070;border-radius:7px;padding:7px 8px;background:#0e1f30;color:#f5edd9;color-scheme:dark;font:400 12px Arial,sans-serif}
+.pta-salary-page #pay-map-detail-rate{color:var(--pay-ink);font:700 24px/1.2 Georgia,serif;overflow-wrap:anywhere}
+.pta-salary-page #pay-map-detail-count{font:400 11px/1.5 Arial,sans-serif;color:var(--pay-muted)}
+@media(max-width:760px){.pta-salary-page .pay-map-layout{grid-template-columns:1fr;gap:13px}.pta-salary-page .pay-map-settings{grid-template-columns:repeat(2,minmax(0,1fr))}.pta-salary-page .pay-map-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}.pta-salary-page .pay-map-detail label,.pta-salary-page .pay-map-detail select{grid-column:1}.pta-salary-page #pay-map-detail-rate{grid-column:2;grid-row:1/2;text-align:right;font-size:22px}.pta-salary-page #pay-map-detail-count{grid-column:2;grid-row:2;text-align:right}}
+@media(max-width:520px){.pta-salary-page .pay-map-visual{overflow-x:auto}.pta-salary-page .pay-map-svg{min-width:580px}.pta-salary-page .pay-map-main{padding:8px}.pta-salary-page .pay-map-settings button{min-height:42px}}
+@media(prefers-reduced-motion:reduce){.pta-salary-page .pay-state-shape,.pta-salary-page .pay-map-settings button{transition:none}}
