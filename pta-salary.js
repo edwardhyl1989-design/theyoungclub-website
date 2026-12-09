@@ -207,16 +207,22 @@
       chart.style.cssText='margin:12px 0 10px;position:relative';
       const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
       svg.setAttribute('viewBox','0 0 340 190');svg.setAttribute('width','100%');svg.setAttribute('role','img');
-      svg.setAttribute('aria-label','Pay distribution: '+counts.join(', ')+' reports by rate interval');
+      svg.setAttribute('aria-label','Estimated pay density from reported pay intervals');
       const draw=(tag,attrs,label)=>{const e=document.createElementNS(svg.namespaceURI,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));if(label!==undefined)e.textContent=label;svg.append(e);return e;};
-      const x=34,w=294,y=142,h=92, step=Math.max(1,Math.ceil(peak/4)), max=Math.ceil(peak/step)*step;
-      const pos=v=>hi===lo?x+w/2:x+w*Math.max(0,Math.min(1,(v-lo)/(hi-lo)));
-      for(let n=0;n<=max;n+=step){const yy=y-h*n/max;draw('line',{x1:x,x2:x+w,y1:yy,y2:yy,stroke:'#bd995c',opacity:.3,'stroke-dasharray':n?'3 3':'none'});draw('text',{x:x-7,y:yy+4,fill:'#cbd5df','font-size':10,'text-anchor':'end'},n);}
-      const bw=w/Math.max(1,counts.length);
-      // Smooth the actual bin counts with shape-preserving interpolation; no invented normal distribution.
-      const pts=[[x,y],...counts.map((n,i)=>[x+(i+.5)*bw,y-h*n/max]),[x+w,y]];
-      let curve='M '+pts[0].join(' ');
-      for(let i=1;i<pts.length;i++){const [ax,ay]=pts[i-1],[bx,by]=pts[i],mid=(ax+bx)/2;curve+=' C '+mid+' '+ay+' '+mid+' '+by+' '+bx+' '+by;}
+      const x=34,w=294,y=142,h=92;
+      // Weighted Gaussian KDE from aggregate bin centers; adaptive bandwidth for small samples.
+      const total=counts.reduce((s,n)=>s+n,0), span=hi-lo;
+      const centers=counts.map((n,i)=>({n,v:lo+span*(i+.5)/Math.max(1,counts.length)}));
+      const mean=centers.reduce((s,p)=>s+p.n*p.v,0)/Math.max(1,total);
+      const sd=Math.sqrt(centers.reduce((s,p)=>s+p.n*(p.v-mean)**2,0)/Math.max(1,total));
+      const bw=Math.max(span/Math.max(1,counts.length),span*(total<15?.22:.06),1.06*sd*Math.max(1,total)**(-.2),span===0?Math.max(.5,lo*.02):.0001);
+      const left=lo-2.5*bw,right=hi+2.5*bw;
+      const pos=v=>x+w*Math.max(0,Math.min(1,(v-left)/(right-left)));
+      const samples=Array.from({length:161},(_,i)=>{const v=left+(right-left)*i/160;return centers.reduce((s,p)=>s+p.n*Math.exp(-.5*((v-p.v)/bw)**2),0)/(Math.max(1,total)*bw*Math.sqrt(2*Math.PI));});
+      const max=Math.max(...samples,1e-12);
+      for(const f of [0,.5,1]){const yy=y-h*f;draw('line',{x1:x,x2:x+w,y1:yy,y2:yy,stroke:'#bd995c',opacity:.3,'stroke-dasharray':f?'3 3':'none'});}
+      const pts=samples.map((v,i)=>[x+w*i/160,y-h*v/max]);
+      const curve=pts.map(([px,py],i)=>(i?'L ':'M ')+px.toFixed(2)+' '+py.toFixed(2)).join(' ');
       const ns=svg.namespaceURI,defs=document.createElementNS(ns,'defs'),gradient=document.createElementNS(ns,'linearGradient');
       const gid='pay-curve-'+r.rate_unit;
       gradient.setAttribute('id',gid);gradient.setAttribute('x1','0');gradient.setAttribute('x2','0');gradient.setAttribute('y1','0');gradient.setAttribute('y2','1');
@@ -224,14 +230,13 @@
       defs.append(gradient);svg.append(defs);
       draw('path',{d:curve+' L '+(x+w)+' '+y+' L '+x+' '+y+' Z',fill:'url(#'+gid+')'});
       draw('path',{d:curve,fill:'none',stroke:'#e1bf73','stroke-width':2.5,'stroke-linecap':'round','stroke-linejoin':'round'});
-      counts.forEach((n,i)=>{if(!n)return;const [cx,cy]=pts[i+1];const dot=draw('circle',{cx,cy,r:2.5,fill:'#f4d58a'});const t=document.createElementNS(ns,'title');t.textContent=currency.format(lo+(hi-lo)*i/counts.length)+' – '+currency.format(lo+(hi-lo)*(i+1)/counts.length)+': '+n+' reports';dot.append(t);});
       const ticks=hi===lo?[lo]:[lo,lo+(hi-lo)/4,(lo+hi)/2,lo+3*(hi-lo)/4,hi];
       ticks.forEach(v=>draw('text',{x:pos(v),y:157,fill:'#cbd5df','font-size':10,'text-anchor':'middle'},'$'+Number(v.toFixed(2))));
       draw('text',{x:x+w/2,y:178,fill:'#cbd5df','font-size':11,'text-anchor':'middle'},r.rate_unit==='visit'?'Rate per visit':'Hourly rate');
-      draw('text',{x:4,y:38,fill:'#cbd5df','font-size':10},'Count');
+      draw('text',{x:4,y:38,fill:'#cbd5df','font-size':10},'Pay density');
       const owns=r.my_reports||[];
       owns.forEach((own,i)=>{const px=pos(own.rate);draw('line',{x1:px,x2:px,y1:42,y2:y,stroke:'#fff0a6','stroke-width':1.5,'stroke-dasharray':'4 3'});draw('circle',{cx:px,cy:42,r:3,fill:'#fff0a6'});if(i===0){const lx=Math.max(48,Math.min(292,px));draw('rect',{x:lx-46,y:8,width:92,height:23,rx:5,fill:'#d6b66f'});draw('text',{x:lx,y:23,fill:'#142536','font-size':10,'font-weight':'bold','text-anchor':'middle'},'You · '+currency.format(own.rate));}const t=draw('title',{},'Your pay: '+currency.format(own.rate));});
-      chart.append(svg);box.append(chart);box.append(distributionEl('p','pay-distribution-caution','Smoothed curve of reported pay intervals.'));
+      chart.append(svg);box.append(chart);box.append(distributionEl('p','pay-distribution-caution','Estimated pay density based on reported pay intervals.'));
       const stats=distributionEl('div','pay-distribution-stats pay-summary-stats');
       [0,3,6].forEach((i,j)=>{const cell=distributionEl('div','pay-distribution-stat');cell.append(distributionEl('span','',['Lowest','Median','Highest'][j]),distributionEl('strong','',currency.format(r.percentiles[i])));stats.append(cell);});box.append(stats);
       const detail=distributionEl('details','pay-distribution-details');detail.append(distributionEl('summary','','Detailed percentiles'));
