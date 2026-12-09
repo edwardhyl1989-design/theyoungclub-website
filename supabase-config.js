@@ -55,7 +55,7 @@ window.TYC_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_gTcx5287MXrPVwpQS7c4nQ_EkN
  }
  function returnPage(){
   const page=location.pathname.split('/').filter(Boolean).pop()||'index.html';
-  const allowed=['index.html','blog.html','post.html','community.html','community-ko.html','community-en.html','the-club.html','fitness-community.html','movement-professionals-en.html','movement-professionals-ko.html','jobs.html','profile.html','admin-users.html','admin-members.html','admin-content.html','admin-apparel.html','admin-analytics.html','admin-support.html','shop.html'];
+  const allowed=['pta-salary.html','index.html','blog.html','post.html','community.html','community-ko.html','community-en.html','the-club.html','fitness-community.html','movement-professionals-en.html','movement-professionals-ko.html','jobs.html','profile.html','admin-users.html','admin-members.html','admin-content.html','admin-apparel.html','admin-analytics.html','admin-support.html','shop.html'];
   const file=page.endsWith('.html')?page:page+'.html';
   const next=allowed.includes(file)?file:'index.html';
   return 'auth.html?reason=idle&next='+encodeURIComponent(next);

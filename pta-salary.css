@@ -194,3 +194,43 @@ body.pta-salary-page > .home-footer .tyc-visitor-micro { color:#e4c987; }
 @media(prefers-reduced-motion:reduce) {
   .pta-salary-page .pta-salary-hero,.pta-salary-page .pta-salary-hero::after { animation:none; }
 }
+
+/* Dedicated pay reporting layout; community entry card remains unchanged. */
+.pta-salary-page .pta-salary-hero { padding:clamp(22px,3.6vw,38px); }
+.pta-salary-page .pta-salary-hero h1 { margin:8px 0 9px;font-size:clamp(34px,5vw,50px); }
+.pta-salary-page .pay-panel { margin-top:20px;padding:clamp(16px,2.8vw,28px);border:1px solid #bd995c60;border-radius:14px;background:linear-gradient(140deg,#192d40,#102032);box-shadow:0 7px 28px #0003;color:var(--pay-muted); }
+.pta-salary-page .pay-panel-head { display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap; }
+.pta-salary-page .pay-panel h2 { margin:6px 0 0;color:var(--pay-ink);font:400 clamp(23px,3vw,30px)/1.2 Georgia,serif; }
+.pta-salary-page .pay-privacy,.pta-salary-page .pay-count { color:var(--pay-gold);font:600 12px/1.5 Arial,sans-serif; }
+.pta-salary-page .pay-note { margin:10px 0 18px;color:var(--pay-muted);font:400 14px/1.6 Arial,sans-serif; }
+.pta-salary-page .pay-small { font-size:12px;margin:12px 0 0;color:#bdcad5; }
+.pta-salary-page #pay-fieldset { border:0;margin:0;padding:0;min-width:0; }
+.pta-salary-page .pay-form-grid { display:grid;grid-template-columns:minmax(125px,1.25fr) minmax(135px,1.35fr) minmax(104px,.8fr) minmax(108px,1fr) auto;align-items:end;gap:12px; }
+.pta-salary-page .pay-form-grid label,.pta-salary-page .pay-filters label { display:flex;flex-direction:column;gap:7px;min-width:0;color:var(--pay-ink);font:600 12px/1.4 Arial,sans-serif; }
+.pta-salary-page .pay-form-grid select,.pta-salary-page .pay-form-grid input,.pta-salary-page .pay-filters select { box-sizing:border-box;width:100%;min-width:0;min-height:44px;border:1px solid #c6a97070;border-radius:8px;padding:9px 10px;background:#0e1f30;color:#f5edd9;color-scheme:dark;font:400 14px/1.35 Arial,sans-serif; }
+.pta-salary-page .pay-rate-wrap { position:relative;display:block; }
+.pta-salary-page .pay-rate-wrap > span { position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--pay-gold); }
+.pta-salary-page .pay-rate-wrap input { padding-left:25px; }
+.pta-salary-page .pay-gold-button { min-height:44px;border:1px solid #efdba0;border-radius:8px;background:linear-gradient(115deg,#c9a45f,#f1dfa6 55%,#c9a45f);color:#17283a;box-shadow:0 2px 10px #0004;font:700 13px/1.3 Arial,sans-serif;padding:10px 15px;white-space:nowrap;cursor:pointer; }
+.pta-salary-page .pay-gold-button:hover:not(:disabled) { background:#fff0c5;box-shadow:0 0 14px #e4c98755; }
+.pta-salary-page .pay-gold-button:disabled,.pta-salary-page #pay-fieldset:disabled { opacity:.6;cursor:not-allowed; }
+.pta-salary-page .pay-gas { display:flex;align-items:center;gap:8px;margin:13px 0 0;color:var(--pay-ink);font:600 13px/1.5 Arial,sans-serif; }
+.pta-salary-page .pay-gas input { width:17px;height:17px;accent-color:#e4c987; }
+.pta-salary-page .pay-feedback { color:var(--pay-gold);margin:12px 0 0;font:500 13px/1.5 Arial,sans-serif; }
+.pta-salary-page .pay-feedback[data-error="true"] { color:#ffc0b8; }
+.pta-salary-page .pay-inline-link { display:inline-block;color:var(--pay-ink);font-size:13px;text-decoration:underline;margin-top:6px; }
+.pta-salary-page .pay-filters { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px; }
+.pta-salary-page .pay-table-wrap { overflow-x:auto; }
+.pta-salary-page .pay-table { width:100%;min-width:630px;border-collapse:collapse;font:400 13px/1.5 Arial,sans-serif;color:var(--pay-muted); }
+.pta-salary-page .pay-table th { text-align:left;color:var(--pay-gold);font-size:11px;text-transform:uppercase;letter-spacing:.04em; }
+.pta-salary-page .pay-table th,.pta-salary-page .pay-table td { padding:12px 8px;border-bottom:1px solid #d2b66f29; }
+.pta-salary-page .pay-table td:nth-child(4) { color:var(--pay-ink);font-weight:700;white-space:nowrap; }
+.pta-salary-page .pay-empty { padding:18px;border:1px dashed #c5a26359;border-radius:9px;margin:12px 0 0;text-align:center;font:400 14px/1.5 Arial,sans-serif; }
+.pta-salary-page .pay-pages { display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;color:var(--pay-muted);font-size:12px; }
+.pta-salary-page .pay-pages button { border:1px solid #bc995b70;padding:8px 12px;border-radius:6px;background:#112437;color:var(--pay-ink);cursor:pointer; }
+.pta-salary-page .pay-pages button:disabled { opacity:.45;cursor:default; }
+.pta-salary-page .pay-panel [hidden] { display:none!important; }
+.pta-salary-page .pay-panel :focus-visible { outline:2px solid #ffe6aa;outline-offset:3px; }
+@media(max-width:920px) { .pta-salary-page .pay-form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .pta-salary-page .pay-gold-button { grid-column:1/-1; } }
+@media(max-width:520px) { .pta-salary-page .pay-form-grid,.pta-salary-page .pay-filters { gap:9px; } .pta-salary-page .pay-filters { grid-template-columns:1fr; } .pta-salary-page .pay-form-grid select,.pta-salary-page .pay-form-grid input { font-size:16px; } }
+@media(max-width:350px) { .pta-salary-page .pay-form-grid { grid-template-columns:1fr; } }
