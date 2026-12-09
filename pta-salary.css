@@ -139,3 +139,58 @@ body.pta-salary-page { min-height: 100vh; }
   .community-editorial .community-right-rail .pta-salary-card,
   .community-editorial .pta-salary-card::after { animation:none; }
 }
+
+/* Match the Pay Insights entry card throughout its dedicated page only. */
+body.tyc-approved-home.pta-salary-page {
+  --pay-navy:#0d1c2d;
+  --pay-gold:#e4c987;
+  --pay-ink:#fff2cc;
+  --pay-muted:#d3dce5;
+  background:radial-gradient(ellipse at 90% 10%,#304656 0%,transparent 55%),linear-gradient(145deg,#172d40,#0d1c2d 75%);
+  color:var(--pay-muted);
+}
+.pta-salary-page .pta-salary-main { color:var(--pay-muted); }
+.pta-salary-page .pta-salary-back { color:var(--pay-gold); }
+.pta-salary-page .pta-salary-back:hover { color:var(--pay-ink); }
+.pta-salary-page .pta-salary-hero {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border:1.5px solid #d8b56b;
+  background:linear-gradient(145deg,#172d40,#0d1c2d);
+  background:radial-gradient(ellipse at 100% 0%,#304656 0%,transparent 65%) padding-box,
+    linear-gradient(145deg,#172d40,#0d1c2d) padding-box,
+    conic-gradient(from var(--pta-pay-angle,0deg),#9c7335,#fae7a7 15%,#b18a43 28%,#644b2a 48%,#f5d98a 64%,#a07735 82%,#9c7335) border-box;
+  border-color:transparent;
+  box-shadow:0 12px 40px #0005,0 0 18px #bd995c36,inset 0 0 24px #e9c97f0d;
+  animation:pta-pay-border 6s linear infinite;
+}
+.pta-salary-page .pta-salary-hero::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(115deg,transparent 28%,#ffe6aa15 48%,#fff7cf24 50%,transparent 68%);
+  transform:translateX(-110%);
+  animation:pta-pay-sheen 7s ease-in-out infinite;
+}
+.pta-salary-page .pta-salary-kicker { color:var(--pay-gold);letter-spacing:.19em; }
+.pta-salary-page .pta-salary-hero h1 { color:var(--pay-ink);text-shadow:0 1px 12px #e7c47630; }
+.pta-salary-page .pta-salary-intro,.pta-salary-page .pta-salary-status-copy { color:var(--pay-muted); }
+.pta-salary-page .pta-salary-status {
+  background:linear-gradient(115deg,#c9a45f,#f1dfa6 55%,#c9a45f);
+  color:#19283a;
+  box-shadow:0 2px 8px #0004;
+}
+body.pta-salary-page > .home-footer {
+  background:#0d1c2d;
+  color:#d3dce5;
+  border-top:1px solid #be9d6055;
+}
+body.pta-salary-page > .home-footer a,
+body.pta-salary-page > .home-footer .p-footer-wordmark,
+body.pta-salary-page > .home-footer .tyc-visitor-micro { color:#e4c987; }
+@media(prefers-reduced-motion:reduce) {
+  .pta-salary-page .pta-salary-hero,.pta-salary-page .pta-salary-hero::after { animation:none; }
+}
