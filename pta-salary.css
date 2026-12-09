@@ -298,3 +298,10 @@ body.pta-salary-page > .home-footer .tyc-visitor-micro { color:#e4c987; }
 .pta-salary-page .pay-map-visual{overflow-x:auto}
 .pta-salary-page .pay-map-svg{min-width:850px}
 @media(max-width:760px){.pta-salary-page .pay-map-svg{min-width:820px}}
+
+/* Owner-only delete action beside edit. */
+.pta-salary-page .pay-table{min-width:900px}
+.pta-salary-page .pay-row-actions{display:flex;flex-wrap:nowrap;gap:6px;align-items:center}
+.pta-salary-page .pay-delete-button{border:1px solid #c97a7a85;border-radius:7px;padding:7px 10px;background:#3b2330;color:#ffc2c2;font:600 12px/1.4 Arial,sans-serif;white-space:nowrap;cursor:pointer}
+.pta-salary-page .pay-delete-button:hover:not(:disabled){background:#6b3540;border-color:#ffc2c2}
+.pta-salary-page .pay-delete-button:disabled{opacity:.5;cursor:not-allowed}

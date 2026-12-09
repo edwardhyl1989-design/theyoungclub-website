@@ -110,11 +110,33 @@
   $('pay-edit-cancel').addEventListener('click',()=>{if(!busy){clearEdit();say('');}});
   function say(message, error = false) { feedback.hidden = !message; feedback.textContent = message; feedback.dataset.error = String(error); }
   function listMessage(message) { status.textContent = message; status.hidden = !message; }
+  function reportFeedback(message,error=false){
+    const el=$('pay-report-feedback');
+    el.textContent=message;el.hidden=!message;el.dataset.error=String(error);
+  }
+  async function deleteReport(r,button){
+    if(!canWrite||!db||busy)return;
+    if(!window.confirm('Delete your '+r.state+' · '+r.setting+' · '+r.employment_type+' pay report? This cannot be undone and will remove it from community averages.'))return;
+    const version=authVersion;
+    busy=true;fields.disabled=true;button.disabled=true;reportFeedback('Deleting your report…');
+    try{
+      const {data,error}=await db.from('pta_pay_insights').delete().eq('state',r.state).eq('setting',r.setting).eq('employment_type',r.employment_type).select('state');
+      if(version!==authVersion)return;
+      if(error||data?.length!==1)throw error||new Error('Delete denied or report not found');
+      if(editing&&editing.state===r.state&&editing.setting===r.setting&&editing.employment_type===r.employment_type){clearEdit();say('');}
+      reportFeedback('Your pay report has been deleted.');
+      await Promise.all([readReports(),readMap()]);
+    }catch(error){
+      if(version===authVersion)reportFeedback('Your report could not be deleted. Please refresh and try again.',true);
+    }finally{
+      busy=false;fields.disabled=!canWrite;button.disabled=!canWrite;
+    }
+  }
   function setAccess(message, link, label) {
     access.textContent = message; access.hidden = !message;
     accessLink.hidden = !link;
     if(link){ accessLink.href = link; accessLink.textContent = label; }
-    fields.disabled = !canWrite;
+    fields.disabled = !canWrite || busy;
   }
   function resetList(message) {
     ++requestId; rows.replaceChildren(); table.hidden = true; count.textContent = ''; $('pay-pages').hidden = true;
@@ -143,7 +165,13 @@
         const action=document.createElement('td'), button=document.createElement('button');
         button.type='button';button.className='pay-edit-button';button.textContent='Edit';
         button.disabled=!canWrite;button.setAttribute('aria-label','Edit '+r.state+' '+r.setting+' '+r.employment_type+' report');
-        button.addEventListener('click',()=>editReport(r));action.append(button);tr.append(action);
+        button.addEventListener('click',()=>editReport(r));
+        const remove=document.createElement('button');
+        remove.type='button';remove.className='pay-delete-button';remove.textContent='Delete';
+        remove.disabled=!canWrite;remove.setAttribute('aria-label','Delete '+r.state+' '+r.setting+' '+r.employment_type+' report');
+        remove.addEventListener('click',()=>void deleteReport(r,remove));
+        const actions=document.createElement('div');actions.className='pay-row-actions';
+        actions.append(button,remove);action.append(actions);tr.append(action);
         frag.append(tr);
       }
       rows.replaceChildren(frag);
@@ -160,7 +188,7 @@
   $('pay-next').addEventListener('click',()=>{page++;void readReports();});
   async function refreshAccess(){
     const version = ++authVersion;
-    canRead = canWrite = false; clearEdit(); setAccess('Checking member access…'); resetList('Checking member access…'); resetMap('Checking member access…');
+    canRead = canWrite = false; clearEdit(); reportFeedback(''); setAccess('Checking member access…'); resetList('Checking member access…'); resetMap('Checking member access…');
     try {
       const {data:{user},error:authError} = await db.auth.getUser();
       if(version !== authVersion) return;
