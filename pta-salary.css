@@ -318,3 +318,12 @@ body.pta-salary-page > .home-footer .tyc-visitor-micro { color:#e4c987; }
   .pta-salary-page #pay-map-detail-count{grid-column:2;grid-row:2;text-align:right}
 }
 @media(max-width:520px){.pta-salary-page .pay-map-settings{grid-template-columns:repeat(2,minmax(0,1fr))}.pta-salary-page #pay-map-detail-rate{font-size:20px;white-space:normal}}
+
+/* Recent community activity badge — only shown while active. */
+.community-editorial .pta-salary-card .pta-pay-updated{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:3px;padding:4px 6px;border:1px solid #ffdf8a80;border-radius:20px;color:#fff1b7;background:#23374a;font:800 9px/1.2 Arial,sans-serif;letter-spacing:.05em;box-shadow:0 0 10px #f4cc6640;z-index:2;cursor:help;}
+.community-editorial .pta-salary-card .pta-pay-updated[hidden]{display:none!important;}
+.pta-pay-updated-icon{display:inline-block;animation:pta-pay-bell 2.8s ease-in-out infinite;transform-origin:50% 15%;}
+.pta-pay-updated:hover .pta-pay-updated-icon,.pta-pay-updated:focus-visible .pta-pay-updated-icon{animation:pta-pay-bell .65s ease-in-out infinite;}
+@keyframes pta-pay-bell{0%,65%,100%{transform:rotate(0)}10%,30%{transform:rotate(15deg)}20%,40%{transform:rotate(-15deg)}}
+.community-editorial .pta-salary-card:has(.pta-pay-updated:not([hidden])) .pta-salary-kicker{padding-right:78px;}
+@media(prefers-reduced-motion:reduce){.pta-pay-updated-icon,.pta-pay-updated:hover .pta-pay-updated-icon{animation:none!important;}}

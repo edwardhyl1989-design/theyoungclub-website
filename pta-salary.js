@@ -139,6 +139,7 @@
     fields.disabled = !canWrite || busy;
   }
   function resetList(message) {
+    $('pay-limit-status').hidden=true;
     ++requestId; rows.replaceChildren(); table.hidden = true; count.textContent = ''; $('pay-pages').hidden = true;
     comparison.hidden = !canRead; listMessage(message);
   }
@@ -154,6 +155,12 @@
       if(id !== requestId || !canRead) return;
       if(error) throw error;
       const n = total ?? 0;
+      if(canWrite){
+        const all=filters.some(([el])=>$(el).value)?await db.from('pta_pay_insights').select('state',{count:'exact',head:true}):{count:n};
+        if(id!==requestId||!canRead)return;
+        const limit=$('pay-limit-status');
+        if(!all.error&&Number.isInteger(all.count)){limit.textContent=all.count+' / 4 reports used.'+(all.count>=4?' Limit reached. Edit or delete an existing report to make room.':'');limit.hidden=false;}
+      }
       if(page > 0 && n <= page*pageSize){ page = Math.max(0,Math.ceil(n/pageSize)-1); return readReports(); }
       count.textContent = n + (n === 1 ? ' report' : ' reports');
       const frag = document.createDocumentFragment();
@@ -200,7 +207,7 @@
       canRead = allowed.data === true;
       canWrite = canRead && membership.data?.membership_status === 'approved' && membership.data?.member_type === 'PTA';
       if(canWrite) setAccess('');
-      else if(canRead) setAccess('Only verified licensed PTA members can register pay. You can still explore community averages.');
+      else if(canRead) setAccess('Only verified licensed PTA members can register pay. SPTA members have view-only access to community averages.');
       else setAccess('Verified community membership is required.',community,'Go to PTA Community');
       comparison.hidden = !canRead;
       if(canRead){ page=0; void readReports(); void readMap(); } else { listMessage('Log in with verified community membership to view your own reports.'); resetMap('Average pay is available to verified community members.'); }
@@ -231,7 +238,7 @@
       if(version!==authVersion)return;
       clearEdit(); say(changed?'Your pay report has been updated.':'Your pay has been registered privately. Thank you!');
       page=0; void readReports(); void readMap();
-    } catch(error) { if(version===authVersion)say(error?.code==='23505'&&original?'A report already exists for this state, setting and employment type. Choose a different combination or edit that report.':'Your report could not be saved. Please check your membership and try again.',true); }
+    } catch(error) { if(version===authVersion)say(error?.code==='PT004'?'You have reached the 4-report limit. Edit or delete an existing report before adding another.':error?.code==='23505'&&original?'A report already exists for this state, setting and employment type. Choose a different combination or edit that report.':'Your report could not be saved. Please check your membership and try again.',true); }
     finally {busy=false;fields.disabled=!canWrite;}
   });
   if(!window.supabase?.createClient || !window.TYC_SUPABASE_URL || !window.TYC_SUPABASE_PUBLISHABLE_KEY){
