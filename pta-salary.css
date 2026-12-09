@@ -327,3 +327,14 @@ body.pta-salary-page > .home-footer .tyc-visitor-micro { color:#e4c987; }
 @keyframes pta-pay-bell{0%,65%,100%{transform:rotate(0)}10%,30%{transform:rotate(15deg)}20%,40%{transform:rotate(-15deg)}}
 .community-editorial .pta-salary-card:has(.pta-pay-updated:not([hidden])) .pta-salary-kicker{padding-right:78px;}
 @media(prefers-reduced-motion:reduce){.pta-pay-updated-icon,.pta-pay-updated:hover .pta-pay-updated-icon{animation:none!important;}}
+
+/* Floating activity badge, outside the card while the sheen stays clipped. */
+.community-editorial .community-right-rail .pta-salary-card{overflow:visible;}
+.community-editorial .pta-salary-card::after{border-radius:inherit;transform:none;background-size:230% 100%;background-position:100% 0;animation:pta-pay-card-sheen 7s ease-in-out infinite;}
+@keyframes pta-pay-card-sheen{0%,28%{background-position:100% 0}68%,100%{background-position:0% 0}}
+.community-editorial .pta-salary-card .pta-pay-updated{top:-9px;right:-5px;padding:5px 9px;gap:5px;font-size:10px;background:linear-gradient(120deg,#fff2bf,#d9ab55);color:#17283a;border:1px solid #fff1b7;box-shadow:0 3px 12px #a77c4c65,0 0 10px #ffde87a0;z-index:5;}
+.community-editorial .pta-salary-card .pta-pay-updated-icon{font-size:17px;line-height:1;animation:pta-pay-floating-bell 1.8s ease-in-out infinite;}
+.community-editorial .pta-salary-card .pta-pay-updated:hover .pta-pay-updated-icon,.community-editorial .pta-salary-card .pta-pay-updated:focus-visible .pta-pay-updated-icon{animation-duration:.55s;}
+@keyframes pta-pay-floating-bell{0%,65%,100%{transform:translateY(0) rotate(0)}12%{transform:translateY(-3px) rotate(19deg)}26%{transform:translateY(-2px) rotate(-19deg)}40%{transform:translateY(-2px) rotate(13deg)}52%{transform:rotate(-8deg)}}
+@media(max-width:760px){.community-editorial .pta-salary-card .pta-pay-updated{right:-3px;top:-8px;}}
+@media(prefers-reduced-motion:reduce){.community-editorial .pta-salary-card::after,.community-editorial .pta-salary-card .pta-pay-updated-icon{animation:none!important;}}
