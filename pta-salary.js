@@ -178,6 +178,14 @@
   function distributionEl(tag,className,txt){
     const el=document.createElement(tag);if(className)el.className=className;if(txt!==undefined)el.textContent=txt;return el;
   }
+  let distributionEmp='ALL',distributionExp='ALL';
+  const filterBar=distributionEl('div','pay-distribution-filters');
+  for(const [label,options,change] of [['Employment',['ALL','Full-time','Part-time'],v=>distributionEmp=v],['Experience',['ALL','New Grad','1–3','4–6','7–10','11–15','16+'],v=>distributionExp=v]]){
+    const wrap=distributionEl('label','',label+' '), select=distributionEl('select','');
+    options.forEach(v=>{const o=distributionEl('option','',v);o.value=v;select.append(o);});
+    select.addEventListener('change',()=>{change(select.value);distributionChosen=true;void readDistribution();});wrap.append(select);filterBar.append(wrap);
+  }
+  $('pay-distribution-charts').before(filterBar);
   function paintDistribution(){
     distributionButtons.forEach(b=>{
       const key=b.dataset.distributionSetting;
@@ -194,23 +202,16 @@
       const top=distributionEl('div','pay-distribution-top');
       top.append(distributionEl('strong','',distributionSetting+' · '+(r.rate_unit==='visit'?'Per visit':'Hourly')),distributionEl('span','',r.report_count+' '+(r.report_count===1?'report':'reports')));
       box.append(top);
-      const axis=distributionEl('div','pay-distribution-axis');
-      const track=distributionEl('div','pay-distribution-track');
-      axis.append(track);
-      distributionTicks.forEach((p,i)=>{
-        const tick=distributionEl('div','pay-distribution-tick');
-        tick.style.left=p+'%';
-        tick.append(distributionEl('span','',distributionLabels[i]));
-        axis.append(tick);
-      });
-      axis.setAttribute('aria-hidden','true');box.append(axis);
-      const stats=distributionEl('div','pay-distribution-stats');
-      r.percentiles.forEach((value,i)=>{
-        const cell=distributionEl('div','pay-distribution-stat');
-        cell.append(distributionEl('span','',distributionLabels[i]),distributionEl('strong','',currency.format(value)));
-        stats.append(cell);
-      });
-      box.append(stats);
+      const axis=distributionEl('div','pay-histogram');
+      const counts=r.histogram||[], peak=Math.max(1,...counts), lo=r.percentiles[0], hi=r.percentiles[6];
+      const position=v=>hi===lo?5:Math.max(0,Math.min(100,100*(v-lo)/(hi-lo)));
+      counts.forEach((n,i)=>{const bar=distributionEl('div','pay-histogram-bar');bar.style.height=(100*n/peak)+'%';bar.title=currency.format(lo+(hi-lo)*i/10)+' – '+currency.format(lo+(hi-lo)*(i+1)/10)+': '+n+' reports';axis.append(bar);});
+      for(const own of r.my_reports){const pin=distributionEl('span','pay-histogram-pin');pin.style.left=position(own.rate)+'%';pin.title='Your pay: '+currency.format(own.rate);axis.append(pin);}
+      axis.setAttribute('role','img');axis.setAttribute('aria-label','Actual pay report counts by rate interval: '+counts.join(', '));box.append(axis);
+      const stats=distributionEl('div','pay-distribution-stats pay-summary-stats');
+      [0,3,6].forEach((i,j)=>{const cell=distributionEl('div','pay-distribution-stat');cell.append(distributionEl('span','',['Lowest','Median','Highest'][j]),distributionEl('strong','',currency.format(r.percentiles[i])));stats.append(cell);});box.append(stats);
+      const detail=distributionEl('details','pay-distribution-details');detail.append(distributionEl('summary','','Detailed percentiles'));
+      const extra=distributionEl('div','pay-distribution-stats');[1,2,4,5].forEach(i=>{const cell=distributionEl('div','pay-distribution-stat');cell.append(distributionEl('span','',distributionLabels[i]),distributionEl('strong','',currency.format(r.percentiles[i])));extra.append(cell);});detail.append(extra);box.append(detail);
       if(r.report_count<5)box.append(distributionEl('p','pay-distribution-caution',r.report_count===1?'Only one report so far. A relative percentile cannot be calculated.':'Small sample — percentile ranks may change substantially as more reports arrive.'));
       const yours=distributionEl('div','pay-distribution-yours');
       if(!r.my_reports.length){
@@ -221,7 +222,7 @@
           const ranking='Only report · rank unavailable';
           const rounded=Math.round(own.percentile);
           const ordinal=rounded%100>=11&&rounded%100<=13?'th':({1:'st',2:'nd',3:'rd'}[rounded%10]||'th');
-          const rankText=own.percentile===null?ranking:rounded+ordinal+' percentile';
+          const rankText=own.percentile===null?ranking:'Top '+Math.max(1,Math.round(100-own.percentile))+'%';
           const line=distributionEl('div','pay-distribution-own');
           const info=distributionEl('div','pay-distribution-own-info');
           info.append(distributionEl('span','',own.state+' · '+own.employment_type),distributionEl('strong','',currency.format(own.rate)+' '+unit),distributionEl('b','',rankText));
@@ -229,7 +230,7 @@
           rail.setAttribute('role','img');rail.setAttribute('aria-label',currency.format(own.rate)+' '+unit+', '+rankText);
           const pin=distributionEl('span','pay-distribution-pin'+(own.percentile===null?' pay-distribution-single':''));
           pin.style.left=(own.percentile===null?50:own.percentile)+'%';pin.title=rankText;
-          rail.append(pin);line.append(info,rail);yours.append(line);
+          rail.append(pin);line.append(info);yours.append(line);
         }
       }
       box.append(yours);root.append(box);
@@ -245,7 +246,7 @@
     resetDistribution('Loading pay percentiles…');
     const request=distributionRequest;
     try{
-      const {data,error}=await db.rpc('pta_pay_distribution');
+      const {data,error}=await db.rpc('pta_pay_distribution_v2',{emp:distributionEmp,exp:distributionExp});
       if(request!==distributionRequest||!canRead)return;
       if(error)throw error;
       distributionData=(data||[]).map(r=>({...r,report_count:Number(r.report_count),percentiles:(r.percentiles||[]).map(Number),my_reports:(r.my_reports||[]).map(o=>({...o,rate:Number(o.rate),percentile:o.percentile===null?null:Number(o.percentile)}))})).filter(r=>r.report_count>0&&r.percentiles.length===7&&r.percentiles.every(Number.isFinite));
