@@ -374,3 +374,35 @@ body.pta-salary-page > .home-footer .tyc-visitor-micro { color:#e4c987; }
 .pta-salary-page #pay-map-annual{display:block;font:700 25px/1.15 Georgia,serif;color:#f5d68a;overflow-wrap:anywhere}
 .pta-salary-page #pay-map-annual-formula,.pta-salary-page #pay-map-popup-status{font-size:10px;color:#c0cdd8;overflow-wrap:anywhere}
 @media(max-width:520px){.pta-salary-page .pay-map-popup{width:184px;padding:8px 9px}.pta-salary-page #pay-map-annual{font-size:23px}.pta-salary-page #pay-map-popup-close{width:36px;height:36px}}
+
+/* Community pay percentiles — anonymous benchmarks and private positions. */
+.pta-salary-page .pay-distribution-settings{grid-template-columns:repeat(7,minmax(0,1fr))}
+.pta-salary-page .pay-distribution-settings button{position:relative}
+.pta-salary-page .pay-distribution-owned::after{content:'';position:absolute;right:5px;top:5px;width:6px;height:6px;border-radius:50%;background:#f4cf78;box-shadow:0 0 5px #f4cf7890}
+.pta-salary-page .pay-distribution-owned[aria-pressed="true"]::after{background:#79591f;box-shadow:none}
+.pta-salary-page .pay-distribution-chart{min-width:0;margin-top:15px;padding:16px 18px;background:radial-gradient(ellipse at 40% 20%,#233d50,#102235 85%);border:1px solid #bd995c55;border-radius:12px}
+.pta-salary-page .pay-distribution-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font:700 14px/1.4 Arial,sans-serif;color:var(--pay-ink)}
+.pta-salary-page .pay-distribution-top span{font-size:12px;color:var(--pay-gold)}
+.pta-salary-page .pay-distribution-axis{position:relative;margin:19px 12px 8px;height:38px}
+.pta-salary-page .pay-distribution-track{height:12px;border-radius:8px;background:linear-gradient(90deg,#756c44,#c4a45f 50%,#ffebb0);box-shadow:0 0 14px #dbb86e30}
+.pta-salary-page .pay-distribution-tick{position:absolute;top:0;width:1px;height:17px;background:#fff2c9;transform:translateX(-50%)}
+.pta-salary-page .pay-distribution-tick span{position:absolute;top:20px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 10px/1.3 Arial,sans-serif;color:var(--pay-muted)}
+.pta-salary-page .pay-distribution-stats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:7px}
+.pta-salary-page .pay-distribution-stat{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:#0e2131;border:1px solid #bd995c40;border-radius:7px;padding:9px 3px;min-width:0}
+.pta-salary-page .pay-distribution-stat:nth-child(4){border-color:#d6b66f;background:#273b48}
+.pta-salary-page .pay-distribution-stat span{font:600 11px/1.2 Arial,sans-serif;color:var(--pay-gold)}
+.pta-salary-page .pay-distribution-stat strong{font:700 16px/1.3 Arial,sans-serif;color:var(--pay-ink);overflow-wrap:anywhere}
+.pta-salary-page .pay-distribution-caution,.pta-salary-page .pay-distribution-none{font:400 12px/1.5 Arial,sans-serif;color:var(--pay-muted);margin:10px 0 0}
+.pta-salary-page .pay-distribution-caution{color:#e9cc86}
+.pta-salary-page .pay-distribution-yours{margin-top:16px;padding-top:12px;border-top:1px solid #bd995c55}
+.pta-salary-page .pay-distribution-private{display:block;font:700 10px/1.4 Arial,sans-serif;letter-spacing:.11em;color:#ffe7a2}
+.pta-salary-page .pay-distribution-own{margin:12px 0 4px}
+.pta-salary-page .pay-distribution-own-info{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;font:400 12px/1.4 Arial,sans-serif;color:var(--pay-muted)}
+.pta-salary-page .pay-distribution-own-info strong{font-size:16px;color:var(--pay-ink)}
+.pta-salary-page .pay-distribution-own-info b{margin-left:auto;color:#ffe7a2;font-size:13px}
+.pta-salary-page .pay-distribution-rail{position:relative;height:5px;border-radius:3px;margin:15px 12px 13px;background:linear-gradient(90deg,#766c44,#d6b46b,#ffe7a2)}
+.pta-salary-page .pay-distribution-pin{position:absolute;top:50%;width:16px;height:16px;box-sizing:border-box;border:3px solid #fff5ca;background:#ac8039;box-shadow:0 0 0 3px #f9d87b40,0 0 12px #f9d87b90;border-radius:50%;transform:translate(-50%,-50%);z-index:1}
+.pta-salary-page .pay-distribution-pin::before{content:'';position:absolute;left:50%;top:-10px;transform:translateX(-50%);width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #fff5ca}
+.pta-salary-page .pay-distribution-single{background:#20384a;border-style:dashed}
+@media(max-width:820px){.pta-salary-page .pay-distribution-settings{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:520px){.pta-salary-page .pay-distribution-settings{grid-template-columns:repeat(2,minmax(0,1fr))}.pta-salary-page .pay-distribution-chart{padding:12px 10px}.pta-salary-page .pay-distribution-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.pta-salary-page .pay-distribution-stat strong{font-size:13px}.pta-salary-page .pay-distribution-own-info{gap:5px 10px}.pta-salary-page .pay-distribution-own-info b{margin-left:0}.pta-salary-page .pay-distribution-tick span{font-size:9px}}

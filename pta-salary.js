@@ -166,6 +166,102 @@
   employmentButtons.forEach(button=>button.addEventListener('click',()=>{mapEmployment=button.dataset.mapEmployment;void readMap();}));
   experienceButtons.forEach(button=>button.addEventListener('click',()=>{mapExperience=button.dataset.mapExperience;void readMap();}));
   paintMap();
+  // Setting-level quantiles with a private marker for each of the caller's reports.
+  const distributionButtons=[...document.querySelectorAll('[data-distribution-setting]')];
+  const distributionTicks=[0,10,25,50,75,90,100], distributionLabels=['Min','P10','P25','P50','P75','P90','Max'];
+  let distributionSetting='Outpatient',distributionData=[],distributionRequest=0,distributionReady=false,distributionChosen=false;
+  function distributionMessage(message){
+    const el=$('pay-distribution-status');el.textContent=message;el.hidden=!message;
+  }
+  function distributionEl(tag,className,txt){
+    const el=document.createElement(tag);if(className)el.className=className;if(txt!==undefined)el.textContent=txt;return el;
+  }
+  function paintDistribution(){
+    distributionButtons.forEach(b=>{
+      const key=b.dataset.distributionSetting;
+      b.setAttribute('aria-pressed',String(key===distributionSetting));
+      b.classList.toggle('pay-distribution-owned',distributionData.some(r=>r.setting===key&&r.my_reports.length));
+      b.title=distributionData.some(r=>r.setting===key&&r.my_reports.length)?'You have a pay report in this setting':'';
+    });
+    const root=$('pay-distribution-charts');root.replaceChildren();
+    if(!distributionReady)return;
+    const matches=distributionData.filter(r=>r.setting===distributionSetting);
+    distributionMessage(matches.length?'':'No community pay reports in this setting yet.');
+    for(const r of matches){
+      const unit=r.rate_unit==='visit'?'/ visit':'/ hr', box=distributionEl('div','pay-distribution-chart');
+      const top=distributionEl('div','pay-distribution-top');
+      top.append(distributionEl('strong','',distributionSetting+' · '+(r.rate_unit==='visit'?'Per visit':'Hourly')),distributionEl('span','',r.report_count+' '+(r.report_count===1?'report':'reports')));
+      box.append(top);
+      const axis=distributionEl('div','pay-distribution-axis');
+      const track=distributionEl('div','pay-distribution-track');
+      axis.append(track);
+      distributionTicks.forEach((p,i)=>{
+        const tick=distributionEl('div','pay-distribution-tick');
+        tick.style.left=p+'%';
+        tick.append(distributionEl('span','',distributionLabels[i]));
+        axis.append(tick);
+      });
+      axis.setAttribute('aria-hidden','true');box.append(axis);
+      const stats=distributionEl('div','pay-distribution-stats');
+      r.percentiles.forEach((value,i)=>{
+        const cell=distributionEl('div','pay-distribution-stat');
+        cell.append(distributionEl('span','',distributionLabels[i]),distributionEl('strong','',currency.format(value)));
+        stats.append(cell);
+      });
+      box.append(stats);
+      if(r.report_count<5)box.append(distributionEl('p','pay-distribution-caution',r.report_count===1?'Only one report so far. A relative percentile cannot be calculated.':'Small sample — percentile ranks may change substantially as more reports arrive.'));
+      const yours=distributionEl('div','pay-distribution-yours');
+      if(!r.my_reports.length){
+        yours.append(distributionEl('p','pay-distribution-none','You have no pay report in this setting and pay basis.'));
+      }else{
+        yours.append(distributionEl('span','pay-distribution-private','● YOUR PAY · PRIVATE'));
+        for(const own of r.my_reports){
+          const ranking='Only report · rank unavailable';
+          const rounded=Math.round(own.percentile);
+          const ordinal=rounded%100>=11&&rounded%100<=13?'th':({1:'st',2:'nd',3:'rd'}[rounded%10]||'th');
+          const rankText=own.percentile===null?ranking:rounded+ordinal+' percentile';
+          const line=distributionEl('div','pay-distribution-own');
+          const info=distributionEl('div','pay-distribution-own-info');
+          info.append(distributionEl('span','',own.state+' · '+own.employment_type),distributionEl('strong','',currency.format(own.rate)+' '+unit),distributionEl('b','',rankText));
+          const rail=distributionEl('div','pay-distribution-rail');
+          rail.setAttribute('role','img');rail.setAttribute('aria-label',currency.format(own.rate)+' '+unit+', '+rankText);
+          const pin=distributionEl('span','pay-distribution-pin'+(own.percentile===null?' pay-distribution-single':''));
+          pin.style.left=(own.percentile===null?50:own.percentile)+'%';pin.title=rankText;
+          rail.append(pin);line.append(info,rail);yours.append(line);
+        }
+      }
+      box.append(yours);root.append(box);
+    }
+  }
+  function resetDistribution(message,resetChoice=false){
+    ++distributionRequest;distributionData=[];distributionReady=false;
+    if(resetChoice){distributionSetting='Outpatient';distributionChosen=false;}
+    paintDistribution();distributionMessage(message);
+  }
+  async function readDistribution(){
+    if(!db||!canRead){resetDistribution('Log in as a verified community member to see pay percentiles.');return;}
+    resetDistribution('Loading pay percentiles…');
+    const request=distributionRequest;
+    try{
+      const {data,error}=await db.rpc('pta_pay_distribution');
+      if(request!==distributionRequest||!canRead)return;
+      if(error)throw error;
+      distributionData=(data||[]).map(r=>({...r,report_count:Number(r.report_count),percentiles:(r.percentiles||[]).map(Number),my_reports:(r.my_reports||[]).map(o=>({...o,rate:Number(o.rate),percentile:o.percentile===null?null:Number(o.percentile)}))})).filter(r=>r.report_count>0&&r.percentiles.length===7&&r.percentiles.every(Number.isFinite));
+      if(!distributionChosen){
+        const own=distributionButtons.find(b=>distributionData.some(r=>r.setting===b.dataset.distributionSetting&&r.my_reports.length));
+        const first=own||distributionButtons.find(b=>distributionData.some(r=>r.setting===b.dataset.distributionSetting));
+        if(first)distributionSetting=first.dataset.distributionSetting;
+        distributionChosen=true;
+      }
+      distributionReady=true;paintDistribution();
+    }catch{if(request===distributionRequest&&canRead)resetDistribution('Could not load pay percentiles. Select a setting to retry.');}
+  }
+  distributionButtons.forEach(b=>b.addEventListener('click',()=>{
+    distributionSetting=b.dataset.distributionSetting;distributionChosen=true;
+    if(distributionReady)paintDistribution();else void readDistribution();
+  }));
+  paintDistribution();
+
   function syncSetting(preserve=false) {
     const hh=setting.value==='Home Health', hhFullTime=hh&&employment.value==='Full-time';
     if(hhFullTime&&!previousHHFullTime&&!preserve)hhUnit.value='hour';
@@ -217,7 +313,7 @@
       if(error||data?.length!==1)throw error||new Error('Delete denied or report not found');
       if(editing&&editing.state===r.state&&editing.setting===r.setting&&editing.employment_type===r.employment_type){clearEdit();say('');}
       reportFeedback('Your pay report has been deleted.');
-      await Promise.all([readReports(),readMap(),readAdmin()]);
+      await Promise.all([readReports(),readMap(),readAdmin(),readDistribution()]);
     }catch(error){
       if(version===authVersion)reportFeedback('Your report could not be deleted. Please refresh and try again.',true);
     }finally{
@@ -342,9 +438,9 @@
       const {data,error}=await db.rpc('pta_pay_admin_delete_report',{p_report_key:r.report_key});
       if(version!==authVersion||!canAdmin)return;
       if(error)throw error;
-      if(data!==true){adminMessage('pay-admin-feedback','This report has changed or was already removed. Review the refreshed list.',true);await readAdmin();return;}
+      if(data!==true){adminMessage('pay-admin-feedback','This report has changed or was already removed. Review the refreshed list.',true);await Promise.all([readAdmin(),readReports(),readMap(),readDistribution()]);return;}
       adminMessage('pay-admin-feedback','Report deleted and removed from community averages.');
-      await Promise.all([readAdmin(),readReports(),readMap()]);
+      await Promise.all([readAdmin(),readReports(),readMap(),readDistribution()]);
     }catch(error){
       if(version===authVersion&&canAdmin){
         if(error?.code==='42501'){canAdmin=false;resetAdmin();void readReports();}
@@ -356,11 +452,11 @@
   $('pay-admin-next').addEventListener('click',()=>{if(!busy){adminPage++;void readAdmin();}});
   async function refreshAccess(){
     const version = ++authVersion;
-    canRead = canWrite = canAdmin = false; resetAdmin(); clearEdit(); reportFeedback(''); setAccess('Checking member access…'); resetList('Checking member access…'); resetMap('Checking member access…');
+    canRead = canWrite = canAdmin = false; resetAdmin(); clearEdit(); reportFeedback(''); setAccess('Checking member access…'); resetList('Checking member access…'); resetMap('Checking member access…'); resetDistribution('Checking member access…',true);
     try {
       const {data:{user},error:authError} = await db.auth.getUser();
       if(version !== authVersion) return;
-      if(!user){ setAccess('Log in to view community averages and manage your pay reports.',login,'Log in'); listMessage('Log in with verified community membership to view your own reports.'); resetMap('Log in as a verified community member to see averages.'); return; }
+      if(!user){ setAccess('Log in to view community averages and manage your pay reports.',login,'Log in'); listMessage('Log in with verified community membership to view your own reports.'); resetMap('Log in as a verified community member to see averages.'); resetDistribution('Log in as a verified community member to see pay percentiles.'); return; }
       if(authError) throw authError;
       const [membership, allowed, admin] = await Promise.all([db.from('pta_members').select('member_type,membership_status').eq('user_id',user.id).maybeSingle(),db.rpc('pta_is_member'),db.rpc('is_job_admin')]);
       if(version !== authVersion) return;
@@ -372,8 +468,8 @@
       else if(canRead) setAccess('Only verified licensed PTA members can register pay. SPTA members have view-only access to community averages.');
       else setAccess('Verified community membership is required.',community,'Go to PTA Community');
       comparison.hidden = !canRead;
-      if(canRead){ page=0; void readReports(); void readMap(); if(canAdmin)void readAdmin(); } else { listMessage('Log in with verified community membership to view your own reports.'); resetMap('Average pay is available to verified community members.'); }
-    } catch { if(version === authVersion){ setAccess('Unable to check access. Please refresh and try again.'); listMessage('Unable to load your reports.'); resetMap('Unable to check member access. Please refresh.'); } }
+      if(canRead){ page=0; void readReports(); void readMap(); void readDistribution(); if(canAdmin)void readAdmin(); } else { listMessage('Log in with verified community membership to view your own reports.'); resetMap('Average pay is available to verified community members.'); resetDistribution('Pay percentiles are available to verified community members.'); }
+    } catch { if(version === authVersion){ setAccess('Unable to check access. Please refresh and try again.'); listMessage('Unable to load your reports.'); resetMap('Unable to check member access. Please refresh.'); resetDistribution('Unable to check member access. Please refresh.'); } }
   }
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -399,12 +495,12 @@
       }
       if(version!==authVersion)return;
       clearEdit(); say(changed?'Your pay report has been updated.':'Your pay has been registered privately. Thank you!');
-      page=0; void readReports(); void readMap(); if(canAdmin){adminPage=0;void readAdmin();}
+      page=0; void readReports(); void readMap(); void readDistribution(); if(canAdmin){adminPage=0;void readAdmin();}
     } catch(error) { if(version===authVersion)say(error?.code==='PT004'?'You have reached the 4-report limit. Edit or delete an existing report before adding another.':error?.code==='23505'&&original?'A report already exists for this state, setting and employment type. Choose a different combination or edit that report.':'Your report could not be saved. Please check your membership and try again.',true); }
     finally {busy=false;fields.disabled=!canWrite;}
   });
   if(!window.supabase?.createClient || !window.TYC_SUPABASE_URL || !window.TYC_SUPABASE_PUBLISHABLE_KEY){
-    setAccess('Connection unavailable. Please refresh and try again.'); listMessage('Unable to load your reports.'); resetMap('Connection unavailable. Please refresh.'); return;
+    setAccess('Connection unavailable. Please refresh and try again.'); listMessage('Unable to load your reports.'); resetMap('Connection unavailable. Please refresh.'); resetDistribution('Connection unavailable. Please refresh.'); return;
   }
   db = window.supabase.createClient(window.TYC_SUPABASE_URL,window.TYC_SUPABASE_PUBLISHABLE_KEY);
   db.auth.onAuthStateChange((event)=>{ if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='USER_UPDATED') setTimeout(()=>{say('');void refreshAccess();},0); });
