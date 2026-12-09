@@ -7,7 +7,8 @@
   const filters = [['filter-state','state'],['filter-setting','setting'],['filter-type','employment_type']];
   const pageSize = 20;
   let db, canRead = false, canWrite = false, page = 0, requestId = 0, authVersion = 0, busy = false;
-  let homeHealth = false;
+  let homeHealth = false, editing = null;
+  const experience = $('pay-experience');
   const korean = new URLSearchParams(location.search).get('site') === 'ko' || /community-ko(?:\.html)?$/.test(document.referrer.split('?')[0]);
   const community = korean ? 'community-ko.html' : 'community-en.html';
   document.querySelector('.pta-salary-back').href = community;
@@ -88,6 +89,25 @@
   }
   setting.addEventListener('change', syncSetting);
   syncSetting();
+  function experienceLabel(n){return n==null?'Not set':n===0?'New Grad':n===20?'20+ years':n===1?'1 year':n+' years';}
+  function clearEdit(){
+    editing=null; form.reset(); syncSetting();
+    $('pay-register-heading').textContent='Share your pay';
+    $('pay-submit').textContent='Register pay →';
+    $('pay-edit-notice').hidden=true;
+  }
+  function editReport(r){
+    if(!canWrite||busy)return;
+    editing={state:r.state,setting:r.setting,employment_type:r.employment_type};
+    $('pay-state').value=r.state; setting.value=r.setting; syncSetting();
+    $('pay-type').value=r.employment_type; rate.value=Number(r.rate).toFixed(2);
+    gas.checked=r.gas_reimbursement===true; experience.value=r.experience_years==null?'':String(r.experience_years);
+    $('pay-register-heading').textContent='Edit your pay';
+    $('pay-submit').textContent='Save changes →'; $('pay-edit-notice').hidden=false;
+    say(''); $('pay-register-heading').scrollIntoView({block:'start',behavior:'auto'});
+    experience.focus({preventScroll:true});
+  }
+  $('pay-edit-cancel').addEventListener('click',()=>{if(!busy){clearEdit();say('');}});
   function say(message, error = false) { feedback.hidden = !message; feedback.textContent = message; feedback.dataset.error = String(error); }
   function listMessage(message) { status.textContent = message; status.hidden = !message; }
   function setAccess(message, link, label) {
@@ -103,10 +123,10 @@
   async function readReports() {
     if(!db || !canRead) return;
     const id = ++requestId;
-    listMessage('Loading member reports…');
+    listMessage('Loading your reports…');
     table.hidden = true; $('pay-pages').hidden = true; count.textContent = '';
     try {
-      let query = db.from('pta_pay_insights').select('state,setting,employment_type,rate,gas_reimbursement,report_month',{count:'exact'});
+      let query = db.from('pta_pay_insights').select('state,setting,employment_type,rate,gas_reimbursement,report_month,experience_years',{count:'exact'});
       for(const [el,column] of filters) if($(el).value) query = query.eq(column,$(el).value);
       const {data,error,count:total} = await query.order('report_month',{ascending:false}).order('state').order('setting').order('employment_type').order('rate').order('gas_reimbursement').range(page*pageSize,(page+1)*pageSize-1);
       if(id !== requestId || !canRead) return;
@@ -118,13 +138,17 @@
       for(const r of data || []){
         const tr = document.createElement('tr');
         const month = new Date(r.report_month + 'T00:00:00Z').toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
-        const cells = [r.state,r.setting,r.employment_type,currency.format(Number(r.rate))+(r.setting==='Home Health'?' / visit':' / hr'),r.setting==='Home Health'?(r.gas_reimbursement?'Yes':'No'):'—',month];
+        const cells = [r.state,r.setting,r.employment_type,currency.format(Number(r.rate))+(r.setting==='Home Health'?' / visit':' / hr'),r.setting==='Home Health'?(r.gas_reimbursement?'Yes':'No'):'—',experienceLabel(r.experience_years),month];
         for(const val of cells){ const td = document.createElement('td'); td.textContent = val; tr.append(td); }
+        const action=document.createElement('td'), button=document.createElement('button');
+        button.type='button';button.className='pay-edit-button';button.textContent='Edit';
+        button.disabled=!canWrite;button.setAttribute('aria-label','Edit '+r.state+' '+r.setting+' '+r.employment_type+' report');
+        button.addEventListener('click',()=>editReport(r));action.append(button);tr.append(action);
         frag.append(tr);
       }
       rows.replaceChildren(frag);
       table.hidden = !n;
-      listMessage(n ? '' : (filters.some(([id])=>$(id).value)?'No matching reports yet. Try another filter.':'No member pay reports yet. Be the first to share your pay.'));
+      listMessage(n ? '' : (filters.some(([id])=>$(id).value)?'No matching reports yet. Try another filter.':'You have no pay reports yet. Share your pay to get started.'));
       const totalPages = Math.ceil(n/pageSize);
       $('pay-pages').hidden = totalPages <= 1;
       $('pay-prev').disabled = page === 0; $('pay-next').disabled = page+1 >= totalPages;
@@ -136,11 +160,11 @@
   $('pay-next').addEventListener('click',()=>{page++;void readReports();});
   async function refreshAccess(){
     const version = ++authVersion;
-    canRead = canWrite = false; setAccess('Checking member access…'); resetList('Checking member access…'); resetMap('Checking member access…');
+    canRead = canWrite = false; clearEdit(); setAccess('Checking member access…'); resetList('Checking member access…'); resetMap('Checking member access…');
     try {
       const {data:{user},error:authError} = await db.auth.getUser();
       if(version !== authVersion) return;
-      if(!user){ setAccess('Log in to view member pay reports and register your pay.',login,'Log in'); listMessage('Reports are available to verified community members.'); resetMap('Log in as a verified community member to see averages.'); return; }
+      if(!user){ setAccess('Log in to view community averages and manage your pay reports.',login,'Log in'); listMessage('Log in with verified community membership to view your own reports.'); resetMap('Log in as a verified community member to see averages.'); return; }
       if(authError) throw authError;
       const [membership, allowed] = await Promise.all([db.from('pta_members').select('member_type,membership_status').eq('user_id',user.id).maybeSingle(),db.rpc('pta_is_member')]);
       if(version !== authVersion) return;
@@ -148,35 +172,42 @@
       canRead = allowed.data === true;
       canWrite = canRead && membership.data?.membership_status === 'approved' && membership.data?.member_type === 'PTA';
       if(canWrite) setAccess('');
-      else if(canRead) setAccess('Only verified licensed PTA members can register pay. You can still compare member reports.');
+      else if(canRead) setAccess('Only verified licensed PTA members can register pay. You can still explore community averages.');
       else setAccess('Verified community membership is required.',community,'Go to PTA Community');
       comparison.hidden = !canRead;
-      if(canRead){ page=0; void readReports(); void readMap(); } else { listMessage('Reports are available to verified community members.'); resetMap('Average pay is available to verified community members.'); }
-    } catch { if(version === authVersion){ setAccess('Unable to check access. Please refresh and try again.'); listMessage('Unable to load member reports.'); resetMap('Unable to check member access. Please refresh.'); } }
+      if(canRead){ page=0; void readReports(); void readMap(); } else { listMessage('Log in with verified community membership to view your own reports.'); resetMap('Average pay is available to verified community members.'); }
+    } catch { if(version === authVersion){ setAccess('Unable to check access. Please refresh and try again.'); listMessage('Unable to load your reports.'); resetMap('Unable to check member access. Please refresh.'); } }
   }
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if(!canWrite || !db || busy || !form.reportValidity()) return;
     const price = Number(rate.value);
     if(!Number.isFinite(price) || price <= 0 || price > 1000){say('Enter a valid USD rate.',true);return;}
-    const payload = {state:$('pay-state').value,setting:setting.value,employment_type:$('pay-type').value,rate:price,gas_reimbursement:homeHealth?gas.checked:null};
-    const version = authVersion;
+    const payload = {state:$('pay-state').value,setting:setting.value,employment_type:$('pay-type').value,rate:price,gas_reimbursement:homeHealth?gas.checked:null,experience_years:Number(experience.value)};
+    const version = authVersion, original=editing;
     busy = true; fields.disabled = true; say('Saving your report…');
     try {
-      const inserted = await db.from('pta_pay_insights').insert(payload);
-      if(version !== authVersion) return;
-      if(inserted.error?.code === '23505'){
-        const updated = await db.from('pta_pay_insights').update({rate:payload.rate,gas_reimbursement:payload.gas_reimbursement}).eq('state',payload.state).eq('setting',payload.setting).eq('employment_type',payload.employment_type).select('state');
-        if(updated.error || updated.data?.length !== 1) throw updated.error || new Error('Update denied');
-      } else if(inserted.error) throw inserted.error;
-      if(version !== authVersion) return;
-      say(inserted.error ? 'Your anonymous pay report has been updated.' : 'Your pay has been registered anonymously. Thank you!');
-      form.reset(); syncSetting(); page=0; void readReports(); void readMap();
-    } catch { if(version === authVersion) say('Your report could not be saved. Please check your membership and try again.',true); }
+      let changed=!!original;
+      if(original){
+        const updated=await db.from('pta_pay_insights').update(payload).eq('state',original.state).eq('setting',original.setting).eq('employment_type',original.employment_type).select('state');
+        if(updated.error||updated.data?.length!==1)throw updated.error||new Error('Update denied');
+      }else{
+        const inserted=await db.from('pta_pay_insights').insert(payload);
+        if(version!==authVersion)return;
+        if(inserted.error?.code==='23505'){
+          const updated=await db.from('pta_pay_insights').update({rate:payload.rate,gas_reimbursement:payload.gas_reimbursement,experience_years:payload.experience_years}).eq('state',payload.state).eq('setting',payload.setting).eq('employment_type',payload.employment_type).select('state');
+          if(updated.error||updated.data?.length!==1)throw updated.error||new Error('Update denied');
+          changed=true;
+        }else if(inserted.error)throw inserted.error;
+      }
+      if(version!==authVersion)return;
+      clearEdit(); say(changed?'Your pay report has been updated.':'Your pay has been registered privately. Thank you!');
+      page=0; void readReports(); void readMap();
+    } catch(error) { if(version===authVersion)say(error?.code==='23505'&&original?'A report already exists for this state, setting and employment type. Choose a different combination or edit that report.':'Your report could not be saved. Please check your membership and try again.',true); }
     finally {busy=false;fields.disabled=!canWrite;}
   });
   if(!window.supabase?.createClient || !window.TYC_SUPABASE_URL || !window.TYC_SUPABASE_PUBLISHABLE_KEY){
-    setAccess('Connection unavailable. Please refresh and try again.'); listMessage('Unable to load member reports.'); resetMap('Connection unavailable. Please refresh.'); return;
+    setAccess('Connection unavailable. Please refresh and try again.'); listMessage('Unable to load your reports.'); resetMap('Connection unavailable. Please refresh.'); return;
   }
   db = window.supabase.createClient(window.TYC_SUPABASE_URL,window.TYC_SUPABASE_PUBLISHABLE_KEY);
   db.auth.onAuthStateChange((event)=>{ if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='USER_UPDATED') setTimeout(()=>{say('');void refreshAccess();},0); });
