@@ -200,14 +200,27 @@
     for(const r of matches){
       const unit=r.rate_unit==='visit'?'/ visit':'/ hr', box=distributionEl('div','pay-distribution-chart');
       const top=distributionEl('div','pay-distribution-top');
-      top.append(distributionEl('strong','',distributionSetting+' · '+(r.rate_unit==='visit'?'Per visit':'Hourly')),distributionEl('span','',r.report_count+' '+(r.report_count===1?'report':'reports')));
+      top.append(distributionEl('strong','',distributionSetting+' · '+(r.rate_unit==='visit'?'Per visit':'Hourly')));
       box.append(top);
-      const axis=distributionEl('div','pay-histogram');
-      const counts=r.histogram||[], peak=Math.max(1,...counts), lo=r.percentiles[0], hi=r.percentiles[6];
-      const position=v=>hi===lo?5:Math.max(0,Math.min(100,100*(v-lo)/(hi-lo)));
-      counts.forEach((n,i)=>{const bar=distributionEl('div','pay-histogram-bar');bar.style.height=(100*n/peak)+'%';bar.title=currency.format(lo+(hi-lo)*i/10)+' – '+currency.format(lo+(hi-lo)*(i+1)/10)+': '+n+' reports';axis.append(bar);});
-      for(const own of r.my_reports){const pin=distributionEl('span','pay-histogram-pin');pin.style.left=position(own.rate)+'%';pin.title='Your pay: '+currency.format(own.rate);axis.append(pin);}
-      axis.setAttribute('role','img');axis.setAttribute('aria-label','Actual pay report counts by rate interval: '+counts.join(', '));box.append(axis);
+      const counts=(r.histogram||[]).map(Number), peak=Math.max(1,...counts), lo=r.percentiles[0], hi=r.percentiles[6];
+      const chart=distributionEl('div','');
+      chart.style.cssText='margin:12px 0 10px;position:relative';
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('viewBox','0 0 340 190');svg.setAttribute('width','100%');svg.setAttribute('role','img');
+      svg.setAttribute('aria-label','Pay distribution: '+counts.join(', ')+' reports by rate interval');
+      const draw=(tag,attrs,label)=>{const e=document.createElementNS(svg.namespaceURI,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));if(label!==undefined)e.textContent=label;svg.append(e);return e;};
+      const x=34,w=294,y=142,h=92, step=Math.max(1,Math.ceil(peak/4)), max=Math.ceil(peak/step)*step;
+      const pos=v=>hi===lo?x+w/2:x+w*Math.max(0,Math.min(1,(v-lo)/(hi-lo)));
+      for(let n=0;n<=max;n+=step){const yy=y-h*n/max;draw('line',{x1:x,x2:x+w,y1:yy,y2:yy,stroke:'#bd995c',opacity:.3,'stroke-dasharray':n?'3 3':'none'});draw('text',{x:x-7,y:yy+4,fill:'#cbd5df','font-size':10,'text-anchor':'end'},n);}
+      const bw=w/Math.max(1,counts.length);
+      counts.forEach((n,i)=>{if(!n)return;const bh=h*n/max;const bar=draw('rect',{x:x+i*bw+1,y:y-bh,width:Math.max(1,bw-2),height:bh,rx:2,fill:'#c5a65d'});const t=document.createElementNS(svg.namespaceURI,'title');t.textContent=currency.format(lo+(hi-lo)*i/counts.length)+' – '+currency.format(lo+(hi-lo)*(i+1)/counts.length)+': '+n+' reports';bar.append(t);});
+      const ticks=hi===lo?[lo]:[lo,lo+(hi-lo)/4,(lo+hi)/2,lo+3*(hi-lo)/4,hi];
+      ticks.forEach(v=>draw('text',{x:pos(v),y:157,fill:'#cbd5df','font-size':10,'text-anchor':'middle'},'$'+Number(v.toFixed(2))));
+      draw('text',{x:x+w/2,y:178,fill:'#cbd5df','font-size':11,'text-anchor':'middle'},r.rate_unit==='visit'?'Rate per visit':'Hourly rate');
+      draw('text',{x:4,y:38,fill:'#cbd5df','font-size':10},'Count');
+      const owns=r.my_reports||[];
+      owns.forEach((own,i)=>{const px=pos(own.rate);draw('line',{x1:px,x2:px,y1:42,y2:y,stroke:'#fff0a6','stroke-width':1.5,'stroke-dasharray':'4 3'});draw('circle',{cx:px,cy:42,r:3,fill:'#fff0a6'});if(i===0){const lx=Math.max(48,Math.min(292,px));draw('rect',{x:lx-46,y:8,width:92,height:23,rx:5,fill:'#d6b66f'});draw('text',{x:lx,y:23,fill:'#142536','font-size':10,'font-weight':'bold','text-anchor':'middle'},'You · '+currency.format(own.rate));}const t=draw('title',{},'Your pay: '+currency.format(own.rate));});
+      chart.append(svg);box.append(chart);
       const stats=distributionEl('div','pay-distribution-stats pay-summary-stats');
       [0,3,6].forEach((i,j)=>{const cell=distributionEl('div','pay-distribution-stat');cell.append(distributionEl('span','',['Lowest','Median','Highest'][j]),distributionEl('strong','',currency.format(r.percentiles[i])));stats.append(cell);});box.append(stats);
       const detail=distributionEl('details','pay-distribution-details');detail.append(distributionEl('summary','','Detailed percentiles'));
