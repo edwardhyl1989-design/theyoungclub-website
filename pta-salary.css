@@ -368,3 +368,10 @@ body.pta-salary-page > .home-footer .tyc-visitor-micro { color:#e4c987; }
 .pta-salary-page .pay-admin-panel{border-color:#d8b56b99}
 .pta-salary-page .pay-admin-panel .pay-table td:nth-child(4){color:var(--pay-ink);font-weight:700;white-space:nowrap}
 .pta-salary-page .pay-admin-panel .pay-empty[data-error="true"]{color:#ffc0b8}
+
+
+/* Keep the annual estimate visible even when the disclosure is closed. */
+.pta-salary-page .pay-map-detail{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) minmax(150px,auto)}
+.pta-salary-page .pay-annual summary strong{color:var(--pay-gold);overflow-wrap:anywhere}
+.pta-salary-page .pay-annual summary{min-height:36px}
+@media(max-width:1000px){.pta-salary-page .pay-map-detail{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pta-salary-page .pay-map-detail label,.pta-salary-page .pay-map-detail select{grid-column:1}.pta-salary-page #pay-map-detail-rate{grid-column:2;grid-row:1;text-align:right}.pta-salary-page #pay-map-detail-count{grid-column:2;grid-row:2;text-align:right}.pta-salary-page .pay-annual{grid-column:1/-1}.pta-salary-page .pay-annual summary strong{display:inline;margin-left:8px}.pta-salary-page .pay-annual[open] .pay-annual-body{position:static;width:auto;box-shadow:none}}
