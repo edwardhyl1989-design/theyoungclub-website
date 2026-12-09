@@ -268,7 +268,7 @@
   const salaryBasis=$('pay-salary-basis'), salaryHours=$('pay-salary-hours');
   function convertedRate(){
     const amount=Number(rate.value), hours=Number(salaryHours.value);
-    return salaryBasis.value==='hourly'?amount:Math.round((amount*(salaryBasis.value==='monthly'?12:1)/(52*hours)+Number.EPSILON)*100)/100;
+    return salaryBasis.value==='hourly'?amount:Math.round((amount*({weekly:52,biweekly:26,monthly:12,annual:1}[salaryBasis.value])/(52*hours)+Number.EPSILON)*100)/100;
   }
   function syncSalary(){
     const visit=previousUnit==='visit';
@@ -277,7 +277,7 @@
     $('pay-salary-basis-row').hidden=visit;salaryBasis.disabled=visit;
     $('pay-salary-hours-row').hidden=!salary;salaryHours.disabled=!salary;salaryHours.required=salary;
     rate.max=salary?'9999999999.99':'1000';
-    $('pay-rate-label').textContent=visit?'$ Rate / visit':salaryBasis.value==='monthly'?'Gross monthly salary ($)':salaryBasis.value==='annual'?'Gross annual salary ($)':'$ Rate / hour';
+    $('pay-rate-label').textContent=visit?'$ Rate / visit':salary?'Gross '+salaryBasis.value+' pay ($)':'$ Rate / hour';
     const price=convertedRate();
     $('pay-salary-preview').hidden=!salary;
     $('pay-salary-preview').textContent=salary&&Number.isFinite(price)&&price>0&&price<=1000?'Estimated hourly rate: '+currency.format(price)+' / hr':'Enter salary and weekly hours.';
@@ -285,7 +285,7 @@
   salaryBasis.addEventListener('change',()=>{rate.value='';syncSalary();});
   salaryHours.addEventListener('input',syncSalary);rate.addEventListener('input',syncSalary);
   function syncSetting(preserve=false) {
-    const hh=setting.value==='Home Health', hhFullTime=hh&&employment.value==='Full-time';
+    const hh=setting.value==='Home Health', hhFullTime=hh;
     if(hhFullTime&&!previousHHFullTime&&!preserve)hhUnit.value='hour';
     const unit=hh?(hhFullTime?hhUnit.value:'visit'):'hour';
     if(!preserve && (hh!==homeHealth||unit!==previousUnit))rate.value='';
@@ -381,7 +381,7 @@
       for(const r of data || []){
         const tr = document.createElement('tr');
         const month = new Date(r.report_month + 'T00:00:00Z').toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
-        const cells = [r.state,r.setting,r.employment_type,currency.format(Number(r.rate))+(reportUnit(r)==='visit'?' / visit':' / hr')+(r.salary_input_basis?' ('+currency.format(Number(r.salary_input_amount))+' / '+(r.salary_input_basis==='monthly'?'mo':'yr')+')':''),r.setting==='Home Health'?(r.gas_reimbursement?'Yes':'No'):'—',experienceLabel(r.experience_years),month];
+        const cells = [r.state,r.setting,r.employment_type,currency.format(Number(r.rate))+(reportUnit(r)==='visit'?' / visit':' / hr')+(r.salary_input_basis?' ('+currency.format(Number(r.salary_input_amount))+' / '+({weekly:'wk',biweekly:'2 wks',monthly:'mo',annual:'yr'}[r.salary_input_basis])+')':''),r.setting==='Home Health'?(r.gas_reimbursement?'Yes':'No'):'—',experienceLabel(r.experience_years),month];
         for(const val of cells){ const td = document.createElement('td'); td.textContent = val; tr.append(td); }
         const action=document.createElement('td'), button=document.createElement('button');
         button.type='button';button.className='pay-edit-button';button.textContent='Edit';
