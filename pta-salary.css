@@ -284,3 +284,17 @@ body.pta-salary-page > .home-footer .tyc-visitor-micro { color:#e4c987; }
 .pta-salary-page .pay-edit-button:disabled{opacity:.5;cursor:not-allowed}
 .pta-salary-page .pay-edit-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #d8b56b70;border-radius:8px;padding:9px 12px;margin-top:12px;color:var(--pay-gold);font-size:13px}
 .pta-salary-page #pay-register-heading{scroll-margin-top:110px}
+
+/* Larger, more legible pay map without widening the other panels. */
+@media(min-width:1101px){
+  .pta-salary-page .pay-map-panel{box-sizing:border-box;position:relative;left:50%;transform:translateX(-50%);width:min(1440px,calc(100vw - 48px));}
+}
+.pta-salary-page .pay-map-code{font-size:18px}
+.pta-salary-page .pay-map-number{font-size:17px;font-weight:700}
+.pta-salary-page .pay-map-inset .pay-map-code{font-size:16px}
+.pta-salary-page .pay-map-inset .pay-map-number{font-size:16px}
+.pta-salary-page .pay-map-inset-label{font-size:13px}
+.pta-salary-page .pay-map-label[data-has-data="true"] .pay-map-number{stroke-width:1.5px}
+.pta-salary-page .pay-map-visual{overflow-x:auto}
+.pta-salary-page .pay-map-svg{min-width:850px}
+@media(max-width:760px){.pta-salary-page .pay-map-svg{min-width:820px}}
