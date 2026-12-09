@@ -53,3 +53,13 @@ https://dev.theyoungclub.com/*
   X-Robots-Tag: noindex, nofollow
 /hidden-board.html
   X-Robots-Tag: noindex, nofollow
+
+# Pay Insights HTML and assets must revalidate together.
+/pta-salary
+  Cache-Control: no-cache
+/pta-salary.html
+  Cache-Control: no-cache
+/pta-salary.js
+  Cache-Control: no-cache
+/pta-salary.css
+  Cache-Control: no-cache
