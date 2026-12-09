@@ -99,3 +99,43 @@ body.pta-salary-page { min-height: 100vh; }
   .pta-salary-page .pta-salary-main { padding-top: 20px; }
   .pta-salary-page .pta-salary-intro { font-size: 14px; }
 }
+
+/* Navy and luminous gold, limited to the Pay Insights entry. */
+@property --pta-pay-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.community-editorial .community-right-rail .pta-salary-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1.5px solid transparent;
+  background: radial-gradient(ellipse at 100% 0%, #304656 0%, transparent 65%) padding-box,
+    linear-gradient(145deg,#172d40,#0d1c2d) padding-box,
+    conic-gradient(from var(--pta-pay-angle),#9c7335,#fae7a7 15%,#b18a43 28%,#644b2a 48%,#f5d98a 64%,#a07735 82%,#9c7335) border-box;
+  box-shadow: 0 6px 18px #182a4033, 0 0 12px #bd995c36, inset 0 0 18px #e9c97f0d;
+  animation: pta-pay-border 6s linear infinite;
+}
+@keyframes pta-pay-border { to { --pta-pay-angle: 360deg; } }
+.community-editorial .pta-salary-card::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 28%, #ffe6aa15 48%, #fff7cf24 50%, transparent 68%);
+  transform: translateX(-110%);
+  animation: pta-pay-sheen 7s ease-in-out infinite;
+}
+@keyframes pta-pay-sheen { 0%,28% { transform: translateX(-110%); } 68%,100% { transform: translateX(110%); } }
+.community-editorial .pta-salary-card .pta-salary-kicker { color:#e4c987; letter-spacing:.19em; }
+.community-editorial .pta-salary-card h3 { color:#fff2cc; font-size:clamp(21px,2vw,27px); text-shadow:0 1px 12px #e7c47630; }
+.community-editorial .pta-salary-card p { color:#d3dce5; }
+.community-editorial .pta-salary-card .pta-salary-link { color:#19283a; background:linear-gradient(115deg,#c9a45f,#f1dfa6 55%,#c9a45f); box-shadow:0 2px 8px #0004; }
+.community-editorial .pta-salary-card .pta-salary-link:hover { background:linear-gradient(115deg,#e2c680,#fff0c5 55%,#e2c680); }
+.community-editorial .pta-salary-card .pta-salary-link:focus-visible { outline:2px solid #fff2c7; outline-offset:3px; }
+@media (prefers-reduced-motion: reduce) {
+  .community-editorial .community-right-rail .pta-salary-card,
+  .community-editorial .pta-salary-card::after { animation:none; }
+}
