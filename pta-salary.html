@@ -16,14 +16,14 @@
 <link rel="stylesheet" href="site-unified-header.css?v=star-pulse-fix-20261127">
 <link rel="stylesheet" href="site-readable-typography.css?v=trial1">
 <link rel="stylesheet" href="site-header-geometry.css?v=20261205-1">
-<link rel="stylesheet" href="pta-salary.css?v=pay-insights-limit-11">
+<link rel="stylesheet" href="pta-salary.css?v=pay-insights-filters-13">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js?v=pay-insights5"></script>
 <script src="site-unified-header-clock.js?v=star-pulse-fix-20261127"></script>
 <script defer src="site-visits-v13.js?v=star-pulse-fix-20261127"></script>
 <script defer src="header-account.js?v=movement-community-20261205"></script>
 <script defer src="shop-launch-gate.js?v=launch2028-1"></script>
-<script defer src="pta-salary.js?v=pay-insights-limit-11"></script>
+<script defer src="pta-salary.js?v=pay-insights-filters-13"></script>
 </head>
 <body class="tyc-approved-home tyc-unified-header pta-salary-page">
 <header class="p-header tyc-site-header"><div class="p-header-inner tyc-header-inner"><a class="p-brand tyc-header-brand" href="index.html" aria-label="The PTA Club by The Young Club — Home"><span class="p-brand-mark"><img src="tyc-sprout-mark.svg" alt="" width="43" height="32"><img class="p-live-wing" src="tyc-gold-wing-star.svg?v=gold32" alt="" aria-hidden="true"></span><span class="p-brand-type"><strong>THE PTA CLUB</strong><small>BY THE YOUNG CLUB</small></span></a><nav class="p-nav tyc-header-nav" aria-label="Main navigation"><a href="index.html">HOME</a><a href="blog.html">PTA BLOG</a><a href="community.html">PTA COMMUNITY</a><a href="movement-professionals.html">MOVEMENT COMMUNITY</a><a href="the-club.html">THE CLUB</a><a href="pta-news.html">PTA NEWS</a><a href="jobs.html">JOBS</a><a href="shop.html">SHOP</a></nav><div class="p-account-slot"><span class="p-account blog-account" data-account-header data-next="pta-salary.html"><a class="blog-login-link" data-login-link href="auth.html?next=pta-salary.html"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2c0-4 4-6 9-6s9 2 9 6v2Z"/></svg><span>Log In</span></a><span class="blog-account-signed" data-account-signed hidden><button class="blog-account-trigger" data-account-trigger type="button" aria-haspopup="true" aria-expanded="false" aria-controls="p-account-menu"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2c0-4 4-6 9-6s9 2 9 6v2Z"/></svg><span>My Account</span><span aria-hidden="true">⌄</span></button><span class="blog-account-menu" id="p-account-menu" data-account-menu hidden><a href="profile.html">My Profile</a><button type="button" data-account-logout>Log Out</button></span></span></span></div></div></header>
@@ -48,9 +48,12 @@
         <button class="pay-gold-button" id="pay-submit" type="submit">Register pay <span aria-hidden="true">→</span></button>
       </div>
       <div id="pay-edit-notice" class="pay-edit-notice" hidden><span>Editing your report. Change any field and save.</span><button type="button" id="pay-edit-cancel" class="pay-edit-button">Cancel edit</button></div>
-      <label class="pay-gas" id="pay-gas-row" hidden><input id="pay-gas" type="checkbox"> Gas / mileage reimbursement</label>
+      <div class="pay-hh-options">
+        <label class="pay-hh-unit" id="pay-hh-unit-row" hidden>Home Health pay basis<select id="pay-hh-unit"><option value="hour">Hourly / hour</option><option value="visit">Per visit</option></select></label>
+        <label class="pay-gas" id="pay-gas-row" hidden><input id="pay-gas" type="checkbox"> Gas / mileage reimbursement</label>
+      </div>
     </fieldset>
-    <p id="pay-limit-status" class="pay-note pay-small" aria-live="polite" hidden></p><p class="pay-note pay-small">For Home Health, enter pay per visit (excluding mileage reimbursement). Registering the same state, setting and employment type again updates your previous report.</p>
+    <p id="pay-limit-status" class="pay-note pay-small" aria-live="polite" hidden></p><p class="pay-note pay-small">For Home Health, select your pay basis if Full-time; other employment types use pay per visit. Exclude mileage reimbursement. Registering the same state, setting and employment type again updates your previous report.</p>
     <p id="pay-access" class="pay-feedback" role="status">Checking member access…</p>
     <a id="pay-access-link" class="pay-inline-link" href="auth.html?next=pta-salary.html" hidden>Log in</a>
     <p id="pay-result" class="pay-feedback" role="status" aria-live="polite" hidden></p>
@@ -58,11 +61,30 @@
 </section>
 <section class="pay-panel pay-map-panel" aria-labelledby="pay-map-heading">
   <div class="pay-panel-head"><div><span class="pta-salary-kicker">COMMUNITY PAY MAP</span><h2 id="pay-map-heading">Average pay by state</h2></div><span class="pay-count" id="pay-map-total" aria-live="polite"></span></div>
-  <p class="pay-note">Real rates reported by our members. Choose a setting to compare the average across U.S. states.</p>
+  <p class="pay-note">Real rates reported by our members. Choose a setting, employment type and experience to compare averages across U.S. states.</p>
   <div class="pay-map-layout">
     <aside class="pay-map-side" aria-label="Choose a setting and explore a state">
       <span class="pay-map-side-label">SETTING</span>
       <div class="pay-map-settings" role="group" aria-label="Practice setting"><button type="button" data-map-setting="ALL" aria-pressed="true">ALL</button><button type="button" data-map-setting="Outpatient" aria-pressed="false">Outpatient</button><button type="button" data-map-setting="Inpatient / Acute Care" aria-pressed="false">Inpatient / Acute Care</button><button type="button" data-map-setting="Inpatient Rehab" aria-pressed="false">Inpatient Rehab</button><button type="button" data-map-setting="Home Health" aria-pressed="false">Home Health</button><button type="button" data-map-setting="Skilled Nursing Facility" aria-pressed="false">Skilled Nursing Facility</button><button type="button" data-map-setting="School-based" aria-pressed="false">School-based</button><button type="button" data-map-setting="Other" aria-pressed="false">Other</button></div>
+      <div class="pay-map-refinements">
+        <div class="pay-map-filter-group"><span class="pay-map-side-label">EMPLOYMENT</span>
+          <div class="pay-map-filter-options" role="group" aria-label="Employment filter">
+            <button type="button" data-map-employment="ALL" aria-pressed="true">All</button>
+            <button type="button" data-map-employment="Full-time" aria-pressed="false">Full-time</button>
+            <button type="button" id="pay-map-part-time" data-map-employment="Part-time" aria-pressed="false" title="Includes Part-time, PRN and Per Diem">Part-time</button>
+          </div>
+          <span class="pay-map-filter-hint" id="pay-map-employment-hint">Part-time includes PRN &amp; Per Diem.</span>
+        </div>
+        <div class="pay-map-filter-group"><span class="pay-map-side-label">PTA EXPERIENCE</span>
+          <div class="pay-map-filter-options" role="group" aria-label="Experience filter">
+            <button type="button" data-map-experience="ALL" aria-pressed="true">All</button>
+            <button type="button" data-map-experience="New Grad" aria-pressed="false">New Grad</button>
+            <button type="button" data-map-experience="1-3" aria-pressed="false">1–3 yrs</button>
+            <button type="button" data-map-experience="4-10" aria-pressed="false">4–10 yrs</button>
+            <button type="button" data-map-experience="11+" aria-pressed="false">11+ yrs</button>
+          </div>
+        </div>
+      </div>
       <div class="pay-map-detail" aria-live="polite">
         <label for="pay-map-state" class="pay-map-side-label">EXPLORE A STATE</label>
         <select id="pay-map-state"><option value="AL">Alabama (AL)</option><option value="AK">Alaska (AK)</option><option value="AZ">Arizona (AZ)</option><option value="AR">Arkansas (AR)</option><option value="CA">California (CA)</option><option value="CO">Colorado (CO)</option><option value="CT">Connecticut (CT)</option><option value="DE">Delaware (DE)</option><option value="DC">District of Columbia (DC)</option><option value="FL">Florida (FL)</option><option value="GA">Georgia (GA)</option><option value="HI">Hawaii (HI)</option><option value="ID">Idaho (ID)</option><option value="IL">Illinois (IL)</option><option value="IN">Indiana (IN)</option><option value="IA">Iowa (IA)</option><option value="KS">Kansas (KS)</option><option value="KY">Kentucky (KY)</option><option value="LA">Louisiana (LA)</option><option value="ME">Maine (ME)</option><option value="MD">Maryland (MD)</option><option value="MA">Massachusetts (MA)</option><option value="MI">Michigan (MI)</option><option value="MN">Minnesota (MN)</option><option value="MS">Mississippi (MS)</option><option value="MO">Missouri (MO)</option><option value="MT">Montana (MT)</option><option value="NE">Nebraska (NE)</option><option value="NV">Nevada (NV)</option><option value="NH">New Hampshire (NH)</option><option value="NJ">New Jersey (NJ)</option><option value="NM">New Mexico (NM)</option><option value="NY">New York (NY)</option><option value="NC">North Carolina (NC)</option><option value="ND">North Dakota (ND)</option><option value="OH">Ohio (OH)</option><option value="OK">Oklahoma (OK)</option><option value="OR">Oregon (OR)</option><option value="PA">Pennsylvania (PA)</option><option value="RI">Rhode Island (RI)</option><option value="SC">South Carolina (SC)</option><option value="SD">South Dakota (SD)</option><option value="TN">Tennessee (TN)</option><option value="TX">Texas (TX)</option><option value="UT">Utah (UT)</option><option value="VT">Vermont (VT)</option><option value="VA">Virginia (VA)</option><option value="WA">Washington (WA)</option><option value="WV">West Virginia (WV)</option><option value="WI">Wisconsin (WI)</option><option value="WY">Wyoming (WY)</option></select>
@@ -77,7 +99,7 @@
       <p class="pay-map-message" id="pay-map-message" role="status">Checking member access…</p>
     </div>
   </div>
-  <p class="pay-note pay-small">ALL averages every reported dollar rate across all settings and employment types, including Home Health per-visit rates. Mixed rates are not an hourly wage. Home Health is per visit; other settings are per hour. Report counts indicate sample size. Member-reported rates are not national wage estimates.</p>
+  <p class="pay-note pay-small">ALL includes all selected dollar rates, including Home Health per-visit rates. Mixed rates are not an hourly wage. Home Health Full-time shows hourly rates; Per Visit shows visit-based rates regardless of employment. Other settings are hourly. Unknown experience is included only in All experience. Report counts indicate sample size. Member-reported rates are not national wage estimates.</p>
 </section>
 <section class="pay-panel" aria-labelledby="pay-compare-heading">
   <div class="pay-panel-head"><div><span class="pta-salary-kicker">PRIVATE · ONLY YOU</span><h2 id="pay-compare-heading">My Pay Reports</h2></div><span id="pay-count" class="pay-count" aria-live="polite"></span></div>

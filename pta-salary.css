@@ -338,3 +338,17 @@ body.pta-salary-page > .home-footer .tyc-visitor-micro { color:#e4c987; }
 @keyframes pta-pay-floating-bell{0%,65%,100%{transform:translateY(0) rotate(0)}12%{transform:translateY(-3px) rotate(19deg)}26%{transform:translateY(-2px) rotate(-19deg)}40%{transform:translateY(-2px) rotate(13deg)}52%{transform:rotate(-8deg)}}
 @media(max-width:760px){.community-editorial .pta-salary-card .pta-pay-updated{right:-3px;top:-8px;}}
 @media(prefers-reduced-motion:reduce){.community-editorial .pta-salary-card::after,.community-editorial .pta-salary-card .pta-pay-updated-icon{animation:none!important;}}
+
+/* Compact, responsive filter rows under the practice-setting tabs. */
+.pta-salary-page .pay-map-refinements{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 28px;margin-top:14px;padding:13px 0 0;border-top:1px solid #bd995c44}
+.pta-salary-page .pay-map-filter-group{min-width:0;flex:1 1 290px}
+.pta-salary-page .pay-map-filter-group .pay-map-side-label{margin-bottom:7px}
+.pta-salary-page .pay-map-filter-options{display:flex;flex-wrap:wrap;gap:6px}
+.pta-salary-page .pay-map-filter-options button{min-height:34px;border:1px solid #bd995c70;border-radius:7px;background:#112437;color:#dbe4eb;padding:6px 12px;font:600 12px/1.3 Arial,sans-serif;cursor:pointer}
+.pta-salary-page .pay-map-filter-options button[aria-pressed="true"]{background:linear-gradient(115deg,#c9a45f,#f1dfa6 55%,#c9a45f);border-color:#efdba0;color:#17283a}
+.pta-salary-page .pay-map-filter-options button:hover:not([aria-pressed="true"]){border-color:#e4c987;background:#21394d}
+.pta-salary-page .pay-map-filter-hint{display:block;color:#bdcad5;font:400 11px/1.5 Arial,sans-serif;margin-top:6px}
+.pta-salary-page .pay-hh-options{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap}
+.pta-salary-page .pay-hh-unit{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:13px;color:var(--pay-ink);font:600 12px/1.4 Arial,sans-serif}
+.pta-salary-page .pay-hh-unit select{min-height:36px;max-width:100%;border:1px solid #c6a97070;border-radius:7px;padding:6px 10px;background:#0e1f30;color:#f5edd9;color-scheme:dark;font:400 13px Arial,sans-serif}
+@media(max-width:520px){.pta-salary-page .pay-map-filter-options button{min-height:40px;padding:7px 10px}.pta-salary-page .pay-map-refinements{gap:12px}.pta-salary-page .pay-map-filter-group{flex-basis:100%}}

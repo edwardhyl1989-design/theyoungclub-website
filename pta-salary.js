@@ -7,7 +7,9 @@
   const filters = [['filter-state','state'],['filter-setting','setting'],['filter-type','employment_type']];
   const pageSize = 20;
   let db, canRead = false, canWrite = false, page = 0, requestId = 0, authVersion = 0, busy = false;
-  let homeHealth = false, editing = null;
+  let homeHealth = false, editing = null, previousUnit = 'hour', previousHHFullTime = false;
+  const employment = $('pay-type'), hhUnit = $('pay-hh-unit');
+  const reportUnit = r => r.rate_unit || (r.setting === 'Home Health' ? 'visit' : 'hour');
   const experience = $('pay-experience');
   const korean = new URLSearchParams(location.search).get('site') === 'ko' || /community-ko(?:\.html)?$/.test(document.referrer.split('?')[0]);
   const community = korean ? 'community-ko.html' : 'community-en.html';
@@ -16,11 +18,22 @@
   const currency = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2});
 
   const mapButtons = [...document.querySelectorAll('[data-map-setting]')];
+  const employmentButtons = [...document.querySelectorAll('[data-map-employment]')];
+  const experienceButtons = [...document.querySelectorAll('[data-map-experience]')];
   const mapNodes = [...document.querySelectorAll('[data-map-state]')];
   const mapRates = [...document.querySelectorAll('[data-map-rate]')];
   const mapPicker = $('pay-map-state'), mapNames = new Map([...mapPicker.options].map(o=>[o.value,o.textContent]));
-  let mapSetting = 'ALL', mapState = 'CA', mapStats = new Map(), mapRequest = 0, mapReady = false;
-  const mapUnit = () => mapSetting === 'ALL' ? '' : mapSetting === 'Home Health' ? 'visit' : 'hr';
+  let mapSetting = 'ALL', mapEmployment = 'ALL', mapExperience = 'ALL', mapState = 'CA', mapStats = new Map(), mapRequest = 0, mapReady = false;
+  const mapUnit = () => mapSetting === 'ALL' ? '' : mapSetting === 'Home Health' ? (mapEmployment==='Full-time'?'hr':mapEmployment==='Per Visit'?'visit':'') : 'hr';
+  function syncMapFilters(){
+    const hh=mapSetting==='Home Health', part=$('pay-map-part-time');
+    part.dataset.mapEmployment=hh?'Per Visit':'Part-time';
+    part.textContent=hh?'Per Visit':'Part-time';
+    part.title=hh?'Visit-based rates regardless of employment':'Includes Part-time, PRN and Per Diem';
+    $('pay-map-employment-hint').textContent=hh?'Full-time = hourly; Per Visit = all visit-based rates.':'Part-time includes PRN & Per Diem.';
+    employmentButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mapEmployment===mapEmployment)));
+    experienceButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mapExperience===mapExperience)));
+  }
   const mapMessage = message => { $('pay-map-message').textContent=message; $('pay-map-message').hidden=!message; };
   function paintMap(){
     const rates=[...mapStats.values()].map(r=>r.rate), low=Math.min(...rates), high=Math.max(...rates);
@@ -29,7 +42,8 @@
       return 'rgb('+[119,112,68].map((x,i)=>Math.round(x+([255,231,162][i]-x)*t)).join(',')+')';
     };
     $('pay-map-active').textContent=mapSetting;
-    $('pay-map-unit').textContent=mapSetting==='ALL'?'USD · mixed rates':'USD / '+(mapUnit()==='hr'?'hour':'visit');
+    $('pay-map-unit').textContent=mapUnit()?'USD / '+(mapUnit()==='hr'?'hour':'visit'):'USD · mixed rates';
+    syncMapFilters();
     mapButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mapSetting===mapSetting)));
     for(const node of mapNodes){
       const code=node.dataset.mapState, rec=mapStats.get(code);
@@ -48,7 +62,7 @@
     mapPicker.value=mapState;
     const current=mapStats.get(mapState);
     $('pay-map-detail-rate').textContent=current?currency.format(current.rate)+(mapUnit()?' / '+mapUnit():''):'—';
-    $('pay-map-detail-count').textContent=current?'Average based on '+current.count+' '+(current.count===1?'report':'reports'):mapReady?(mapSetting==='ALL'?'No reports yet':'No reports for this setting'):'Average pay · unavailable';
+    $('pay-map-detail-count').textContent=current?'Average based on '+current.count+' '+(current.count===1?'report':'reports'):mapReady?'No reports match these filters':'Average pay · unavailable';
     const total=[...mapStats.values()].reduce((sum,r)=>sum+r.count,0);
     $('pay-map-total').textContent=mapReady?total+' '+(total===1?'report':'reports')+' · '+mapStats.size+' '+(mapStats.size===1?'jurisdiction':'jurisdictions'):'';
   }
@@ -60,7 +74,7 @@
     resetMap('Loading state averages…');
     const request=mapRequest, selected=mapSetting;
     try{
-      const {data,error}=await db.rpc('pta_pay_state_averages',{p_setting:selected});
+      const {data,error}=await db.rpc('pta_pay_filtered_state_averages',{p_setting:selected,p_employment:mapEmployment,p_experience:mapExperience});
       if(request!==mapRequest||!canRead)return;
       if(error)throw error;
       const next=new Map();
@@ -68,7 +82,7 @@
         const rate=Number(row.average_rate), count=Number(row.report_count);
         if(mapNames.has(row.state)&&Number.isFinite(rate)&&rate>0&&Number.isSafeInteger(count)&&count>0)next.set(row.state,{rate,count});
       }
-      mapStats=next;mapReady=true;paintMap();mapMessage(next.size?'':(mapSetting==='ALL'?'No member pay reports yet.':'No member pay reports for this setting yet.'));
+      mapStats=next;mapReady=true;paintMap();mapMessage(next.size?'':'No member pay reports match these filters.');
     }catch{if(request===mapRequest&&canRead)resetMap('Could not load averages. Select a setting to retry.');}
   }
   function chooseMapState(code){if(mapNames.has(code)){mapState=code;paintMap();}}
@@ -77,17 +91,28 @@
     node.addEventListener('click',()=>chooseMapState(node.dataset.mapState));
     node.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseMapState(node.dataset.mapState);}});
   });
-  mapButtons.forEach(button=>button.addEventListener('click',()=>{mapSetting=button.dataset.mapSetting;void readMap();}));
+  mapButtons.forEach(button=>button.addEventListener('click',()=>{
+    const next=button.dataset.mapSetting;
+    if((next==='Home Health')!==(mapSetting==='Home Health'))mapEmployment='ALL';
+    mapSetting=next;void readMap();
+  }));
+  employmentButtons.forEach(button=>button.addEventListener('click',()=>{mapEmployment=button.dataset.mapEmployment;void readMap();}));
+  experienceButtons.forEach(button=>button.addEventListener('click',()=>{mapExperience=button.dataset.mapExperience;void readMap();}));
   paintMap();
-  function syncSetting() {
-    const hh = setting.value === 'Home Health';
-    if(hh !== homeHealth) { rate.value = ''; gas.checked = false; }
-    homeHealth = hh;
-    $('pay-rate-label').textContent = hh ? '$ Rate / visit' : '$ Rate / hour';
-    $('pay-gas-row').hidden = !hh;
-    gas.disabled = !hh;
+  function syncSetting(preserve=false) {
+    const hh=setting.value==='Home Health', hhFullTime=hh&&employment.value==='Full-time';
+    if(hhFullTime&&!previousHHFullTime&&!preserve)hhUnit.value='hour';
+    const unit=hh?(hhFullTime?hhUnit.value:'visit'):'hour';
+    if(!preserve && (hh!==homeHealth||unit!==previousUnit))rate.value='';
+    if(hh!==homeHealth&&!preserve)gas.checked=false;
+    homeHealth=hh;previousHHFullTime=hhFullTime;previousUnit=unit;
+    $('pay-rate-label').textContent=unit==='visit'?'$ Rate / visit':'$ Rate / hour';
+    $('pay-hh-unit-row').hidden=!hhFullTime;hhUnit.disabled=!hhFullTime;
+    $('pay-gas-row').hidden=!hh;gas.disabled=!hh;
   }
-  setting.addEventListener('change', syncSetting);
+  setting.addEventListener('change',()=>syncSetting());
+  employment.addEventListener('change',()=>syncSetting());
+  hhUnit.addEventListener('change',()=>syncSetting());
   syncSetting();
   function experienceLabel(n){return n==null?'Not set':n===0?'New Grad':n===20?'20+ years':n===1?'1 year':n+' years';}
   function clearEdit(){
@@ -99,8 +124,8 @@
   function editReport(r){
     if(!canWrite||busy)return;
     editing={state:r.state,setting:r.setting,employment_type:r.employment_type};
-    $('pay-state').value=r.state; setting.value=r.setting; syncSetting();
-    $('pay-type').value=r.employment_type; rate.value=Number(r.rate).toFixed(2);
+    $('pay-state').value=r.state; setting.value=r.setting; employment.value=r.employment_type;
+    hhUnit.value=reportUnit(r); syncSetting(true); rate.value=Number(r.rate).toFixed(2);
     gas.checked=r.gas_reimbursement===true; experience.value=r.experience_years==null?'':String(r.experience_years);
     $('pay-register-heading').textContent='Edit your pay';
     $('pay-submit').textContent='Save changes →'; $('pay-edit-notice').hidden=false;
@@ -149,7 +174,7 @@
     listMessage('Loading your reports…');
     table.hidden = true; $('pay-pages').hidden = true; count.textContent = '';
     try {
-      let query = db.from('pta_pay_insights').select('state,setting,employment_type,rate,gas_reimbursement,report_month,experience_years',{count:'exact'});
+      let query = db.from('pta_pay_insights').select('state,setting,employment_type,rate,rate_unit,gas_reimbursement,report_month,experience_years',{count:'exact'});
       for(const [el,column] of filters) if($(el).value) query = query.eq(column,$(el).value);
       const {data,error,count:total} = await query.order('report_month',{ascending:false}).order('state').order('setting').order('employment_type').order('rate').order('gas_reimbursement').range(page*pageSize,(page+1)*pageSize-1);
       if(id !== requestId || !canRead) return;
@@ -167,7 +192,7 @@
       for(const r of data || []){
         const tr = document.createElement('tr');
         const month = new Date(r.report_month + 'T00:00:00Z').toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
-        const cells = [r.state,r.setting,r.employment_type,currency.format(Number(r.rate))+(r.setting==='Home Health'?' / visit':' / hr'),r.setting==='Home Health'?(r.gas_reimbursement?'Yes':'No'):'—',experienceLabel(r.experience_years),month];
+        const cells = [r.state,r.setting,r.employment_type,currency.format(Number(r.rate))+(reportUnit(r)==='visit'?' / visit':' / hr'),r.setting==='Home Health'?(r.gas_reimbursement?'Yes':'No'):'—',experienceLabel(r.experience_years),month];
         for(const val of cells){ const td = document.createElement('td'); td.textContent = val; tr.append(td); }
         const action=document.createElement('td'), button=document.createElement('button');
         button.type='button';button.className='pay-edit-button';button.textContent='Edit';
@@ -218,7 +243,7 @@
     if(!canWrite || !db || busy || !form.reportValidity()) return;
     const price = Number(rate.value);
     if(!Number.isFinite(price) || price <= 0 || price > 1000){say('Enter a valid USD rate.',true);return;}
-    const payload = {state:$('pay-state').value,setting:setting.value,employment_type:$('pay-type').value,rate:price,gas_reimbursement:homeHealth?gas.checked:null,experience_years:Number(experience.value)};
+    const payload = {state:$('pay-state').value,setting:setting.value,employment_type:$('pay-type').value,rate:price,rate_unit:previousUnit,gas_reimbursement:homeHealth?gas.checked:null,experience_years:Number(experience.value)};
     const version = authVersion, original=editing;
     busy = true; fields.disabled = true; say('Saving your report…');
     try {
@@ -230,7 +255,7 @@
         const inserted=await db.from('pta_pay_insights').insert(payload);
         if(version!==authVersion)return;
         if(inserted.error?.code==='23505'){
-          const updated=await db.from('pta_pay_insights').update({rate:payload.rate,gas_reimbursement:payload.gas_reimbursement,experience_years:payload.experience_years}).eq('state',payload.state).eq('setting',payload.setting).eq('employment_type',payload.employment_type).select('state');
+          const updated=await db.from('pta_pay_insights').update({rate:payload.rate,rate_unit:payload.rate_unit,gas_reimbursement:payload.gas_reimbursement,experience_years:payload.experience_years}).eq('state',payload.state).eq('setting',payload.setting).eq('employment_type',payload.employment_type).select('state');
           if(updated.error||updated.data?.length!==1)throw updated.error||new Error('Update denied');
           changed=true;
         }else if(inserted.error)throw inserted.error;
