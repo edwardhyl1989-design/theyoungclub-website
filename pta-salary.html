@@ -16,14 +16,14 @@
 <link rel="stylesheet" href="site-unified-header.css?v=star-pulse-fix-20261127">
 <link rel="stylesheet" href="site-readable-typography.css?v=trial1">
 <link rel="stylesheet" href="site-header-geometry.css?v=20261205-1">
-<link rel="stylesheet" href="pta-salary.css?v=pay-insights-percentiles-18">
+<link rel="stylesheet" href="pta-salary.css?v=pay-distribution-20">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js?v=pay-insights5"></script>
 <script src="site-unified-header-clock.js?v=star-pulse-fix-20261127"></script>
 <script defer src="site-visits-v13.js?v=star-pulse-fix-20261127"></script>
 <script defer src="header-account.js?v=movement-community-20261205"></script>
 <script defer src="shop-launch-gate.js?v=launch2028-1"></script>
-<script defer src="pta-salary.js?v=pay-insights-auto-popup-19"></script>
+<script defer src="pta-salary.js?v=pay-distribution-20"></script>
 <style>
 /* Compact contribution panel only; retain mobile touch targets. */
 .pta-salary-page .pay-register-panel {padding-block:14px;}
@@ -123,13 +123,13 @@
   <p class="pay-note pay-small">ALL includes all selected dollar rates, including Home Health per-visit rates. Mixed rates are not an hourly wage. Home Health Full-time shows hourly rates; Per Visit shows visit-based rates regardless of employment. Other settings are hourly. Unknown experience is included only in All experience. Report counts indicate sample size. Member-reported rates are not national wage estimates.</p>
 </section>
 <section class="pay-panel pay-distribution-panel" aria-labelledby="pay-distribution-heading">
-  <div class="pay-panel-head"><div><span class="pta-salary-kicker">YOUR PLACE IN THE CLUB</span><h2 id="pay-distribution-heading">Pay Percentiles</h2></div></div>
+  <div class="pay-panel-head"><div><span class="pta-salary-kicker">YOUR PLACE IN THE CLUB</span><h2 id="pay-distribution-heading">Pay Distribution</h2></div></div>
   <p class="pay-note">See how your pay ranks among club reports in the same practice setting, nationwide. Your personal markers are visible only to you.</p>
   <span class="pay-map-side-label">SETTING</span>
   <div class="pay-map-settings pay-distribution-settings" role="group" aria-label="Percentile practice setting"><button type="button" data-distribution-setting="Outpatient" aria-pressed="true">Outpatient</button><button type="button" data-distribution-setting="Inpatient / Acute Care" aria-pressed="false">Inpatient / Acute Care</button><button type="button" data-distribution-setting="Inpatient Rehab" aria-pressed="false">Inpatient Rehab</button><button type="button" data-distribution-setting="Home Health" aria-pressed="false">Home Health</button><button type="button" data-distribution-setting="Skilled Nursing Facility" aria-pressed="false">Skilled Nursing Facility</button><button type="button" data-distribution-setting="School-based" aria-pressed="false">School-based</button><button type="button" data-distribution-setting="Other" aria-pressed="false">Other</button></div>
   <div id="pay-distribution-charts" aria-live="polite"></div>
   <p id="pay-distribution-status" class="pay-map-message" role="status">Checking member access…</p>
-  <p class="pay-note pay-small">Percentiles use self-reported rates across all U.S. states, employment types and experience levels. Hourly and per-visit rates are compared separately. Tied rates share their average rank. Small samples may not reflect typical pay.</p>
+  <p class="pay-note pay-small">Based on community-reported pay. Small samples may not reflect typical rates.</p>
 </section>
 <section class="pay-panel" aria-labelledby="pay-compare-heading">
   <div class="pay-panel-head"><div><span class="pta-salary-kicker">PRIVATE · YOUR REPORTS</span><h2 id="pay-compare-heading">My Pay Reports</h2></div><span id="pay-count" class="pay-count" aria-live="polite"></span></div>
