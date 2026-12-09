@@ -330,11 +330,15 @@
     fields.disabled = !canWrite || busy;
   }
   function resetList(message) {
+    $('filter-state').closest('.pay-filters').style.display='none';
     $('pay-limit-status').hidden=true;
     ++requestId; rows.replaceChildren(); table.hidden = true; count.textContent = ''; $('pay-pages').hidden = true;
     comparison.hidden = !canRead; listMessage(message);
   }
   async function readReports() {
+    const personalFilters=$('filter-state').closest('.pay-filters');
+    personalFilters.style.display=canAdmin?'':'none';
+    if(!canAdmin)for(const [id] of filters)$(id).value='';
     if(!db || !canRead) return;
     const id = ++requestId;
     listMessage('Loading your reports…');
@@ -350,7 +354,7 @@
         const all=filters.some(([el])=>$(el).value)?await db.from('pta_pay_insights').select('state',{count:'exact',head:true}):{count:n};
         if(id!==requestId||!canRead)return;
         const limit=$('pay-limit-status');
-        if(!all.error&&Number.isInteger(all.count)){limit.textContent=all.count+' reports · No report limit.';limit.hidden=false;}
+        if(!all.error&&Number.isInteger(all.count)){limit.textContent=canAdmin?all.count+' reports · No report limit.':all.count+' / 4 reports used.';limit.hidden=false;}
       }
       if(page > 0 && n <= page*pageSize){ page = Math.max(0,Math.ceil(n/pageSize)-1); return readReports(); }
       count.textContent = n + (n === 1 ? ' report' : ' reports');
@@ -495,7 +499,7 @@
       if(version!==authVersion)return;
       clearEdit(); say(changed?'Your pay report has been updated.':'Your pay has been registered privately. Thank you!');
       page=0; void readReports(); void readMap(); void readDistribution(); if(canAdmin){adminPage=0;void readAdmin();}
-    } catch(error) { if(version===authVersion)say('Your report could not be saved. Please check your membership and try again.',true); }
+    } catch(error) { if(version===authVersion)say(error?.code==='PT004'?'Maximum 4 reports. Edit or delete an existing report before adding another.':'Your report could not be saved. Please check your membership and try again.',true); }
     finally {busy=false;fields.disabled=!canWrite;}
   });
   if(!window.supabase?.createClient || !window.TYC_SUPABASE_URL || !window.TYC_SUPABASE_PUBLISHABLE_KEY){
