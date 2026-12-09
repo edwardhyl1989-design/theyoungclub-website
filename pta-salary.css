@@ -362,3 +362,9 @@ body.pta-salary-page > .home-footer .tyc-visitor-micro { color:#e4c987; }
 .pta-salary-page .pay-annual-body small{font-size:11px}
 @media(min-width:821px){.pta-salary-page .pay-annual[open] .pay-annual-body{position:absolute;top:100%;right:0;width:230px;padding:12px;border:1px solid #c6a97088;border-radius:8px;background:#112437;box-shadow:0 5px 15px #0005;z-index:5}}
 @media(max-width:820px){.pta-salary-page .pay-map-detail{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pta-salary-page .pay-annual{grid-column:1/-1}.pta-salary-page .pay-annual summary strong{display:inline;margin-left:8px}}
+
+/* Administrator-only community pay moderation. */
+.pta-salary-page .pay-admin-panel[hidden]{display:none!important}
+.pta-salary-page .pay-admin-panel{border-color:#d8b56b99}
+.pta-salary-page .pay-admin-panel .pay-table td:nth-child(4){color:var(--pay-ink);font-weight:700;white-space:nowrap}
+.pta-salary-page .pay-admin-panel .pay-empty[data-error="true"]{color:#ffc0b8}

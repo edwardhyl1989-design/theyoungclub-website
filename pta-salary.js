@@ -5,8 +5,9 @@
   const access = $('pay-access'), accessLink = $('pay-access-link'), feedback = $('pay-result'), status = $('pay-list-status');
   const comparison = $('pay-comparison'), rows = $('pay-rows'), table = $('pay-table-wrap'), count = $('pay-count');
   const filters = [['filter-state','state'],['filter-setting','setting'],['filter-type','employment_type']];
-  const pageSize = 20;
-  let db, canRead = false, canWrite = false, page = 0, requestId = 0, authVersion = 0, busy = false;
+  const pageSize = 20, adminPageSize=25;
+  let adminPage=0, adminRequest=0;
+  let db, canRead = false, canWrite = false, canAdmin = false, page = 0, requestId = 0, authVersion = 0, busy = false;
   let homeHealth = false, editing = null, previousUnit = 'hour', previousHHFullTime = false;
   const employment = $('pay-type'), hhUnit = $('pay-hh-unit');
   const reportUnit = r => r.rate_unit || (r.setting === 'Home Health' ? 'visit' : 'hour');
@@ -153,7 +154,7 @@
       if(error||data?.length!==1)throw error||new Error('Delete denied or report not found');
       if(editing&&editing.state===r.state&&editing.setting===r.setting&&editing.employment_type===r.employment_type){clearEdit();say('');}
       reportFeedback('Your pay report has been deleted.');
-      await Promise.all([readReports(),readMap()]);
+      await Promise.all([readReports(),readMap(),readAdmin()]);
     }catch(error){
       if(version===authVersion)reportFeedback('Your report could not be deleted. Please refresh and try again.',true);
     }finally{
@@ -187,7 +188,7 @@
         const all=filters.some(([el])=>$(el).value)?await db.from('pta_pay_insights').select('state',{count:'exact',head:true}):{count:n};
         if(id!==requestId||!canRead)return;
         const limit=$('pay-limit-status');
-        if(!all.error&&Number.isInteger(all.count)){limit.textContent=all.count+' / 4 reports used.'+(all.count>=4?' Limit reached. Edit or delete an existing report to make room.':'');limit.hidden=false;}
+        if(!all.error&&Number.isInteger(all.count)){limit.textContent=canAdmin?all.count+' reports · Administrator (no report limit).':all.count+' / 4 reports used.'+(all.count>=4?' Limit reached. Edit or delete an existing report to make room.':'');limit.hidden=false;}
       }
       if(page > 0 && n <= page*pageSize){ page = Math.max(0,Math.ceil(n/pageSize)-1); return readReports(); }
       count.textContent = n + (n === 1 ? ' report' : ' reports');
@@ -221,24 +222,94 @@
   for(const [id] of filters) $(id).addEventListener('change',()=>{ page=0; void readReports(); });
   $('pay-prev').addEventListener('click',()=>{ if(page>0){page--;void readReports();} });
   $('pay-next').addEventListener('click',()=>{page++;void readReports();});
+  function adminMessage(id,message,error=false){
+    const el=$(id);el.textContent=message;el.hidden=!message;el.dataset.error=String(error);
+  }
+  function resetAdmin(){
+    ++adminRequest;adminPage=0;$('pay-admin-panel').hidden=true;
+    $('pay-admin-rows').replaceChildren();$('pay-admin-table-wrap').hidden=true;
+    $('pay-admin-pages').hidden=true;$('pay-admin-count').textContent='';
+    adminMessage('pay-admin-status','');adminMessage('pay-admin-feedback','');
+  }
+  async function readAdmin(){
+    if(!db||!canAdmin)return;
+    const request=++adminRequest;
+    $('pay-admin-panel').hidden=false;$('pay-admin-table-wrap').hidden=true;$('pay-admin-pages').hidden=true;
+    adminMessage('pay-admin-status','Loading community reports…');
+    try{
+      const {data,error}=await db.rpc('pta_pay_admin_reports',{p_offset:adminPage*adminPageSize});
+      if(request!==adminRequest||!canAdmin)return;
+      if(error)throw error;
+      const reports=data||[];
+      if(!reports.length&&adminPage>0){adminPage--;return readAdmin();}
+      const n=Number(reports[0]?.total_count||0);
+      const frag=document.createDocumentFragment();
+      for(const r of reports){
+        const tr=document.createElement('tr');
+        const month=new Date(r.report_month+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
+        const cells=[r.state,r.setting,r.employment_type,currency.format(Number(r.rate))+(reportUnit(r)==='visit'?' / visit':' / hr'),r.setting==='Home Health'?(r.gas_reimbursement?'Yes':'No'):'—',experienceLabel(r.experience_years),month];
+        for(const value of cells){const td=document.createElement('td');td.textContent=value;tr.append(td);}
+        const td=document.createElement('td'),remove=document.createElement('button');
+        remove.type='button';remove.className='pay-delete-button';remove.textContent='Delete';
+        remove.setAttribute('aria-label','Delete '+r.state+' '+r.setting+' '+r.employment_type+' '+currency.format(Number(r.rate))+' report');
+        remove.addEventListener('click',()=>void deleteAdminReport(r,remove));td.append(remove);tr.append(td);frag.append(tr);
+      }
+      $('pay-admin-rows').replaceChildren(frag);
+      $('pay-admin-count').textContent=n+' '+(n===1?'report':'reports');
+      $('pay-admin-table-wrap').hidden=!reports.length;
+      adminMessage('pay-admin-status',reports.length?'':'No community reports yet.');
+      const pages=Math.ceil(n/adminPageSize);
+      $('pay-admin-pages').hidden=pages<=1;
+      $('pay-admin-prev').disabled=adminPage===0;
+      $('pay-admin-next').disabled=adminPage+1>=pages;
+      $('pay-admin-page-label').textContent='Page '+(adminPage+1)+' of '+pages;
+    }catch(error){
+      if(request!==adminRequest||!canAdmin)return;
+      if(error?.code==='42501'){canAdmin=false;resetAdmin();void readReports();return;}
+      adminMessage('pay-admin-status','Could not load community reports. Please refresh and try again.',true);
+    }
+  }
+  async function deleteAdminReport(r,button){
+    if(!canAdmin||!db||busy)return;
+    if(!window.confirm('Permanently delete this '+r.state+' · '+r.setting+' · '+r.employment_type+' report ('+currency.format(Number(r.rate))+(reportUnit(r)==='visit'?' / visit':' / hr')+')? It will be removed from community averages.'))return;
+    const version=authVersion;
+    busy=true;fields.disabled=true;button.disabled=true;
+    adminMessage('pay-admin-feedback','Deleting report…');
+    try{
+      const {data,error}=await db.rpc('pta_pay_admin_delete_report',{p_report_key:r.report_key});
+      if(version!==authVersion||!canAdmin)return;
+      if(error)throw error;
+      if(data!==true){adminMessage('pay-admin-feedback','This report has changed or was already removed. Review the refreshed list.',true);await readAdmin();return;}
+      adminMessage('pay-admin-feedback','Report deleted and removed from community averages.');
+      await Promise.all([readAdmin(),readReports(),readMap()]);
+    }catch(error){
+      if(version===authVersion&&canAdmin){
+        if(error?.code==='42501'){canAdmin=false;resetAdmin();void readReports();}
+        else adminMessage('pay-admin-feedback','Could not delete the report. Please refresh and try again.',true);
+      }
+    }finally{busy=false;fields.disabled=!canWrite;button.disabled=!canAdmin;}
+  }
+  $('pay-admin-prev').addEventListener('click',()=>{if(!busy&&adminPage>0){adminPage--;void readAdmin();}});
+  $('pay-admin-next').addEventListener('click',()=>{if(!busy){adminPage++;void readAdmin();}});
   async function refreshAccess(){
     const version = ++authVersion;
-    canRead = canWrite = false; clearEdit(); reportFeedback(''); setAccess('Checking member access…'); resetList('Checking member access…'); resetMap('Checking member access…');
+    canRead = canWrite = canAdmin = false; resetAdmin(); clearEdit(); reportFeedback(''); setAccess('Checking member access…'); resetList('Checking member access…'); resetMap('Checking member access…');
     try {
       const {data:{user},error:authError} = await db.auth.getUser();
       if(version !== authVersion) return;
       if(!user){ setAccess('Log in to view community averages and manage your pay reports.',login,'Log in'); listMessage('Log in with verified community membership to view your own reports.'); resetMap('Log in as a verified community member to see averages.'); return; }
       if(authError) throw authError;
-      const [membership, allowed] = await Promise.all([db.from('pta_members').select('member_type,membership_status').eq('user_id',user.id).maybeSingle(),db.rpc('pta_is_member')]);
+      const [membership, allowed, admin] = await Promise.all([db.from('pta_members').select('member_type,membership_status').eq('user_id',user.id).maybeSingle(),db.rpc('pta_is_member'),db.rpc('is_job_admin')]);
       if(version !== authVersion) return;
       if(membership.error || allowed.error) throw membership.error || allowed.error;
       canRead = allowed.data === true;
+      canAdmin = canRead && !admin.error && admin.data === true;
       canWrite = canRead && membership.data?.membership_status === 'approved' && membership.data?.member_type === 'PTA';
       if(canWrite) setAccess('');
       else if(canRead) setAccess('Only verified licensed PTA members can register pay. SPTA members have view-only access to community averages.');
       else setAccess('Verified community membership is required.',community,'Go to PTA Community');
       comparison.hidden = !canRead;
-      if(canRead){ page=0; void readReports(); void readMap(); } else { listMessage('Log in with verified community membership to view your own reports.'); resetMap('Average pay is available to verified community members.'); }
+      if(canRead){ page=0; void readReports(); void readMap(); if(canAdmin)void readAdmin(); } else { listMessage('Log in with verified community membership to view your own reports.'); resetMap('Average pay is available to verified community members.'); }
     } catch { if(version === authVersion){ setAccess('Unable to check access. Please refresh and try again.'); listMessage('Unable to load your reports.'); resetMap('Unable to check member access. Please refresh.'); } }
   }
   form.addEventListener('submit', async event => {
@@ -265,7 +336,7 @@
       }
       if(version!==authVersion)return;
       clearEdit(); say(changed?'Your pay report has been updated.':'Your pay has been registered privately. Thank you!');
-      page=0; void readReports(); void readMap();
+      page=0; void readReports(); void readMap(); if(canAdmin){adminPage=0;void readAdmin();}
     } catch(error) { if(version===authVersion)say(error?.code==='PT004'?'You have reached the 4-report limit. Edit or delete an existing report before adding another.':error?.code==='23505'&&original?'A report already exists for this state, setting and employment type. Choose a different combination or edit that report.':'Your report could not be saved. Please check your membership and try again.',true); }
     finally {busy=false;fields.disabled=!canWrite;}
   });
