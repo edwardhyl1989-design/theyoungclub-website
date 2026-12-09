@@ -29,7 +29,8 @@
   const mapPopup=$('pay-map-popup');
   const mapVisual=document.querySelector('.pay-map-visual');
   const overlay=mapPopup?.parentElement;
-  let popupAnchor=null;
+  let popupAnchor=null, popupAnimation=null;
+  const animatePopup=(opening)=>{ if(popupAnimation)popupAnimation.cancel(); const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches; popupAnimation=mapPopup.animate(opening?[{opacity:0,clipPath:'inset(0 0 100% 0)',transform:'translateY(-5px)'},{opacity:1,clipPath:'inset(0 0 0 0)',transform:'translateY(0)'}]:[{opacity:1,clipPath:'inset(0 0 0 0)'},{opacity:0,clipPath:'inset(0 0 100% 0)'}],{duration:reduced?0:opening?320:200,easing:'ease-in-out',fill:'both'}); return popupAnimation; };
   const mapUnit = () => mapSetting === 'ALL' ? '' : mapSetting === 'Home Health' ? (mapEmployment==='Full-time'?'hr':mapEmployment==='Per Visit'?'visit':'') : 'hr';
   function syncMapFilters(){
     const hh=mapSetting==='Home Health', part=$('pay-map-part-time');
@@ -44,7 +45,7 @@
   function closeMapPopup(restoreFocus=false){
     const previous=popupAnchor;
     popupAnchor=null;
-    if(mapPopup){mapPopup.hidden=true;mapPopup.style.visibility='';}
+    if(mapPopup&&!mapPopup.hidden){const animation=animatePopup(false);animation.onfinish=()=>{if(popupAnimation===animation&&!popupAnchor){mapPopup.hidden=true;mapPopup.style.visibility='';animation.cancel();}};}
     mapNodes.forEach(n=>n.setAttribute('aria-expanded','false'));
     if(restoreFocus&&previous)previous.focus({preventScroll:true});
   }
@@ -115,7 +116,7 @@
     $('pay-map-total').textContent=mapReady?total+' '+(total===1?'report':'reports')+' · '+mapStats.size+' '+(mapStats.size===1?'jurisdiction':'jurisdictions'):'';
   }
   function resetMap(message){
-    ++mapRequest;mapStats=new Map();mapReady=false;paintMap();mapMessage(message);
+    closeMapPopup();++mapRequest;mapStats=new Map();mapReady=false;paintMap();mapMessage(message);
   }
   async function readMap(){
     if(!db||!canRead){resetMap('Average pay is available to verified community members.');return;}
@@ -130,20 +131,21 @@
         const rate=Number(row.average_rate), count=Number(row.report_count);
         if(mapNames.has(row.state)&&Number.isFinite(rate)&&rate>0&&Number.isSafeInteger(count)&&count>0)next.set(row.state,{rate,count});
       }
-      mapStats=next;mapReady=true;paintMap();mapMessage(next.size?'':'No member pay reports match these filters.');
+      mapStats=next;mapReady=true;const best=[...next].sort((a,b)=>b[1].rate-a[1].rate||a[0].localeCompare(b[0]))[0];if(best)chooseMapState(best[0]);else paintMap();mapMessage(next.size?'':'No member pay reports match these filters.');
     }catch{if(request===mapRequest&&canRead)resetMap('Could not load averages. Select a setting to retry.');}
   }
   function chooseMapState(code,anchor=null){
     if(!mapNames.has(code))return;
-    const toggleOff=popupAnchor===anchor&&anchor!==null&&mapState===code;
+    anchor=anchor||mapNodes.find(n=>n.dataset.mapState===code);
     closeMapPopup();
     mapState=code;
-    if(mapPopup&&anchor&&!toggleOff){
+    if(mapPopup&&anchor){
       popupAnchor=anchor;
       mapPopup.hidden=false;
       anchor.setAttribute('aria-expanded','true');
     }
     paintMap();
+    if(popupAnchor){mapPopup.style.cursor='pointer';animatePopup(true);}
   }
   mapPicker.addEventListener('change',()=>chooseMapState(mapPicker.value));
   mapNodes.forEach(node=>{
@@ -152,7 +154,7 @@
     node.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();chooseMapState(node.dataset.mapState,node);}});
   });
   if(mapPopup){
-    $('pay-map-popup-close').addEventListener('click',()=>closeMapPopup(true));
+    mapPopup.addEventListener('click',()=>closeMapPopup(true));
     document.addEventListener('keydown',event=>{if(event.key==='Escape'&&popupAnchor){event.preventDefault();closeMapPopup(true);}});
     mapVisual.addEventListener('scroll',positionMapPopup,{passive:true});
     window.addEventListener('resize',positionMapPopup);
