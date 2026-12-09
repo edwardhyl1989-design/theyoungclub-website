@@ -230,8 +230,11 @@
       defs.append(gradient);svg.append(defs);
       draw('path',{d:curve+' L '+(x+w)+' '+y+' L '+x+' '+y+' Z',fill:'url(#'+gid+')'});
       draw('path',{d:curve,fill:'none',stroke:'#e1bf73','stroke-width':2.5,'stroke-linecap':'round','stroke-linejoin':'round'});
-      const ticks=hi===lo?[lo]:[lo,lo+(hi-lo)/4,(lo+hi)/2,lo+3*(hi-lo)/4,hi];
-      ticks.forEach(v=>draw('text',{x:pos(v),y:157,fill:'#cbd5df','font-size':10,'text-anchor':'middle'},'$'+Number(v.toFixed(2))));
+      const target=5, raw=(right-left)/target, power=10**Math.floor(Math.log10(raw));
+      const tickStep=([1,2,2.5,5,10].find(v=>v*power>=raw)||10)*power;
+      const ticks=[];
+      for(let k=Math.ceil(left/tickStep);k<=Math.floor(right/tickStep);k++){const v=k*tickStep;if(v>=0)ticks.push(v);}
+      ticks.forEach(v=>{const px=pos(v);draw('line',{x1:px,x2:px,y1:y,y2:y+3,stroke:'#bd995c',opacity:.6});draw('text',{x:px,y:157,fill:'#cbd5df','font-size':10,'text-anchor':'middle'},'$'+Number(v.toFixed(2)));});
       draw('text',{x:x+w/2,y:178,fill:'#cbd5df','font-size':11,'text-anchor':'middle'},r.rate_unit==='visit'?'Rate per visit':'Hourly rate');
       draw('text',{x:4,y:38,fill:'#cbd5df','font-size':10},'Pay density');
       const owns=r.my_reports||[];
