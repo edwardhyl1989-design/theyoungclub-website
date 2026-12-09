@@ -213,14 +213,25 @@
       const pos=v=>hi===lo?x+w/2:x+w*Math.max(0,Math.min(1,(v-lo)/(hi-lo)));
       for(let n=0;n<=max;n+=step){const yy=y-h*n/max;draw('line',{x1:x,x2:x+w,y1:yy,y2:yy,stroke:'#bd995c',opacity:.3,'stroke-dasharray':n?'3 3':'none'});draw('text',{x:x-7,y:yy+4,fill:'#cbd5df','font-size':10,'text-anchor':'end'},n);}
       const bw=w/Math.max(1,counts.length);
-      counts.forEach((n,i)=>{if(!n)return;const bh=h*n/max;const bar=draw('rect',{x:x+i*bw+1,y:y-bh,width:Math.max(1,bw-2),height:bh,rx:2,fill:'#c5a65d'});const t=document.createElementNS(svg.namespaceURI,'title');t.textContent=currency.format(lo+(hi-lo)*i/counts.length)+' – '+currency.format(lo+(hi-lo)*(i+1)/counts.length)+': '+n+' reports';bar.append(t);});
+      // Smooth the actual bin counts with shape-preserving interpolation; no invented normal distribution.
+      const pts=[[x,y],...counts.map((n,i)=>[x+(i+.5)*bw,y-h*n/max]),[x+w,y]];
+      let curve='M '+pts[0].join(' ');
+      for(let i=1;i<pts.length;i++){const [ax,ay]=pts[i-1],[bx,by]=pts[i],mid=(ax+bx)/2;curve+=' C '+mid+' '+ay+' '+mid+' '+by+' '+bx+' '+by;}
+      const ns=svg.namespaceURI,defs=document.createElementNS(ns,'defs'),gradient=document.createElementNS(ns,'linearGradient');
+      const gid='pay-curve-'+r.rate_unit;
+      gradient.setAttribute('id',gid);gradient.setAttribute('x1','0');gradient.setAttribute('x2','0');gradient.setAttribute('y1','0');gradient.setAttribute('y2','1');
+      for(const [offset,opacity] of [['0%','.48'],['100%','.04']]){const stop=document.createElementNS(ns,'stop');stop.setAttribute('offset',offset);stop.setAttribute('stop-color','#d6b66f');stop.setAttribute('stop-opacity',opacity);gradient.append(stop);}
+      defs.append(gradient);svg.append(defs);
+      draw('path',{d:curve+' L '+(x+w)+' '+y+' L '+x+' '+y+' Z',fill:'url(#'+gid+')'});
+      draw('path',{d:curve,fill:'none',stroke:'#e1bf73','stroke-width':2.5,'stroke-linecap':'round','stroke-linejoin':'round'});
+      counts.forEach((n,i)=>{if(!n)return;const [cx,cy]=pts[i+1];const dot=draw('circle',{cx,cy,r:2.5,fill:'#f4d58a'});const t=document.createElementNS(ns,'title');t.textContent=currency.format(lo+(hi-lo)*i/counts.length)+' – '+currency.format(lo+(hi-lo)*(i+1)/counts.length)+': '+n+' reports';dot.append(t);});
       const ticks=hi===lo?[lo]:[lo,lo+(hi-lo)/4,(lo+hi)/2,lo+3*(hi-lo)/4,hi];
       ticks.forEach(v=>draw('text',{x:pos(v),y:157,fill:'#cbd5df','font-size':10,'text-anchor':'middle'},'$'+Number(v.toFixed(2))));
       draw('text',{x:x+w/2,y:178,fill:'#cbd5df','font-size':11,'text-anchor':'middle'},r.rate_unit==='visit'?'Rate per visit':'Hourly rate');
       draw('text',{x:4,y:38,fill:'#cbd5df','font-size':10},'Count');
       const owns=r.my_reports||[];
       owns.forEach((own,i)=>{const px=pos(own.rate);draw('line',{x1:px,x2:px,y1:42,y2:y,stroke:'#fff0a6','stroke-width':1.5,'stroke-dasharray':'4 3'});draw('circle',{cx:px,cy:42,r:3,fill:'#fff0a6'});if(i===0){const lx=Math.max(48,Math.min(292,px));draw('rect',{x:lx-46,y:8,width:92,height:23,rx:5,fill:'#d6b66f'});draw('text',{x:lx,y:23,fill:'#142536','font-size':10,'font-weight':'bold','text-anchor':'middle'},'You · '+currency.format(own.rate));}const t=draw('title',{},'Your pay: '+currency.format(own.rate));});
-      chart.append(svg);box.append(chart);
+      chart.append(svg);box.append(chart);box.append(distributionEl('p','pay-distribution-caution','Smoothed curve of reported pay intervals.'));
       const stats=distributionEl('div','pay-distribution-stats pay-summary-stats');
       [0,3,6].forEach((i,j)=>{const cell=distributionEl('div','pay-distribution-stat');cell.append(distributionEl('span','',['Lowest','Median','Highest'][j]),distributionEl('strong','',currency.format(r.percentiles[i])));stats.append(cell);});box.append(stats);
       const detail=distributionEl('details','pay-distribution-details');detail.append(distributionEl('summary','','Detailed percentiles'));
