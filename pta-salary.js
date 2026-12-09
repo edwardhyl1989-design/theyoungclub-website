@@ -15,6 +15,7 @@
   const community = korean ? 'community-ko.html' : 'community-en.html';
   document.querySelector('.pta-salary-back').href = community;
   const login = 'auth.html?next=pta-salary.html' + (korean ? '&site=ko' : '');
+  const annualCurrency = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
   const currency = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2});
 
   const mapButtons = [...document.querySelectorAll('[data-map-setting]')];
@@ -62,6 +63,8 @@
     mapPicker.value=mapState;
     const current=mapStats.get(mapState);
     $('pay-map-detail-rate').textContent=current?currency.format(current.rate)+(mapUnit()?' / '+mapUnit():''):'—';
+    $('pay-map-annual').textContent=current?annualCurrency.format(current.rate*40*52):'—';
+    $('pay-map-annual-formula').textContent=current?currency.format(current.rate)+' × 40 × 52 = '+annualCurrency.format(current.rate*40*52):'Average rate × 40 × 52';
     $('pay-map-detail-count').textContent=current?'Average based on '+current.count+' '+(current.count===1?'report':'reports'):mapReady?'No reports match these filters':'Average pay · unavailable';
     const total=[...mapStats.values()].reduce((sum,r)=>sum+r.count,0);
     $('pay-map-total').textContent=mapReady?total+' '+(total===1?'report':'reports')+' · '+mapStats.size+' '+(mapStats.size===1?'jurisdiction':'jurisdictions'):'';
