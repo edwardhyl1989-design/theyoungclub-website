@@ -19,8 +19,8 @@
   const mapNodes = [...document.querySelectorAll('[data-map-state]')];
   const mapRates = [...document.querySelectorAll('[data-map-rate]')];
   const mapPicker = $('pay-map-state'), mapNames = new Map([...mapPicker.options].map(o=>[o.value,o.textContent]));
-  let mapSetting = 'Outpatient', mapState = 'CA', mapStats = new Map(), mapRequest = 0, mapReady = false;
-  const mapUnit = () => mapSetting === 'Home Health' ? 'visit' : 'hr';
+  let mapSetting = 'ALL', mapState = 'CA', mapStats = new Map(), mapRequest = 0, mapReady = false;
+  const mapUnit = () => mapSetting === 'ALL' ? '' : mapSetting === 'Home Health' ? 'visit' : 'hr';
   const mapMessage = message => { $('pay-map-message').textContent=message; $('pay-map-message').hidden=!message; };
   function paintMap(){
     const rates=[...mapStats.values()].map(r=>r.rate), low=Math.min(...rates), high=Math.max(...rates);
@@ -29,14 +29,14 @@
       return 'rgb('+[119,112,68].map((x,i)=>Math.round(x+([255,231,162][i]-x)*t)).join(',')+')';
     };
     $('pay-map-active').textContent=mapSetting;
-    $('pay-map-unit').textContent='USD / '+(mapUnit()==='hr'?'hour':'visit');
+    $('pay-map-unit').textContent=mapSetting==='ALL'?'USD · mixed rates':'USD / '+(mapUnit()==='hr'?'hour':'visit');
     mapButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mapSetting===mapSetting)));
     for(const node of mapNodes){
       const code=node.dataset.mapState, rec=mapStats.get(code);
       node.dataset.hasData=String(!!rec);
       if(rec)node.style.setProperty('--state-color',colors(rec.rate));else node.style.removeProperty('--state-color');
       node.setAttribute('aria-pressed',String(code===mapState));
-      const label=mapNames.get(code)+': '+(rec?currency.format(rec.rate)+' per '+mapUnit()+', '+rec.count+' '+(rec.count===1?'report':'reports'):mapReady?'No reports':'Average not available');
+      const label=mapNames.get(code)+': '+(rec?currency.format(rec.rate)+(mapUnit()?' per '+mapUnit():' mixed-rate average')+', '+rec.count+' '+(rec.count===1?'report':'reports'):mapReady?'No reports':'Average not available');
       node.setAttribute('aria-label',label);
       const title=node.querySelector('title');if(title)title.textContent=label;
     }
@@ -47,8 +47,8 @@
     }
     mapPicker.value=mapState;
     const current=mapStats.get(mapState);
-    $('pay-map-detail-rate').textContent=current?currency.format(current.rate)+' / '+mapUnit():'—';
-    $('pay-map-detail-count').textContent=current?'Average based on '+current.count+' '+(current.count===1?'report':'reports'):mapReady?'No reports for this setting':'Average pay · unavailable';
+    $('pay-map-detail-rate').textContent=current?currency.format(current.rate)+(mapUnit()?' / '+mapUnit():''):'—';
+    $('pay-map-detail-count').textContent=current?'Average based on '+current.count+' '+(current.count===1?'report':'reports'):mapReady?(mapSetting==='ALL'?'No reports yet':'No reports for this setting'):'Average pay · unavailable';
     const total=[...mapStats.values()].reduce((sum,r)=>sum+r.count,0);
     $('pay-map-total').textContent=mapReady?total+' '+(total===1?'report':'reports')+' · '+mapStats.size+' '+(mapStats.size===1?'jurisdiction':'jurisdictions'):'';
   }
@@ -68,7 +68,7 @@
         const rate=Number(row.average_rate), count=Number(row.report_count);
         if(mapNames.has(row.state)&&Number.isFinite(rate)&&rate>0&&Number.isSafeInteger(count)&&count>0)next.set(row.state,{rate,count});
       }
-      mapStats=next;mapReady=true;paintMap();mapMessage(next.size?'':'No member pay reports for this setting yet.');
+      mapStats=next;mapReady=true;paintMap();mapMessage(next.size?'':(mapSetting==='ALL'?'No member pay reports yet.':'No member pay reports for this setting yet.'));
     }catch{if(request===mapRequest&&canRead)resetMap('Could not load averages. Select a setting to retry.');}
   }
   function chooseMapState(code){if(mapNames.has(code)){mapState=code;paintMap();}}
