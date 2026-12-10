@@ -63,3 +63,6 @@ https://dev.theyoungclub.com/*
   Cache-Control: no-cache
 /pta-salary.css
   Cache-Control: no-cache
+
+/member-dm.js
+  Cache-Control: no-cache
