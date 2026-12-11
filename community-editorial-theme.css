@@ -640,3 +640,6 @@ body.community-editorial .community-discussions .topic-list .community-board-hea
 
 /* Capsule geometry only; retain original primary, secondary and status colors. */
 body.community-editorial :is(main,dialog) :is(.btn,.topic-compose-button,.topic-discard-keep):not(.text){border-radius:999px!important}
+
+/* Neutral primary actions; retain white secondary actions and semantic badges. */
+body.community-editorial :is(main,dialog) :is(.btn.primary,.topic-compose-post){background:#1d1d1f!important;border-color:#1d1d1f!important;color:#fff!important;border-radius:999px!important;box-shadow:none!important}body.community-editorial :is(main,dialog) :is(.btn.primary,.topic-compose-post):hover:not(:disabled){background:#38383a!important;border-color:#38383a!important}
