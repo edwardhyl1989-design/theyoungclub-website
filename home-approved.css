@@ -604,15 +604,20 @@ body.tyc-approved-home main.p-main .p-career-bubble-action>span{display:grid;pla
 body.tyc-approved-home main.p-main .p-hero .p-subtitle{text-wrap:balance;max-width:49ch;line-height:1.55}
 
 
-/* Animate the existing ribbon curve itself; no extra hover overlay. */
-@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+
+/* Keep original curve stationary; illuminate its fine stroke on hover. */
+@media (hover:hover) and (pointer:fine){
  body.tyc-approved-home .p-editorial-grid :is(.p-panel-head,.p-club-preview-head):hover::after{
-  animation:tycRibbonCurveFlow 3.8s ease-in-out infinite;
-  transform-origin:right center;
-  will-change:transform,filter;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 40' preserveAspectRatio='none'%3E%3Cpath d='M142 40C204 40 225 4 270 0H320V40Z' fill='%23ffffff' fill-opacity='.075'/%3E%3Cpath d='M142 40C204 40 225 4 270 0' fill='none' stroke='%23ffffff' stroke-opacity='.28' stroke-width='4'/%3E%3Cpath d='M142 40C204 40 225 4 270 0' fill='none' stroke='%23fffdf5' stroke-opacity='.98' stroke-width='1.6'/%3E%3C/svg%3E");
+  filter:drop-shadow(0 0 3px rgba(255,255,255,.65));
+ }
+ body.tyc-approved-home .p-editorial-grid .p-movement-panel>.p-panel-head:hover::before{
+  background:linear-gradient(90deg,#ff7053 0%,#ff7053 35%,#ffd2aa 48%,#fff0d8 50%,#ff9a70 56%,#ff7053 70%,#ff7053 100%);
+  background-size:200% 100%;background-position:0% 50%;
+  box-shadow:0 0 4px #ff705388;
  }
 }
-@keyframes tycRibbonCurveFlow{
- 0%,100%{transform:translateX(-12%) scaleX(1.12) skewY(-2deg);filter:brightness(1.35)}
- 50%{transform:translateX(-48%) scaleX(1.75) skewY(3deg);filter:brightness(1.8)}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ body.tyc-approved-home .p-editorial-grid .p-movement-panel>.p-panel-head:hover::before{animation:tycMovementOrangeFlow 2.4s linear infinite}
 }
+@keyframes tycMovementOrangeFlow{from{background-position:0% 50%}to{background-position:100% 50%}}
