@@ -61,3 +61,24 @@ body.profile-editorial .profile-footnote{font-size:11px;margin:12px 0 0}
  body.profile-editorial .profile-password-card .profile-edit-form button[type=submit]{justify-self:stretch}
 }
 @media(max-width:375px){body.profile-editorial .profile-summary{grid-template-columns:1fr}}
+
+/* Match homepage pure white / botanical accent palette; color only. */
+body.profile-editorial{--pf-bg:#fff;--pf-card:#fff;--pf-ink:#24282b;--pf-gold:#6e6e73;--pf-green:#315d4d;--pf-line:#e7eaec;--pf-muted:#62676d}
+body.profile-editorial .profile-hero{background:linear-gradient(115deg,#f8f9fa,#f5f5f7 70%,#edf2ef)}
+body.profile-editorial .profile-hero::after{opacity:.08}
+body.profile-editorial .profile-summary-item{background:#f8f9fa;border-color:#e7eaec}
+body.profile-editorial .profile-summary-item .profile-label{color:#62676d}
+body.profile-editorial .profile-edit-form label{color:#42484b}
+body.profile-editorial .profile-edit-form :is(input,textarea){border-color:#dadce0}
+body.profile-editorial .profile-edit-form :is(input,textarea):focus{outline-color:#527e67}
+body.profile-editorial .profile-edit-form :is(.profile-nickname-request-toggle,.profile-request-cancel),body.profile-editorial .profile-action-outline{color:#315d4d!important;border-color:#d7dfdb}
+body.profile-editorial .profile-edit-form :is(.profile-nickname-request-toggle,.profile-request-cancel):hover,body.profile-editorial .profile-action-outline:hover{background:#edf2ef}
+body.profile-editorial .profile-edit-form.profile-nickname-exception,body.profile-editorial .profile-admin-panel{background:#f8f9fa;border-color:#e7eaec}
+body.profile-editorial .profile-admin-link{color:#315d4d;border-color:#e7eaec}
+body.profile-editorial .profile-admin-link:hover{background:#edf2ef}
+body.profile-editorial main #professional-verification{--pv-ink:#24282b;--pv-muted:#62676d;--pv-border:#e7eaec}
+body.profile-editorial main #professional-status{background:#edf2ef;color:#315d4d}
+body.profile-editorial main #professional-form fieldset{background:#f8f9fa}
+body.profile-editorial main #professional-form :is(select,input){border-color:#dadce0;color:#24282b}
+body.profile-editorial main #professional-form button[type=submit]{background:#315d4d}
+body.profile-editorial main #professional-form button[type=submit]:hover:not(:disabled){background:#24483b}
