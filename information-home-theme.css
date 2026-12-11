@@ -51,3 +51,23 @@ body.tyc-approved-home.tyc-information-page{--p-bg:#f7f5f1;--info-paper:#fffefa;
 @media(max-width:800px){.tyc-information-page .lp-document-content{grid-template-columns:1fr;gap:14px}.tyc-information-page .lp-toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}.tyc-information-page .lp-toc a{border-color:var(--info-line)}.tyc-information-page .lp-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.tyc-approved-home.tyc-information-page .lp-main{padding-block:16px 30px}.tyc-information-page .lp-hero{padding:24px 18px;border-radius:12px}.tyc-information-page .lp-hero h1,.tyc-information-page .lp-document .lp-hero h1{font-size:clamp(31px,8.5vw,43px)}.tyc-information-page .lp-hero p{font-size:14px}.tyc-information-page .lp-grid article{padding:18px}.tyc-information-page .about-contact{align-items:flex-start}.tyc-information-page .lp-sections{padding:19px 15px}}
 @media(prefers-reduced-motion:reduce){.tyc-information-page .p-brand-mark img{animation:none}}
+
+/* Match current homepage Titanium / forest accent palette, information pages only. */
+body.tyc-approved-home.tyc-information-page{--p-bg:#fff;--info-paper:#fff;--info-line:#E1E3E6;--info-ink:#1D1D1F;--info-gold:#62676D;--info-green:#315D4D;--info-muted:#515154;background:#fff;color:var(--info-ink)}
+.tyc-information-page .lp-main{background:#fff}
+.tyc-information-page .lp-hero,.tyc-information-page .about-contact{background:#F5F5F7;border-color:#E1E3E6}
+.tyc-information-page .lp-hero::after{display:none}
+.tyc-information-page .lp-hero h1 em,.tyc-information-page .lp-about-statement em{color:#315D4D}
+.tyc-information-page .lp-hero p,.tyc-information-page .lp-hero p[lang=ko],.tyc-information-page .lp-ko{color:#515154}
+.tyc-information-page .about-sprout-story{background:#315D4D;border-color:#315D4D}
+.tyc-information-page .about-sprout-copy h2 em,.tyc-information-page .about-sprout-copy .lp-eyebrow,.tyc-information-page .about-sprout-signature{color:#DDEBE3}
+.tyc-information-page .lp-cta-links a{background:#1D1D1F;border-color:#1D1D1F;color:#fff}
+.tyc-information-page .lp-cta-links a.secondary{background:#fff;border-color:#C9CDD1;color:#1D1D1F}
+.tyc-information-page .lp-cta-links a:hover{background:#315D4D;border-color:#315D4D;color:#fff}
+.tyc-information-page .about-contact-email{color:#315D4D!important;border-color:#C9CDD1}
+.tyc-information-page .lp-updated,.tyc-information-page .lp-toc a{color:#62676D}
+.tyc-information-page .lp-note,.tyc-information-page .lp-contact-pending{background:#F5F5F7;border-color:#E1E3E6;color:#515154}
+.tyc-information-page .lp-note{border-left-color:#315D4D}
+.tyc-information-page .lp-toc a:hover,.tyc-information-page .lp-toc a:focus-visible{background:#F5F5F7;color:#315D4D}
+.tyc-information-page .lp-section a,.tyc-information-page .lp-links a,.tyc-information-page .lp-note a{color:#315D4D}
+.tyc-information-page a:focus-visible,.tyc-information-page button:focus-visible{outline-color:#315D4D}
