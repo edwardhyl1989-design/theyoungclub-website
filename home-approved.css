@@ -603,42 +603,16 @@ body.tyc-approved-home main.p-main .p-career-bubble-action>span{display:grid;pla
 /* Balance hero subtitle line lengths without fixed mobile breaks. */
 body.tyc-approved-home main.p-main .p-hero .p-subtitle{text-wrap:balance;max-width:49ch;line-height:1.55}
 
-/* Slow continuous metallic wave while hovering homepage title ribbons. */
-@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- body.tyc-approved-home .p-editorial-grid :is(.p-panel-head,.p-club-preview-head)::before{
-  content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;
-  background:linear-gradient(110deg,transparent 36%,rgba(255,255,255,.08) 44%,rgba(255,255,255,.24) 50%,rgba(255,255,255,.08) 56%,transparent 64%);
-  background-size:260% 100%;background-position:100% 0;opacity:0;
- }
- body.tyc-approved-home .p-editorial-grid :is(.p-panel-head,.p-club-preview-head):hover::before{
-  animation:tycTitleReflectionHover 4.8s linear infinite;
- }
-}
-@keyframes tycTitleReflectionHover{
- 0%{background-position:100% 0;opacity:0}
- 12%{opacity:.85}
- 48%{background-position:50% 0;opacity:1}
- 88%{opacity:.85}
- 100%{background-position:0% 0;opacity:0}
-}
 
-/* Liquid hover: immediate active feedback with two continuous flowing wave layers. */
-@media (hover:hover) and (pointer:fine){
- body.tyc-approved-home .p-editorial-grid :is(.p-panel-head,.p-club-preview-head):hover{
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.32),0 0 7px rgba(100,125,150,.18);
- }
-}
+/* Animate the existing ribbon curve itself; no extra hover overlay. */
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- body.tyc-approved-home .p-editorial-grid :is(.p-panel-head,.p-club-preview-head):hover::before{
-  opacity:1;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 60' preserveAspectRatio='none'%3E%3Cpath d='M0 30 Q30 5 60 30 T120 30 T180 30 T240 30 V60 H0Z' fill='white' fill-opacity='.13'/%3E%3Cpath d='M0 30 Q30 5 60 30 T120 30 T180 30 T240 30' fill='none' stroke='white' stroke-opacity='.24' stroke-width='1.2'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 60' preserveAspectRatio='none'%3E%3Cpath d='M0 38 Q30 55 60 38 T120 38 T180 38 T240 38 V60 H0Z' fill='white' fill-opacity='.09'/%3E%3C/svg%3E"),linear-gradient(0deg,rgba(255,255,255,.08),rgba(255,255,255,.025));
-  background-size:180px 100%,240px 100%,100% 100%;
-  background-repeat:repeat-x,repeat-x,no-repeat;
-  background-position:0 0,0 0,0 0;
-  animation:tycTitleLiquidFlow 5s linear infinite;
+ body.tyc-approved-home .p-editorial-grid :is(.p-panel-head,.p-club-preview-head):hover::after{
+  animation:tycRibbonCurveFlow 3.8s ease-in-out infinite;
+  transform-origin:right center;
+  will-change:transform,filter;
  }
 }
-@keyframes tycTitleLiquidFlow{
- from{background-position:0 0,0 0,0 0}
- to{background-position:180px 0,-240px 0,0 0}
+@keyframes tycRibbonCurveFlow{
+ 0%,100%{transform:translateX(-12%) scaleX(1.12) skewY(-2deg);filter:brightness(1.35)}
+ 50%{transform:translateX(-48%) scaleX(1.75) skewY(3deg);filter:brightness(1.8)}
 }
