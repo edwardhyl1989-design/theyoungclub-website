@@ -57,7 +57,7 @@
  renderRanking(wageRankRoot,wageOrder(),st=>'$'+st.hourlyMean2025.toFixed(2)+'/hr');
  function color(n){
   const t=Math.sqrt(Math.max(0,n)/max);
-  const a=[225,239,255],b=[0,85,180];
+  const a=[231,237,240],b=[59,88,105];
   return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,'0')).join('');
  }
  function show(state){
@@ -214,7 +214,7 @@
     element.setAttribute('tabindex','0');
     element.setAttribute('role','button');
     element.setAttribute('aria-label',state.name+', '+format(state.count)+' employed PTAs in 2024; average PTA hourly wage $'+state.hourlyMean2025.toFixed(2)+' in 2025');
-    element.addEventListener('mouseenter',event=>{element.setAttribute('fill','#409cff');showTip(state,event);});
+    element.addEventListener('mouseenter',event=>{element.setAttribute('fill','#8ca5b2');showTip(state,event);});
     element.addEventListener('mousemove',event=>showTip(state,event));
     element.addEventListener('mouseleave',()=>{element.setAttribute('fill',color(state.count));hideTip();});
     element.addEventListener('click',event=>{show(state);showTip(state,event);});
@@ -260,9 +260,9 @@
   for(const n of [120000,125000,130000,135000]){const y=py(n);line(l,y,w-r,y,'#e5e5ea');label(l-8,y+4,Math.round(n/1000)+'k','end','#6e6e73',11)}
   let d='';
   values.forEach(([yr,n],i)=>{const x=px(i),y=py(n);d+=(i?' L':'M')+x+' '+y;label(x,h-13,yr);});
-  const area=document.createElementNS(ns,'path');area.setAttribute('d',d+' L '+px(4)+' '+py(minV)+' L '+px(0)+' '+py(minV)+' Z');area.setAttribute('fill','#dcecff');area.setAttribute('opacity','.65');svg.append(area);
-  const path=document.createElementNS(ns,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','#0071e3');path.setAttribute('stroke-width','3');path.setAttribute('stroke-linejoin','round');svg.append(path);
-  values.forEach(([yr,n],i)=>{const cx=px(i),cy=py(n);const c=document.createElementNS(ns,'circle');c.setAttribute('cx',cx);c.setAttribute('cy',cy);c.setAttribute('r','5');c.setAttribute('fill','#0071e3');c.setAttribute('stroke','#fff');c.setAttribute('stroke-width','2');const t=document.createElementNS(ns,'title');t.textContent=yr+': '+format(n)+' unique PTA licensees';c.append(t);svg.append(c);label(cx,cy-13,format(n),'middle','#0071e3',11)});
+  const area=document.createElementNS(ns,'path');area.setAttribute('d',d+' L '+px(4)+' '+py(minV)+' L '+px(0)+' '+py(minV)+' Z');area.setAttribute('fill','#e5edf1');area.setAttribute('opacity','.65');svg.append(area);
+  const path=document.createElementNS(ns,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','#4b697a');path.setAttribute('stroke-width','3');path.setAttribute('stroke-linejoin','round');svg.append(path);
+  values.forEach(([yr,n],i)=>{const cx=px(i),cy=py(n);const c=document.createElementNS(ns,'circle');c.setAttribute('cx',cx);c.setAttribute('cy',cy);c.setAttribute('r','5');c.setAttribute('fill','#4b697a');c.setAttribute('stroke','#fff');c.setAttribute('stroke-width','2');const t=document.createElementNS(ns,'title');t.textContent=yr+': '+format(n)+' unique PTA licensees';c.append(t);svg.append(c);label(cx,cy-13,format(n),'middle','#4b697a',11)});
   target.append(svg);
  }
  trend();
