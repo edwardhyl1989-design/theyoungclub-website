@@ -57,7 +57,7 @@
  renderRanking(wageRankRoot,wageOrder(),st=>'$'+st.hourlyMean2025.toFixed(2)+'/hr');
  function color(n){
   const t=Math.sqrt(Math.max(0,n)/max);
-  const a=[233,243,232],b=[13,76,48];
+  const a=[225,239,255],b=[0,85,180];
   return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,'0')).join('');
  }
  function show(state){
@@ -214,7 +214,7 @@
     element.setAttribute('tabindex','0');
     element.setAttribute('role','button');
     element.setAttribute('aria-label',state.name+', '+format(state.count)+' employed PTAs in 2024; average PTA hourly wage $'+state.hourlyMean2025.toFixed(2)+' in 2025');
-    element.addEventListener('mouseenter',event=>{element.setAttribute('fill','#78bd86');showTip(state,event);});
+    element.addEventListener('mouseenter',event=>{element.setAttribute('fill','#409cff');showTip(state,event);});
     element.addEventListener('mousemove',event=>showTip(state,event));
     element.addEventListener('mouseleave',()=>{element.setAttribute('fill',color(state.count));hideTip();});
     element.addEventListener('click',event=>{show(state);showTip(state,event);});
@@ -255,14 +255,14 @@
   const ns='http://www.w3.org/2000/svg',w=530,h=265,l=45,r=25,top=34,bottom=45;
   const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.setAttribute('role','img');svg.setAttribute('aria-label','Unique active U.S. PTA license holders increased from 122,943 in 2021 to 134,457 in 2025');
   const line=(x1,y1,x2,y2,stroke,width=1)=>{const e=document.createElementNS(ns,'line');for(const [k,v] of Object.entries({x1,y1,x2,y2,stroke,'stroke-width':width}))e.setAttribute(k,String(v));svg.append(e);return e};
-  const label=(x,y,text,anchor='middle',color='#688170',size=12)=>{const el=document.createElementNS(ns,'text');for(const [k,v]of Object.entries({x,y,'text-anchor':anchor,fill:color,'font-size':size,'font-family':'Arial, sans-serif'}))el.setAttribute(k,String(v));el.textContent=text;svg.append(el)};
+  const label=(x,y,text,anchor='middle',color='#6e6e73',size=12)=>{const el=document.createElementNS(ns,'text');for(const [k,v]of Object.entries({x,y,'text-anchor':anchor,fill:color,'font-size':size,'font-family':'Arial, sans-serif'}))el.setAttribute(k,String(v));el.textContent=text;svg.append(el)};
   const maxV=137500,minV=120000;const px=i=>l+i*(w-l-r)/4,py=n=>top+(maxV-n)/(maxV-minV)*(h-top-bottom);
-  for(const n of [120000,125000,130000,135000]){const y=py(n);line(l,y,w-r,y,'#e5ece5');label(l-8,y+4,Math.round(n/1000)+'k','end','#91a196',11)}
+  for(const n of [120000,125000,130000,135000]){const y=py(n);line(l,y,w-r,y,'#e5e5ea');label(l-8,y+4,Math.round(n/1000)+'k','end','#6e6e73',11)}
   let d='';
   values.forEach(([yr,n],i)=>{const x=px(i),y=py(n);d+=(i?' L':'M')+x+' '+y;label(x,h-13,yr);});
-  const area=document.createElementNS(ns,'path');area.setAttribute('d',d+' L '+px(4)+' '+py(minV)+' L '+px(0)+' '+py(minV)+' Z');area.setAttribute('fill','#dbeddf');area.setAttribute('opacity','.65');svg.append(area);
-  const path=document.createElementNS(ns,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','#1b6948');path.setAttribute('stroke-width','3');path.setAttribute('stroke-linejoin','round');svg.append(path);
-  values.forEach(([yr,n],i)=>{const cx=px(i),cy=py(n);const c=document.createElementNS(ns,'circle');c.setAttribute('cx',cx);c.setAttribute('cy',cy);c.setAttribute('r','5');c.setAttribute('fill','#1c6745');c.setAttribute('stroke','#fff');c.setAttribute('stroke-width','2');const t=document.createElementNS(ns,'title');t.textContent=yr+': '+format(n)+' unique PTA licensees';c.append(t);svg.append(c);label(cx,cy-13,format(n),'middle','#1b5237',11)});
+  const area=document.createElementNS(ns,'path');area.setAttribute('d',d+' L '+px(4)+' '+py(minV)+' L '+px(0)+' '+py(minV)+' Z');area.setAttribute('fill','#dcecff');area.setAttribute('opacity','.65');svg.append(area);
+  const path=document.createElementNS(ns,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','#0071e3');path.setAttribute('stroke-width','3');path.setAttribute('stroke-linejoin','round');svg.append(path);
+  values.forEach(([yr,n],i)=>{const cx=px(i),cy=py(n);const c=document.createElementNS(ns,'circle');c.setAttribute('cx',cx);c.setAttribute('cy',cy);c.setAttribute('r','5');c.setAttribute('fill','#0071e3');c.setAttribute('stroke','#fff');c.setAttribute('stroke-width','2');const t=document.createElementNS(ns,'title');t.textContent=yr+': '+format(n)+' unique PTA licensees';c.append(t);svg.append(c);label(cx,cy-13,format(n),'middle','#0071e3',11)});
   target.append(svg);
  }
  trend();
