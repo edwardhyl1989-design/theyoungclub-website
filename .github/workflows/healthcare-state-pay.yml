@@ -43,6 +43,7 @@ jobs:
           else:
               raise RuntimeError('Official BLS archive unavailable; retaining previous data')
           result={s:{} for s in states}
+          employment={s:{} for s in states}
           for name in archive.namelist():
               if not name.lower().endswith('.xlsx'): continue
               wb=openpyxl.load_workbook(io.BytesIO(archive.read(name)),read_only=True,data_only=True)
@@ -51,14 +52,17 @@ jobs:
                   headers=[str(x).strip().upper() for x in next(it,())]
                   if not {'PRIM_STATE','OCC_CODE','A_MEDIAN'}.issubset(headers): continue
                   s,c,m=[headers.index(k) for k in ('PRIM_STATE','OCC_CODE','A_MEDIAN')]
+                  e=headers.index('TOT_EMP') if 'TOT_EMP' in headers else None
                   for row in it:
                       state,code,value=row[s],row[c],row[m]
                       if state in states and code in codes and isinstance(value,(int,float)) and value>0:
                           result[state][code]=value
+                      if state in states and code in codes and e is not None and isinstance(row[e],(int,float)):
+                          employment[state][code]=int(row[e])
           assert all(len(v)>=10 for v in result.values()), 'Incomplete state coverage'
           assert all(any(code in v for v in result.values()) for code in codes), 'Missing occupation'
           with open('healthcare-state-pay.json','w') as f:
-              json.dump({'release':f'May {year}','source':url,'states':result},f,sort_keys=True,separators=(',',':'))
+              json.dump({'release':f'May {year}','source':url,'states':result,'employment':employment},f,sort_keys=True,separators=(',',':'))
           PY
       - name: Publish data
         run: |
