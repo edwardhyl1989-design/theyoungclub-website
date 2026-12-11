@@ -602,3 +602,21 @@ body.tyc-approved-home main.p-main .p-career-bubble-action>span{display:grid;pla
 
 /* Balance hero subtitle line lengths without fixed mobile breaks. */
 body.tyc-approved-home main.p-main .p-hero .p-subtitle{text-wrap:balance;max-width:49ch;line-height:1.55}
+
+/* Subtle one-pass metallic reflection on homepage title ribbons. */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ body.tyc-approved-home .p-editorial-grid :is(.p-panel-head,.p-club-preview-head)::before{
+  content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(110deg,transparent 36%,rgba(255,255,255,.08) 44%,rgba(255,255,255,.24) 50%,rgba(255,255,255,.08) 56%,transparent 64%);
+  background-size:260% 100%;background-position:100% 0;opacity:0;
+ }
+ body.tyc-approved-home .p-editorial-grid :is(.p-panel-head,.p-club-preview-head):hover::before{
+  animation:tycTitleReflectionHover .85s ease-out both;
+ }
+}
+@keyframes tycTitleReflectionHover{
+ 0%{background-position:100% 0;opacity:0}
+ 15%{opacity:1}
+ 80%{opacity:1}
+ 100%{background-position:0% 0;opacity:0}
+}
