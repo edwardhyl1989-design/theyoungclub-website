@@ -111,3 +111,11 @@ box-sizing:border-box!important;width:38px!important;height:38px!important;min-w
 html body.tyc-unified-header>header.p-header .p-account-slot .p-account :is([data-login-link],[data-account-trigger])>span:not([aria-hidden="true"]){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
 html body.tyc-unified-header>header.p-header .p-account-slot .p-account [data-account-trigger]>span[aria-hidden="true"]{display:none!important}
 }
+
+/* Respect account authentication visibility in compact desktop mode. */
+@media (min-width:1000px) and (max-width:1250px){
+html body.tyc-unified-header>header.p-header .p-account-slot .p-account :is([data-login-link],[data-account-trigger],[data-account-signed])[hidden],
+html body.tyc-unified-header>header.p-header .p-account-slot .p-account:has([data-account-signed]:not([hidden])) [data-login-link]{
+display:none!important;
+}
+}
