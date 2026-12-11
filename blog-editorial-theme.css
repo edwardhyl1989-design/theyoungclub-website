@@ -177,3 +177,11 @@ body.blog-theme :is(.journal-theme-button:not(.outline),.journal-admin-write,.bl
 body.blog-theme :is(.journal-category:not(.active),.journal-load-more,.post-action,.blog-editor-close):hover{background:var(--blog-hover)!important}
 body.blog-theme :is(.article-body,.blog-editor-rich,.blog-qna-rich-editor,.blog-qna-answer) blockquote{background:var(--blog-platinum);border-color:var(--gold)}
 body.blog-theme #blog-editor-dialog::backdrop{background:#19252b88}
+
+/* Consistent text-color line arrows, never platform emoji. */
+body.blog-theme :is(.tyc-blog-arrow,.tyc-diagonal-icon){display:inline-block!important;position:relative!important;width:1em!important;height:1em!important;flex:0 0 1em!important;vertical-align:-.12em!important;color:inherit!important;background:none!important;border:0!important;box-shadow:none!important;transform:none!important;font-size:inherit!important;margin-inline-start:.35em;}
+body.blog-theme :is(.tyc-blog-arrow,.tyc-diagonal-icon)::before{content:""!important;position:absolute!important;inset:0!important;background:currentColor!important;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 18 18 6M8 6h10v10'/%3E%3C/svg%3E") center/contain no-repeat!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 18 18 6M8 6h10v10'/%3E%3C/svg%3E") center/contain no-repeat!important;border:0!important;transform:none!important;width:auto!important;height:auto!important;}
+body.blog-theme :is(.tyc-blog-arrow,.tyc-diagonal-icon)::after{content:none!important;display:none!important}
+body.blog-theme .tyc-blog-arrow-down{transform:rotate(135deg)!important}
+body.blog-theme .tyc-blog-arrow-left{transform:rotate(225deg)!important;margin-inline-start:0;margin-inline-end:.35em}
+body.blog-theme .journal-side-link .tyc-blog-arrow{color:inherit!important}
