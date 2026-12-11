@@ -27,14 +27,19 @@ jobs:
           codes=set(re.findall(r'data-soc="([0-9-]+)"',open('pta-news.html').read().split('id="healthcare-pay-rows"')[1].split('</tbody>')[0]))
           assert len(codes)==20
           for year in range(datetime.date.today().year,2024,-1):
-              url=f'https://www.bls.gov/oes/special-requests/oesm{year%100:02d}st.zip'
-              try:
-                  response=requests.get(url,headers={'User-Agent':'Mozilla/5.0'},timeout=120)
-                  response.raise_for_status()
-                  archive=zipfile.ZipFile(io.BytesIO(response.content))
-                  break
-              except Exception:
-                  continue
+              archive=None
+              for host in ('www.bls.gov','blsmon1.bls.gov'):
+                  for directory in ('special.requests','special-requests'):
+                      url=f'https://{host}/oes/{directory}/oesm{year%100:02d}st.zip'
+                      try:
+                          response=requests.get(url,headers={'User-Agent':'Mozilla/5.0'},timeout=120)
+                          response.raise_for_status()
+                          archive=zipfile.ZipFile(io.BytesIO(response.content))
+                          break
+                      except Exception as exc:
+                          print(url, str(exc))
+                  if archive: break
+              if archive: break
           else:
               raise RuntimeError('Official BLS archive unavailable; retaining previous data')
           result={s:{} for s in states}
