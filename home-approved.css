@@ -621,3 +621,10 @@ body.tyc-approved-home main.p-main .p-hero .p-subtitle{text-wrap:balance;max-wid
  body.tyc-approved-home .p-editorial-grid .p-movement-panel>.p-panel-head:hover::before{animation:tycMovementOrangeFlow 2.4s linear infinite}
 }
 @keyframes tycMovementOrangeFlow{from{background-position:0% 50%}to{background-position:100% 50%}}
+
+/* Ask a PTA — warm champagne metal, matched to the sunset and home palette. */
+body.tyc-approved-home main.p-main .p-career-bubble-action>span{width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:linear-gradient(145deg,#f5e8cd,#d7bd88);border:1px solid #c4a570;color:#493719;box-shadow:0 2px 5px #49371920;font-size:0;position:relative;transition:background .2s,transform .2s;box-sizing:border-box}
+body.tyc-approved-home main.p-main .p-career-bubble-action>span::before{content:"";width:15px;height:15px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 18 18 6M8 6h10v10'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 18 18 6M8 6h10v10'/%3E%3C/svg%3E") center/contain no-repeat}
+body.tyc-approved-home main.p-main .p-career-bubble:is(:hover,:focus-visible) .p-career-bubble-action>span{background:#d9bf8b;transform:translate(1px,-1px)}
+body.tyc-approved-home main.p-main .p-career-bubble:focus-visible{outline-color:#96743c}
+@media(prefers-reduced-motion:reduce){body.tyc-approved-home main.p-main .p-career-bubble-action>span{transition:none}}
