@@ -276,8 +276,7 @@ function volumetricCloud(colors,variant=0){
   const width=Math.max(1,Math.round(rect.width)),height=Math.max(1,Math.round(rect.height)),brandX=Math.round(brand.left-rect.left);
   if(entry.width===width&&entry.height===height&&entry.brandX===brandX)return;
   entry.width=width;entry.height=height;entry.brandX=brandX;
-  const compactBrandRow=entry.header.matches(families.club)?width<=720:width<=560;
-  entry.artH=compactBrandRow?Math.min(height,54):height;
+  entry.artH=height;
   const res=Math.min(window.devicePixelRatio||1,2,3600/width);
   const w=Math.max(1,Math.round(width*res)),h=Math.max(1,Math.round(height*res));
   entry.canvas.width=w;entry.canvas.height=h;
