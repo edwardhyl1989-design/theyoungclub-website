@@ -360,23 +360,13 @@ body.tyc-approved-home .p-editorial-grid .p-vertical-list-arrow:focus-visible{ou
  body.tyc-approved-home .p-editorial-grid :is(#p-news-items,#p-ceu-items).p-dragging-y *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
 }
 </style><style id="apple-header-dev-preview">
-/* Development homepage only: Apple-inspired frosted neutral navigation. */
-html body.tyc-approved-home.tyc-unified-header>header.p-header.tyc-site-header{
- --tyc-sky-ink:#1d1d1f;--tyc-sky-sub:#6e6e73;--tyc-sky-accent:#1d1d1f;--tyc-sky-border:#d9d9dd;
- background:rgba(250,250,252,.94)!important;color:#1d1d1f!important;border-bottom:1px solid #dedee2!important;box-shadow:none!important;backdrop-filter:saturate(160%) blur(20px);
-}
-html body.tyc-approved-home>header.p-header :is(.tyc-panorama-sky,.tyc-wide-sky,.tyc-mini-sky,.tyc-visitor-constellation){display:none!important}
-html body.tyc-approved-home>header.p-header .p-brand-type strong{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;color:#1d1d1f!important;font-weight:650!important;letter-spacing:-.045em}
-html body.tyc-approved-home>header.p-header .p-brand-type small{color:#6e6e73!important;font-weight:500!important}
-html body.tyc-approved-home>header.p-header .p-brand-mark img:first-child{animation:none!important;filter:none!important}
-html body.tyc-approved-home>header.p-header .p-nav.tyc-header-nav{background:transparent!important}
-html body.tyc-approved-home>header.p-header .p-nav.tyc-header-nav>a{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;font-weight:450!important;font-size:12px!important;color:#424245!important;border-bottom:2px solid transparent!important}
-html body.tyc-approved-home>header.p-header .p-nav.tyc-header-nav>a:is(:hover,:focus-visible,[aria-current]){color:#000!important;border-bottom-color:#1d1d1f!important}
-html body.tyc-approved-home>header.p-header .p-account-slot{border-left:0!important}
-html body.tyc-approved-home>header.p-header .p-account-slot .p-account :is([data-login-link],[data-account-trigger]){background:transparent!important;color:#1d1d1f!important;border:0!important;box-shadow:none!important;font-weight:500!important}
-html body.tyc-approved-home>header.p-header .p-account-slot .p-account :is([data-login-link],[data-account-trigger]) svg{color:#424245!important}
-@media(min-width:1251px){html body.tyc-approved-home>header.p-header.tyc-site-header>.p-header-inner{min-height:48px!important;padding-block:3px!important}}
-@media(max-width:720px){html body.tyc-approved-home>header.p-header .p-nav.tyc-header-nav{border-top:1px solid #e5e5e7}}
+/* Apple-inspired typography and controls only; preserve clock sky and stars. */
+html body.tyc-approved-home>header.p-header .p-brand-type strong{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;font-weight:650!important;letter-spacing:-.045em}
+html body.tyc-approved-home>header.p-header .p-brand-type small{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;font-weight:500!important;letter-spacing:.10em}
+html body.tyc-approved-home>header.p-header .p-nav.tyc-header-nav>a{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;font-weight:500!important;letter-spacing:-.015em!important}
+html body.tyc-approved-home>header.p-header .p-account-slot .p-account :is([data-login-link],[data-account-trigger]){font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;background:transparent!important;border:0!important;box-shadow:none!important;font-weight:500!important}
+html body.tyc-approved-home>header.p-header .p-brand-mark{filter:none}
+html body.tyc-approved-home>header.p-header :is(.p-brand,.p-header-inner) :is(img,svg)[alt*="flag" i]{border-radius:3px;box-shadow:none}
 </style>
 </head>
 <body class="tyc-approved-home tyc-unified-header">
