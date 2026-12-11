@@ -672,7 +672,7 @@ main .layout>nav.rail>button[data-tab="challenges"].has-new-challenge::after{con
 #composerFramePanel button{width:auto;margin:0;padding:6px 9px;font-size:11px;border:1px solid #dad7dd;border-radius:7px;color:#332a3a;background:#fff}
 #composerFramePanel small{font-size:11px;line-height:1.45;color:#68606f}
 @media(max-width:640px){#composerFramePanel{padding:9px}#composerFrameCanvas{max-width:280px}}
-</style><style id="tyc-composer-discard-white">#composer #composerDiscard{background:rgba(255,255,255,.72)}#composer .composer-discard-card{box-shadow:0 12px 36px rgba(0,0,0,.15);border:1px solid #e4e1e6}</style><script src="site-unified-header-clock.js?v=20261210-theme-parity-3"></script>
+</style><style id="tyc-composer-discard-white">#composer #composerDiscard{background:rgba(255,255,255,.72)}#composer .composer-discard-card{box-shadow:0 12px 36px rgba(0,0,0,.15);border:1px solid #e4e1e6}</style><script src="site-unified-header-clock.js?v=20261210-shared-nav6"></script>
 <style id="tyc-club-editorial-theme">
 /* Club-only editorial skin: retain all existing interaction and responsive grids. */
 body.club-editorial-theme{background:#f7f5ef;color:#302c33;--club-editorial-paper:#fffdf8;--club-editorial-line:#e5ded0;--club-editorial-gold:#a18145}
@@ -1356,7 +1356,7 @@ main .layout > nav.rail > button.rail-create.tyc-nav-tap{animation:tyc-rail-post
  .club-verified-role .club-verified-mobile-text::after{animation:none!important;opacity:0}
 }
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700&amp;display=swap">
-<link rel="stylesheet" href="site-unified-header.css?v=20261210-theme-parity-3">
+<link rel="stylesheet" href="site-unified-header.css?v=20261210-shared-nav6">
 <style id="club-medium-center-a">
 @media(min-width:721px) and (max-width:1250px){
  body.club-editorial-theme>header.club-top:has(>.club-site-links){
@@ -1529,9 +1529,10 @@ body.club-editorial-theme main .layout:has(>nav.rail>button:is([data-tab="feed"]
 body.club-editorial-theme main .layout:has(>nav.rail>button:is([data-tab="feed"],[data-tab="discussions"],[data-tab="challenges"]).active) .club-editorial-header>:is(.club-intro,.club-winter-scene){display:none!important}
 body.club-editorial-theme main .layout:has(>nav.rail>button:is([data-tab="feed"],[data-tab="discussions"],[data-tab="challenges"]).active) .center>.club-home-featured-pair{display:none!important}
 body.club-editorial-theme main .layout:has(>nav.rail>button:is([data-tab="feed"],[data-tab="discussions"],[data-tab="challenges"]).active) #clubHomeTabs{margin-top:0!important}
-</style><style id="club-search-below-header">body.club-editorial-theme main .center>.club-searchbar{position:relative;inset:auto!important;display:flex;grid-column:auto;grid-row:auto;width:100%;max-width:680px;min-width:0;margin:12px 0 16px;padding:0;z-index:2;transform:none}body.club-editorial-theme main .center>.club-searchbar .club-searchfield{box-sizing:border-box;width:100%;min-height:40px}body.club-editorial-theme main .center>.club-searchbar #search{min-width:0;width:100%}@media(max-width:720px){body.club-editorial-theme main .center>.club-searchbar{margin:8px 0 12px;max-width:none}}</style><link rel="stylesheet" href="site-header-geometry.css?v=20261210-shared-nav5">
+</style><style id="club-search-below-header">body.club-editorial-theme main .center>.club-searchbar{position:relative;inset:auto!important;display:flex;grid-column:auto;grid-row:auto;width:100%;max-width:680px;min-width:0;margin:12px 0 16px;padding:0;z-index:2;transform:none}body.club-editorial-theme main .center>.club-searchbar .club-searchfield{box-sizing:border-box;width:100%;min-height:40px}body.club-editorial-theme main .center>.club-searchbar #search{min-width:0;width:100%}@media(max-width:720px){body.club-editorial-theme main .center>.club-searchbar{margin:8px 0 12px;max-width:none}}</style><link rel="stylesheet" href="site-header-geometry.css?v=20261210-shared-nav6">
 <link rel="stylesheet" href="the-club-artistic-neutral.css?v=20261210-theme-parity-3">
-<style id="club-signature-active-nav">
+<style id="club-signature-active-nav">@media(min-width:721px){
+
 /* Club signature: a fine champagne frame; no change to navigation geometry. */
 html body.club-editorial-theme>header.club-top>.club-site-links>a[aria-current="page"]{
  --club-nav-gold:#efce90;--club-nav-edge:rgba(238,204,143,.63);--club-nav-fill:rgba(238,204,143,.10);--club-nav-halo:rgba(237,194,113,.20);--club-nav-halo-peak:rgba(255,210,125,.43);--club-nav-inner-light:rgba(255,220,153,.19);--club-nav-edge-peak:rgba(255,222,159,.93);
@@ -1559,7 +1560,8 @@ html body.club-editorial-theme>header.club-top>.club-site-links>a[aria-current="
  html body.club-editorial-theme>header.club-top>.club-site-links>a[aria-current="page"]::after{left:12px;right:auto;width:48px}
 }
 @media(prefers-reduced-motion:reduce){html body.club-editorial-theme>header.club-top>.club-site-links>a[aria-current="page"]::after,html body.club-editorial-theme>header.club-top>.club-site-links>a[aria-current="page"]::before{animation:none}}
-</style>
+
+}</style>
 <style id="club-signature-wordmark">
 /* Approved Modern Luxury title: text-only wordmark and champagne rule. */
 body.club-editorial-theme .club-editorial-header .club-intro .club-signature-wordmark{border:0!important;padding:0!important;min-width:0}
@@ -1788,4 +1790,4 @@ refresh();window.addEventListener('pageshow',refresh);document.addEventListener(
  },true);
  reduced.addEventListener?.('change',()=>{if(reduced.matches)for(const b of rail.querySelectorAll('.tyc-nav-tap')){clearTimeout(timers.get(b));b.classList.remove('tyc-nav-tap');timers.delete(b);}});
 })();
-</script><script id="club-mobile-active-parity">(()=>{const nav=document.querySelector('header.club-top nav.club-site-links');if(!nav)return;const mq=matchMedia('(max-width:720px)');const props=['color','-webkit-text-fill-color','border','border-bottom','border-radius','box-shadow','background','outline','text-shadow'];function sync(){const a=nav.querySelector('[aria-current="page"]');if(!a)return;if(!mq.matches){props.forEach(p=>a.style.removeProperty(p));return}const accent=getComputedStyle(document.documentElement).getPropertyValue('--tyc-sky-accent').trim()||'#e8c77c';const values=[accent,accent,'0','2px solid '+accent,'0','none','transparent','none','none'];props.forEach((p,i)=>a.style.setProperty(p,values[i],'important'))}sync();mq.addEventListener('change',sync);new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-tyc-home-sky']});window.addEventListener('pageshow',sync)})();</script><style>@media(max-width:720px){html body.club-editorial-theme header.club-top nav.club-site-links>a[aria-current="page"]::before,html body.club-editorial-theme header.club-top nav.club-site-links>a[aria-current="page"]::after{content:none!important;display:none!important}}</style></body></html>
+</script><style>@media(max-width:720px){html body.club-editorial-theme header.club-top nav.club-site-links>a[aria-current="page"]::before,html body.club-editorial-theme header.club-top nav.club-site-links>a[aria-current="page"]::after{content:none!important;display:none!important}}</style></body></html>
