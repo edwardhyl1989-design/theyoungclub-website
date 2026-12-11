@@ -92,3 +92,22 @@ html:root body:is(.tyc-unified-header,.club-editorial-theme,body) header:is(.p-h
 color:#ffe2a0!important;border-bottom-color:#d7b66d!important;text-shadow:0 0 5px #d7b66d80!important;
 }
 }
+
+/* Compact desktop masthead: keep mobile and wide desktop unchanged. */
+@media (min-width:1000px) and (max-width:1250px){
+html body.tyc-unified-header>header.p-header.tyc-site-header>.p-header-inner{
+grid-template-columns:260px minmax(0,1fr) 66px!important;grid-template-rows:76px!important;min-height:76px!important;padding:0 12px!important;column-gap:8px!important;
+}
+html body.tyc-unified-header>header.p-header .p-header-inner>.p-nav.tyc-header-nav{
+grid-column:2!important;grid-row:1!important;gap:clamp(8px,1vw,13px)!important;justify-content:safe center!important;overflow-x:auto!important;overflow-y:hidden!important;
+}
+html body.tyc-unified-header>header.p-header .p-header-inner>.p-account-slot{
+grid-column:3!important;grid-row:1!important;width:auto!important;min-width:0!important;padding:0!important;border:0!important;display:flex!important;gap:3px!important;
+}
+html body.tyc-unified-header>header.p-header .p-account-slot>.p-account{width:auto!important;min-width:0!important}
+html body.tyc-unified-header>header.p-header .p-account-slot .p-account :is([data-login-link],[data-account-trigger]){
+box-sizing:border-box!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;padding:0!important;display:inline-flex!important;justify-content:center!important;align-items:center!important;border:1px solid currentColor!important;border-radius:50%!important;position:relative!important;
+}
+html body.tyc-unified-header>header.p-header .p-account-slot .p-account :is([data-login-link],[data-account-trigger])>span:not([aria-hidden="true"]){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+html body.tyc-unified-header>header.p-header .p-account-slot .p-account [data-account-trigger]>span[aria-hidden="true"]{display:none!important}
+}
