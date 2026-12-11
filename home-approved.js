@@ -374,7 +374,7 @@ if(valid){
  function clubChallengeCover(p){const key=p.challenge_cover||p.challenge_activity||'';if(clubPresetKeys.some(k=>'preset-'+k===key))return 'challenge-covers/'+key+'.webp';if(key==='workout')return 'challenge-workout.webp?v=2';const n=clubStockCovers[key];return n?'https://images.pexels.com/photos/'+n+'/pexels-photo-'+n+'.jpeg?auto=compress&cs=tinysrgb&w=400':''}
  function clubTextPreview(thumb,p){thumb.replaceChildren(E('span','p-club-preview-text',S(p.body,S(p.title,'Club post')).slice(0,120)))}
  function clubCard(p,type,count,profile){
-  const a=E('a','p-club-preview-card');a.href='the-club.html#'+(type==='challenges'?'challenges':'feed')+'/post/'+encodeURIComponent(p.id);
+  const a=E('a','p-club-preview-card');a.dataset.homePostId=String(p.id);a.href='the-club.html#'+(type==='challenges'?'challenges':'feed')+'/post/'+encodeURIComponent(p.id);
   const thumb=E('div','p-club-preview-thumb'),paths=Array.isArray(p.media)?p.media.filter(x=>typeof x==='string'&&clubMediaPath.test(x)):[];
   const path=type==='challenges'?paths.find(x=>clubImagePath.test(x)):paths[0];
   const src=path?clubMediaURL(path):type==='challenges'?clubChallengeCover(p):'';
@@ -419,7 +419,8 @@ if(valid){
   const buttons=[...document.querySelectorAll('[data-home-rail="'+id+'"]')];
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const pause=E('button','p-club-rail-pause');pause.type='button';pause.hidden=true;
-  head.insertBefore(pause,head.querySelector('a'));
+  // The heading itself can now contain a link; only insert before a direct child.
+  head.insertBefore(pause,head.querySelector(':scope > a') || null);
   let rows=[],span=0,step=0,hover=false,visible=true,manualPause=false,press=null,restUntil=0,frame=0,lastTime=0,carry=0,tween=null,lastWrite=null;
   function paintPause(){const stopped=manualPause||motion.matches;pause.textContent=stopped?'▷':'Ⅱ';pause.title=stopped?'Resume automatic scrolling':'Pause automatic scrolling';pause.setAttribute('aria-label',pause.title);pause.setAttribute('aria-pressed',String(stopped));pause.disabled=motion.matches;}
   paintPause();
@@ -513,10 +514,13 @@ if(valid){
   const motionChanged=()=>{tween=null;paintPause();lastTime=0;requestTick();};if(motion.addEventListener)motion.addEventListener('change',motionChanged);else motion.addListener(motionChanged);
   return {set};
  }
- const clubRailUpdates={featured:clubRailControls('featured'),challenges:clubRailControls('challenges')};
+ // A carousel-control failure must never prevent the other homepage data requests.
+ function initClubRail(id){try{return clubRailControls(id)}catch(error){console.warn('Homepage carousel controls unavailable:',id,error);const track=$('p-club-'+id+'-track');return {set(rows,empty){track?.replaceChildren(...(rows.length?rows:[E('p','p-status',empty)]))}}}}
+ const clubRailUpdates={featured:initClubRail('featured'),challenges:initClubRail('challenges')};
  function clubRail(id,rows,empty){clubRailUpdates[id]?.set(rows,empty)}
+ let featuredVersion=0;
  async function loadClubFeatured(){
-  const rows=[],seen=new Set();let failed=false;
+  const version=++featuredVersion,rows=[],seen=new Set();let failed=false;
   try{const {data,error}=await db.rpc('club_daily_featured_for_site',{p_site:siteLocale});if(error)throw error;for(const r of data||[]){if(!r.post?.id||(r.post.site_language||'en')!==siteLocale||!clubIsFeed(r.post)||seen.has(r.post.id))continue;seen.add(r.post.id);rows.push({post:r.post,count:Number(r.daily_likes)||0});if(rows.length===6)break}}catch{failed=true}
   if(rows.length<6){try{
    const {data,error}=await db.from('club_posts').select('id,author_id,title,body,kind,category,media,media_framing,created_at').eq('site_language',siteLocale).in('kind',['Photo','Video','Journal']).not('category','in','("Ask a PTA","Opinions","Work","Learning","Tips","Career & Education","Useful Resources")').order('created_at',{ascending:false}).order('id',{ascending:false}).limit(12);
@@ -524,12 +528,22 @@ if(valid){
    for(const p of data||[]){if(!clubIsFeed(p)||seen.has(p.id))continue;seen.add(p.id);rows.push({post:p,count:NaN});if(rows.length===6)break}
    failed=false;
   }catch{failed=true}}
+  if(version!==featuredVersion)return;
+  // Render the cards immediately; profile and like metadata must not block titles.
+  clubRail('featured',rows.map(r=>clubCard(r.post,'featured',r.count)),failed?'Featured posts are temporarily unavailable.':'No Feed posts yet.');
+  if(!rows.length)return;
   const authors=new Map(),authorIds=[...new Set(rows.map(r=>r.post.author_id).filter(Boolean))];
+  const cards=()=>[...($('p-club-featured-track')?.querySelectorAll('[data-home-post-id]')||[])];
   await Promise.allSettled([
-   (async()=>{if(!authorIds.length)return;const {data,error}=await db.from('club_profiles').select('user_id,nickname,avatar').in('user_id',authorIds);if(!error)for(const profile of data||[])authors.set(profile.user_id,profile)})(),
-   ...rows.map(async r=>{const {count,error}=await db.from('club_likes').select('post_id',{count:'exact',head:true}).eq('post_id',r.post.id);if(!error&&Number.isFinite(count))r.count=count})
+   (async()=>{if(!authorIds.length)return;const {data,error}=await db.from('club_profiles').select('user_id,nickname,avatar').in('user_id',authorIds);if(error||version!==featuredVersion)return;
+    for(const profile of data||[])authors.set(profile.user_id,profile);
+    const byId=new Map(rows.map(r=>[String(r.post.id),authors.get(r.post.author_id)]));
+    for(const card of cards()){const profile=byId.get(card.dataset.homePostId);if(!profile)continue;const name=card.querySelector('.p-club-preview-name'),avatar=card.querySelector('.p-club-preview-avatar');if(name){name.textContent=S(profile.nickname,'Club member');name.title=name.textContent}if(avatar&&typeof profile.avatar==='string'&&clubMediaPath.test(profile.avatar)&&clubImagePath.test(profile.avatar))avatar.src=clubMediaURL(profile.avatar)}
+   })(),
+   (async()=>{const ids=rows.map(r=>r.post.id),counts=new Map();for(let offset=0;;offset+=500){const {data,error}=await db.from('club_likes').select('post_id').in('post_id',ids).order('post_id',{ascending:true}).order('user_id',{ascending:true}).range(offset,offset+499);if(error||version!==featuredVersion)return;for(const row of data||[])counts.set(String(row.post_id),(counts.get(String(row.post_id))||0)+1);if(!data||data.length<500)break}
+    for(const card of cards()){const count=counts.get(card.dataset.homePostId)||0,meta=card.querySelector('.p-club-preview-meta');if(!meta)continue;let heart=meta.querySelector('.p-club-preview-likes');if(!heart){heart=E('span','p-club-preview-likes');meta.append(heart)}heart.textContent='♡ '+count;heart.setAttribute('aria-label',count+' likes')}
+   })()
   ]);
-  clubRail('featured',rows.map(r=>clubCard(r.post,'featured',r.count,authors.get(r.post.author_id))),failed?'Featured posts are temporarily unavailable.':'No Feed posts yet.');
  }
  async function loadClubChallenges(){try{
   const now=Date.now(),cutoff=new Date(now-365*86400000).toISOString(),posts=[];
@@ -562,7 +576,7 @@ if(valid){
    else{setMember('BECOME A VERIFIED MEMBER','Apply as a licensed PTA or PTA student. One membership, two communities.','Get verified','community-en.html#verifyArea')}
   }catch{if(v===memberVersion&&box)box.hidden=false}
  }
- Promise.allSettled([siteLocale==='ko'?loadBlog().catch(()=>note('p-blog-items','Live posts unavailable. View the blog.')):Promise.resolve(),loadCommunity().catch(()=>note('p-community-items','Live previews unavailable. Open the community.')),loadMovement(),loadNews().catch(()=>{}),refreshStats(),loadJobs(),loadShop(),loadClubPreviews(),membership()]);db.auth.onAuthStateChange((event)=>{if(event==='INITIAL_SESSION')return;setTimeout(()=>{void membership();void loadShop();void loadClubPreviews();void loadCommunity();void loadMovement()},0);});setInterval(()=>{if(!document.hidden)void refreshStats()},60000);
+ Promise.allSettled([siteLocale==='ko'?loadBlog().catch(()=>note('p-blog-items','Live posts unavailable. View the blog.')):Promise.resolve(),loadCommunity().catch(()=>note('p-community-items','Live previews unavailable. Open the community.')),loadMovement(),loadNews().catch(()=>{$('p-news-items')?.replaceChildren(E('p','p-status','Live news unavailable. Open PTA NEWS to retry.'))}),refreshStats(),loadJobs(),loadShop(),loadClubPreviews(),membership()]);let lastHomeUser=null;db.auth.onAuthStateChange((event,session)=>{const next=session?.user?.id||null;if(event==='INITIAL_SESSION'){lastHomeUser=next;return}if(event==='SIGNED_IN'&&next===lastHomeUser)return;lastHomeUser=next;setTimeout(()=>{void membership();void loadShop();void loadClubPreviews();void loadCommunity();void loadMovement()},0);});setInterval(()=>{if(!document.hidden)void refreshStats()},60000);
 }else{for(const id of ['featured-track','challenges-track','discussions-list'])$('p-club-'+id)?.replaceChildren(E('p','p-status','Live content unavailable. Open THE CLUB.'));note('p-blog-items','Live content is unavailable. Open the blog to explore.');$('p-jobs-items')?.replaceChildren(E('p','p-status','Live openings unavailable. View JOBS.'));}
  // Give the header sprout the same live dialogue without recording another visit.
  // The visitor constellation is now in the HOME header.
