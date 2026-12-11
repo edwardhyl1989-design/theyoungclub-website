@@ -148,3 +148,32 @@ body.blog-theme .blog-theme-brand-type strong{font-size:18px;color:inherit}body.
 body.blog-theme .post-editorial-heading{padding:22px 14px 14px}body.blog-theme .article-body{padding:18px 15px;font-size:16px;line-height:1.93}body.blog-theme .related-articles,body.blog-theme .commentarea{padding:14px}
 body.blog-theme #blog-editor-dialog{width:calc(100% - 14px)}body.blog-theme #blog-editor-dialog .blog-editor-top,body.blog-theme .blog-editor-form,body.blog-theme .blog-editor-existing{padding:13px}body.blog-theme .blog-editor-fields .blog-editor-rich{min-height:300px}
 }
+
+/* HOME platinum palette — shared by list, reader, Q&A and editor at every viewport. */
+body.blog-theme.tyc-approved-home{--bg:#fff;--card:#fff;--line:#e1e3e6;--ink:#1d1d1f;--gold:#856526;--green:#315d4d;--muted:#62676d;--journal-line:#e1e3e6;--blog-platinum:#f5f5f7;--blog-hover:#e9edef;--blog-danger:#a33d40;background:#fff!important;color:var(--ink)}
+body.blog-theme :is(.journal-intro,.post-editorial-heading,.qna-hero){background:var(--blog-platinum)!important;border-color:var(--line)!important;box-shadow:none}
+body.blog-theme .journal-headline em{color:var(--gold)}
+body.blog-theme :is(.journal-feature,.journal-filterbar,.journal-card-frame,.journal-card,.journal-side-panel,.journal-inline-qna,.journal-search-discovery,.article-body,.post-helpful-section,.related-articles,.commentarea,.qna-directory,.qna-contribute){background:var(--card)!important;border-color:var(--line)!important}
+body.blog-theme :is(.journal-side-notice,.journal-footer-strip,.journal-feature-picture,.journal-card-media){background:var(--blog-platinum)!important}
+body.blog-theme :is(.journal-feature-picture img,.journal-card-media img){background:var(--blog-platinum)!important}
+body.blog-theme :is(.journal-category,.journal-admin-manage,.journal-card-manage,.journal-load-more,.post-action,.post-helpful-button,.blog-editor-close){background:#fff!important;border-color:#c9cdd1!important;color:var(--ink)!important}
+body.blog-theme :is(.journal-theme-button:not(.outline),.journal-feature-copy .journal-read,.journal-admin-write,.blog-editor-top-save,.blog-editor-publish,.tyc-comment-submit,.blog-qna-editor button[type=submit],.blog-qna-admin button){background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important;border-radius:999px}
+body.blog-theme :is(.journal-category.active,.post-helpful-button.is-helpful,.blog-editor-tools button[aria-pressed=true],.blog-qna-rich-tools button[aria-pressed=true],.tyc-blog-reaction-tabs button[aria-selected=true]){background:var(--green)!important;color:#fff!important;border-color:var(--green)!important}
+body.blog-theme :is(.journal-theme-button.outline,.journal-admin-manage,.journal-load-more){background:#fff!important;color:var(--ink)!important;border-color:#c9cdd1!important;border-radius:999px}
+body.blog-theme :is(.journal-card-bottom,.blog-qna-row,.tyc-comment,.tyc-replies,.post-toolbar){border-color:var(--line)!important}
+body.blog-theme :is(.journal-feature-stamp,.journal-overline,.journal-card-meta,.journal-counter,.post-editorial-kicker,.post-editorial-category,.related-entry-category,.blog-qna-eyebrow){color:var(--gold)}
+body.blog-theme .journal-feature-stamp{background:var(--green)!important;color:#fff!important}
+body.blog-theme :is(.journal-search-wrap,.blog-editor-fields,.blog-qna-editor,.tyc-comment-form,.qna-contribute) :is(input:not([type=color]):not([type=checkbox]):not([type=radio]),textarea,select){background:#fff!important;border-color:#c9cdd1!important;color:var(--ink)!important}
+body.blog-theme :is(.journal-search-wrap,.blog-editor-fields,.blog-qna-editor,.tyc-comment-form,.qna-contribute) :is(input,textarea,select):focus-visible{outline:2px solid var(--green);outline-offset:2px}
+body.blog-theme #blog-editor-dialog{background:#fff!important;border-color:var(--line)!important}
+body.blog-theme #blog-editor-dialog :is(.blog-editor-top,.blog-editor-tools,.blog-editor-featured-option,.blog-editor-cover-drop,.blog-editor-existing){background:var(--blog-platinum)!important;border-color:var(--line)!important}
+body.blog-theme :is(.blog-editor-entry,.blog-editor-preview,.blog-editor-rich,.blog-qna-rich-editor,.blog-qna-editor){background:#fff!important;border-color:var(--line)!important}
+body.blog-theme :is(.blog-editor-tools,.blog-qna-rich-tools,.blog-editor-actions,.blog-editor-entry,.blog-qna-manage) button:not(.blog-editor-publish):not(.blog-editor-delete):not(.danger):not([aria-pressed=true]){background:#fff!important;color:var(--ink)!important;border-color:#c9cdd1!important}
+body.blog-theme :is(.blog-editor-delete,.blog-qna-manage button.danger){background:#fff!important;color:var(--blog-danger)!important;border-color:#e5bfc0!important}
+body.blog-theme :is(.blog-qna-rich-tools,.tyc-blog-reaction-top,.tyc-inline-reply){background:var(--blog-platinum)!important;border-color:var(--line)!important}
+body.blog-theme :is(.tyc-blog-reaction-panel,.tyc-blog-reaction-button,.tyc-blog-reaction-close,.tyc-blog-reaction-tabs button:not([aria-selected=true])){background:#fff!important;border-color:var(--line)!important;color:var(--ink)!important}
+body.blog-theme :is(.tyc-blog-emoji-grid button,.tyc-blog-emoji-items button):hover{background:var(--blog-platinum)!important}
+body.blog-theme :is(.journal-theme-button:not(.outline),.journal-admin-write,.blog-editor-top-save,.blog-editor-publish,.tyc-comment-submit):hover:not(:disabled){background:var(--green)!important;border-color:var(--green)!important}
+body.blog-theme :is(.journal-category:not(.active),.journal-load-more,.post-action,.blog-editor-close):hover{background:var(--blog-hover)!important}
+body.blog-theme :is(.article-body,.blog-editor-rich,.blog-qna-rich-editor,.blog-qna-answer) blockquote{background:var(--blog-platinum);border-color:var(--gold)}
+body.blog-theme #blog-editor-dialog::backdrop{background:#19252b88}
