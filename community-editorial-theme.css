@@ -634,5 +634,5 @@ body.community-editorial .edit-topic-discard-dialog .topic-discard-keep{display:
 /* White page canvas, preserving the existing community accents and header. */
 body.tyc-approved-home.community-editorial{--cream:#fff;--white:#fff;--c-paper:#fff;--c-bg:#fff;--line:#e7eaec;--c-line:#e7eaec;background:#fff!important}
 body.community-editorial>footer{background:#fff}
-body.community-editorial .community-modern-hero{background:linear-gradient(115deg,#fff,#f5f5f7);border-color:#e7eaec}
+
 body.community-editorial .community-discussions .topic-list .community-board-head{background:#f5f5f7;border-bottom-color:#e7eaec}
