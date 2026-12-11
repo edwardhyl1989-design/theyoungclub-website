@@ -425,3 +425,6 @@ function volumetricCloud(colors,variant=0){
 })();
 
 }
+
+/* Reveal the current page in the horizontal mobile navigation without moving the document. */
+(()=>{const mq=matchMedia('(max-width:760px)');function reveal(){if(!mq.matches)return;for(const nav of document.querySelectorAll('header nav.tyc-header-nav')){const a=nav.querySelector('a[aria-current="page"]');if(!a||nav.scrollWidth<=nav.clientWidth)continue;const n=nav.getBoundingClientRect(),b=a.getBoundingClientRect();if(b.left<n.left+12||b.right>n.right-12)nav.scrollLeft+=b.left-n.left-(n.width-b.width)/2;}}function start(){requestAnimationFrame(()=>requestAnimationFrame(reveal));document.fonts?.ready.then(reveal);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();window.addEventListener('pageshow',start);mq.addEventListener('change',start);})();
