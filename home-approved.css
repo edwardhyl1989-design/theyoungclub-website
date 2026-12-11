@@ -501,3 +501,11 @@ body.tyc-approved-home .p-stats .p-stat-breakdown::before{content:"";position:ab
  body.tyc-approved-home .p-stats .p-stat-breakdown{padding-left:20px}
  body.tyc-approved-home .p-stats .p-stat-breakdown::before{width:9px;top:7px;bottom:7px}
 }
+
+/* Silver Sage — development-only homepage palette preview. */
+body.tyc-approved-home{--p-bg:#E9EEEA;--p-white:#FCFDFB;--p-line:#CFDAD2;--p-ink:#192C27;--p-gold:#617B6A;--p-green:#617B6A}
+body.tyc-approved-home>main.p-main,body.tyc-approved-home>.home-footer{background:#E9EEEA!important}
+body.tyc-approved-home main.p-main .p-panel,body.tyc-approved-home main.p-main .p-stats,body.tyc-approved-home main.p-main .p-shortcuts>a{background:#FCFDFB!important;border-color:#CFDAD2!important}
+body.tyc-approved-home main.p-main .p-hero{background:linear-gradient(110deg,#F3F6F2,#DDE7DF)!important}
+body.tyc-approved-home main.p-main :is(.p-short-icon,.p-stat-icon,.p-row-icon){background:#E3EBE4;color:#617B6A}
+body.tyc-approved-home main.p-main .p-primary{background:#425F50}
