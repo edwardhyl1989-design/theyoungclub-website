@@ -62,7 +62,7 @@ html body.tyc-unified-header>header.p-header .tyc-home-brand-group>#tyc-site-fla
  html body.club-editorial-theme>header.club-top:has(>.club-site-links)>.club-site-links,
  html body.tyc-unified-header>header.p-header .p-header-inner>.p-nav.tyc-header-nav,
  html body>header.shop-header .shop-header-inner>.shop-primary-nav{
- background:linear-gradient(110deg,var(--tyc-sky-a,#fffefa),var(--tyc-sky-b,#f9f7ef),var(--tyc-sky-a,#fffefa))!important;color:var(--tyc-sky-ink,#182820)!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ background:transparent!important;color:var(--tyc-sky-ink,#182820)!important;border:0!important;border-radius:0!important;box-shadow:none!important;
  width:calc(100% + 28px)!important;margin-inline:-14px!important;padding-inline:14px!important;box-sizing:border-box!important;
  justify-content:flex-start!important;scroll-padding-inline:14px;overscroll-behavior-x:contain;
  }
@@ -82,7 +82,7 @@ html body.tyc-unified-header>header.p-header .tyc-home-brand-group>#tyc-site-fla
 /* Mobile navigation final override, including legacy theme selectors. */
 @media screen and (max-width:720px){
 html:root body:is(.tyc-unified-header,.club-editorial-theme,body) header:is(.p-header,.club-top,.shop-header) :is(nav.p-nav,nav.club-site-links,nav.shop-primary-nav):not(#tyc-unused-nav){
-background:linear-gradient(110deg,var(--tyc-sky-a,#fffefa),var(--tyc-sky-b,#f9f7ef),var(--tyc-sky-a,#fffefa))!important;color:var(--tyc-sky-ink,#182820)!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+background:transparent!important;color:var(--tyc-sky-ink,#182820)!important;border:0!important;border-radius:0!important;box-shadow:none!important;
 width:calc(100% + 28px)!important;max-width:none!important;margin-inline:-14px!important;padding-inline:14px!important;overflow-x:auto!important;justify-content:flex-start!important;
 }
 html:root body:is(.tyc-unified-header,.club-editorial-theme,body) header:is(.p-header,.club-top,.shop-header) :is(nav.p-nav,nav.club-site-links,nav.shop-primary-nav):not(#tyc-unused-nav)>a{
