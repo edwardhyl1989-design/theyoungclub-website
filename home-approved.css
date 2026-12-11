@@ -578,3 +578,24 @@ body.tyc-approved-home main.p-main .p-career-bubble-action{color:#315D4D}
 @media(min-width:851px){body.tyc-approved-home main.p-main .p-hero-photo{inset:0 0 0 52%}body.tyc-approved-home main.p-main .p-hero-photo::after{content:"";position:absolute;inset:0 auto 0 0;width:30px;background:linear-gradient(90deg,#F5F5F7,transparent);pointer-events:none}}
 @media(max-width:850px){body.tyc-approved-home main.p-main .p-hero{height:auto}body.tyc-approved-home main.p-main .p-hero h1{font-size:clamp(30px,6vw,46px)}}
 @media(max-width:560px){body.tyc-approved-home main.p-main .p-hero h1{font-size:clamp(26px,7.5vw,38px)}body.tyc-approved-home main.p-main .p-hero .p-primary{min-width:0}}
+
+/* Modern career-focused hero, scoped to homepage. */
+body.tyc-approved-home main.p-main .p-hero{background:#F5F5F7!important;overflow:hidden}
+body.tyc-approved-home main.p-main .p-hero .p-eyebrow{color:#62676D;letter-spacing:.08em}
+body.tyc-approved-home main.p-main .p-hero h1{font-weight:700;letter-spacing:-.05em}
+body.tyc-approved-home main.p-main .p-hero h1 em{color:#315D4D}
+body.tyc-approved-home main.p-main .p-hero .p-actions{gap:12px;flex-wrap:wrap}
+body.tyc-approved-home main.p-main .p-hero .p-primary,body.tyc-approved-home main.p-main .p-hero .p-story{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:10px 20px;border-radius:999px;font-size:13px;text-decoration:none;transition:background .2s,color .2s}
+body.tyc-approved-home main.p-main .p-hero .p-primary{background:#1D1D1F;color:white}
+body.tyc-approved-home main.p-main .p-hero .p-primary:hover{background:#315D4D}
+body.tyc-approved-home main.p-main .p-hero .p-story{border:1px solid #C9CDD1;background:#fff;color:#1D1D1F!important}
+body.tyc-approved-home main.p-main .p-hero-photo{border-radius:14px;isolation:isolate}
+body.tyc-approved-home main.p-main .p-hero-photo img{object-position:58% center;filter:saturate(.88) contrast(1.025)}
+body.tyc-approved-home main.p-main .p-hero-photo::after{display:none}
+body.tyc-approved-home main.p-main .p-career-bubble{display:flex;flex-direction:column;gap:4px;top:auto;bottom:16px;right:16px;left:auto;padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.93);backdrop-filter:blur(18px);box-shadow:0 4px 24px #0002;text-decoration:none;min-width:150px}
+body.tyc-approved-home main.p-main .p-career-bubble::before,body.tyc-approved-home main.p-main .p-career-bubble::after{display:none}
+body.tyc-approved-home main.p-main .p-career-bubble-question{font-size:11px;color:#62676D}
+body.tyc-approved-home main.p-main .p-career-bubble-action{display:flex;align-items:center;justify-content:space-between;gap:18px;font-size:16px;font-weight:650;color:#1D1D1F}
+body.tyc-approved-home main.p-main .p-career-bubble-action>span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#315D4D;color:#fff}
+@media(min-width:851px){body.tyc-approved-home main.p-main .p-hero-photo{inset:10px 10px 10px 52%}}
+@media(max-width:850px){body.tyc-approved-home main.p-main .p-hero-photo{margin:0 10px 10px;aspect-ratio:2.3;min-height:150px}body.tyc-approved-home main.p-main .p-career-bubble{bottom:10px;right:10px;padding:8px 12px}}
