@@ -628,3 +628,6 @@ body.tyc-approved-home main.p-main .p-career-bubble-action>span::before{content:
 body.tyc-approved-home main.p-main .p-career-bubble:is(:hover,:focus-visible) .p-career-bubble-action>span{background:#dcdfe2;transform:translate(1px,-1px)}
 body.tyc-approved-home main.p-main .p-career-bubble:focus-visible{outline-color:#73777d}
 @media(prefers-reduced-motion:reduce){body.tyc-approved-home main.p-main .p-career-bubble-action>span{transition:none}}
+
+/* Center the arrow independently of inherited line-height and alignment. */
+body.tyc-approved-home main.p-main .p-career-bubble-action>span::before{position:absolute!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;margin:0!important;transform:translate(-50%,-50%)!important;display:block!important;}
