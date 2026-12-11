@@ -23,7 +23,7 @@
 <script defer src="site-visits-v13.js?v=star-pulse-fix-20261127"></script>
 <script defer src="header-account.js?v=movement-community-20261205"></script>
 <script defer src="shop-launch-gate.js?v=launch2028-1"></script>
-<script defer src="pta-salary.js?v=distribution-dashboard-20261210"></script>
+<script defer src="pta-salary.js?v=member-copy-20261210"></script>
 <style>
 /* Compact contribution panel only; retain mobile touch targets. */
 .pta-salary-page .pay-register-panel {padding-block:14px;}
@@ -48,7 +48,7 @@
 </section>
 <section class="pay-panel pay-register-panel" aria-labelledby="pay-register-heading">
   <div class="pay-panel-head"><div><h2 id="pay-register-heading">Share your pay</h2></div><span class="pay-privacy">♧ &nbsp; Only pay statistics are shared</span></div>
-  <p class="pay-note">Verified PTAs: report pre-tax base pay in USD (up to 4 reports; administrators unlimited). Only you and authorized admins can see individual reports.</p>
+  <p class="pay-note">Enter your base pay before taxes (USD).</p>
   <form id="pay-form">
     <fieldset id="pay-fieldset" disabled>
       <div class="pay-form-grid">
@@ -68,7 +68,7 @@
         <label class="pay-gas" id="pay-gas-row" hidden><input id="pay-gas" type="checkbox"> Gas / mileage reimbursement</label>
       </div>
     </fieldset>
-    <p id="pay-limit-status" class="pay-note pay-small" aria-live="polite" hidden></p><p class="pay-note pay-small">Home Health: choose hourly or per visit for any employment type. Exclude mileage. Each registration creates a separate report.</p>
+    <p id="pay-limit-status" class="pay-note pay-small" aria-live="polite" hidden></p><p class="pay-note pay-small">Home Health: hourly or per visit, excluding mileage.</p>
     <p id="pay-access" class="pay-feedback" role="status">Checking member access…</p>
     <a id="pay-access-link" class="pay-inline-link" href="auth.html?next=pta-salary.html" hidden>Log in</a>
     <p id="pay-result" class="pay-feedback" role="status" aria-live="polite" hidden></p>
@@ -76,7 +76,7 @@
 </section>
 <section class="pay-panel pay-map-panel" aria-labelledby="pay-map-heading">
   <div class="pay-panel-head"><div><span class="pta-salary-kicker">COMMUNITY PAY MAP</span><h2 id="pay-map-heading">Average pay by state</h2></div><span class="pay-count" id="pay-map-total" aria-live="polite" style="display:none!important"></span></div>
-  <p class="pay-note">Real rates reported by our members. Choose a setting, employment type and experience to compare averages across U.S. states.</p>
+  <p class="pay-note">Compare member-reported pay by state using the filters below.</p>
   <div class="pay-map-layout">
     <aside class="pay-map-side" aria-label="Choose a setting and explore a state">
       <span class="pay-map-side-label">SETTING</span>
@@ -124,11 +124,11 @@
       <p class="pay-map-message" id="pay-map-message" role="status">Checking member access…</p>
     </div>
   </div>
-  <p class="pay-note pay-small">ALL includes all selected dollar rates, including Home Health per-visit rates. Mixed rates are not an hourly wage. Home Health Full-time shows hourly rates; Per Visit shows visit-based rates regardless of employment. Other settings are hourly. Unknown experience is included only in All experience. Report counts indicate sample size. Member-reported rates are not national wage estimates.</p>
+  <p class="pay-note pay-small">ALL may mix hourly and per-visit rates. For Home Health, Full-time shows hourly pay and Per Visit shows visit rates. Other settings are hourly. Unknown experience appears only under All. Counts show sample size. These are member reports, not national wage estimates.</p>
 </section>
 <section class="pay-panel pay-distribution-panel" aria-labelledby="pay-distribution-heading">
   <div class="pay-panel-head"><div><span class="pta-salary-kicker">YOUR PLACE IN THE CLUB</span><h2 id="pay-distribution-heading">Pay Distribution</h2></div></div>
-  <p class="pay-note">See how your pay ranks among club reports in the same practice setting, nationwide. Your personal markers are visible only to you.</p>
+  <p class="pay-note">Compare your pay with members nationwide in the same setting. Your personal markers are private.</p>
   <div class="pay-distribution-layout">
     <div class="pay-distribution-sidebar">
       <span class="pay-map-side-label">PRACTICE SETTING</span>
@@ -143,7 +143,7 @@
 </section>
 <section class="pay-panel" aria-labelledby="pay-compare-heading">
   <div class="pay-panel-head"><div><span class="pta-salary-kicker">PRIVATE · YOUR REPORTS</span><h2 id="pay-compare-heading">My Pay Reports</h2></div><span id="pay-count" class="pay-count" aria-live="polite" style="display:none!important"></span></div>
-  <p class="pay-note">Your personal pay history. Individual reports are private to you and authorized administrators for moderation. Select Edit to update a report or Delete to remove it.</p>
+  <p class="pay-note">View, edit or delete your own pay reports.</p>
   <div id="pay-comparison" hidden>
     <div class="pay-filters" style="display:none">
       <label for="filter-state">State<select id="filter-state"><option value="">All states</option><option value="AL">Alabama (AL)</option><option value="AK">Alaska (AK)</option><option value="AZ">Arizona (AZ)</option><option value="AR">Arkansas (AR)</option><option value="CA">California (CA)</option><option value="CO">Colorado (CO)</option><option value="CT">Connecticut (CT)</option><option value="DE">Delaware (DE)</option><option value="DC">District of Columbia (DC)</option><option value="FL">Florida (FL)</option><option value="GA">Georgia (GA)</option><option value="HI">Hawaii (HI)</option><option value="ID">Idaho (ID)</option><option value="IL">Illinois (IL)</option><option value="IN">Indiana (IN)</option><option value="IA">Iowa (IA)</option><option value="KS">Kansas (KS)</option><option value="KY">Kentucky (KY)</option><option value="LA">Louisiana (LA)</option><option value="ME">Maine (ME)</option><option value="MD">Maryland (MD)</option><option value="MA">Massachusetts (MA)</option><option value="MI">Michigan (MI)</option><option value="MN">Minnesota (MN)</option><option value="MS">Mississippi (MS)</option><option value="MO">Missouri (MO)</option><option value="MT">Montana (MT)</option><option value="NE">Nebraska (NE)</option><option value="NV">Nevada (NV)</option><option value="NH">New Hampshire (NH)</option><option value="NJ">New Jersey (NJ)</option><option value="NM">New Mexico (NM)</option><option value="NY">New York (NY)</option><option value="NC">North Carolina (NC)</option><option value="ND">North Dakota (ND)</option><option value="OH">Ohio (OH)</option><option value="OK">Oklahoma (OK)</option><option value="OR">Oregon (OR)</option><option value="PA">Pennsylvania (PA)</option><option value="RI">Rhode Island (RI)</option><option value="SC">South Carolina (SC)</option><option value="SD">South Dakota (SD)</option><option value="TN">Tennessee (TN)</option><option value="TX">Texas (TX)</option><option value="UT">Utah (UT)</option><option value="VT">Vermont (VT)</option><option value="VA">Virginia (VA)</option><option value="WA">Washington (WA)</option><option value="WV">West Virginia (WV)</option><option value="WI">Wisconsin (WI)</option><option value="WY">Wyoming (WY)</option></select></label>
