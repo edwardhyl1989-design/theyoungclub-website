@@ -327,3 +327,11 @@ body.club-editorial-theme>header.club-top>.club-editorial-stars i.tyc-star-large
  body.tyc-unified-header>header.p-header .tyc-visitor-constellation .tyc-star-large,
  body.club-editorial-theme>header.club-top>.club-editorial-stars i.tyc-star-large{width:6.5px!important;height:6.5px!important}
 }
+
+/* Approved development navigation typography only; exclude the Shop header/page. */
+html body.tyc-unified-header:not(:has(>header.shop-header))>header.p-header .p-nav.tyc-header-nav>a,
+html body.club-editorial-theme:not(:has(>header.shop-header))>header.club-top .club-site-links.tyc-header-nav>a{
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+ font-weight:500!important;
+ letter-spacing:-.015em!important;
+}
