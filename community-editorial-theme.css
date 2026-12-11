@@ -643,3 +643,15 @@ body.community-editorial :is(main,dialog) :is(.btn,.topic-compose-button,.topic-
 
 /* Neutral primary actions; retain white secondary actions and semantic badges. */
 body.community-editorial :is(main,dialog) :is(.btn.primary,.topic-compose-post){background:#1d1d1f!important;border-color:#1d1d1f!important;color:#fff!important;border-radius:999px!important;box-shadow:none!important}body.community-editorial :is(main,dialog) :is(.btn.primary,.topic-compose-post):hover:not(:disabled){background:#38383a!important;border-color:#38383a!important}
+
+/* Mobile palette parity: retain responsive layout and desktop category colors. */
+@media(max-width:760px){
+body.community-editorial .community-modern-hero{border-color:var(--c-line)}
+body.community-editorial .community-hero-description{color:var(--c-muted)}
+body.community-editorial .community-category-tabs{border-color:var(--c-line)}
+body.community-editorial .community-category-tabs .community-category-tab{background:var(--c-paper);border-color:var(--c-line);color:#526057}
+body.community-editorial .community-category-tabs .community-ranking-tab{background:#f3ecdd;color:#785b29;border-color:#ded1b7}
+body.community-editorial .community-category-tabs :is(.community-category-tab,.community-ranking-tab).active{background:var(--c-green);color:white;border-color:var(--c-green)}
+body.community-editorial .community-weekly-note{background:#f4eee0;border-color:#e1d4b8;color:#795f30}
+body.community-editorial #detail .topic-detail-toolbar{border-bottom-color:var(--c-line)}
+}
