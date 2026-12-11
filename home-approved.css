@@ -599,3 +599,6 @@ body.tyc-approved-home main.p-main .p-career-bubble-action{display:flex;align-it
 body.tyc-approved-home main.p-main .p-career-bubble-action>span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#315D4D;color:#fff}
 @media(min-width:851px){body.tyc-approved-home main.p-main .p-hero-photo{inset:10px 10px 10px 52%}}
 @media(max-width:850px){body.tyc-approved-home main.p-main .p-hero-photo{margin:0 10px 10px;aspect-ratio:2.3;min-height:150px}body.tyc-approved-home main.p-main .p-career-bubble{bottom:10px;right:10px;padding:8px 12px}}
+
+/* Balance hero subtitle line lengths without fixed mobile breaks. */
+body.tyc-approved-home main.p-main .p-hero .p-subtitle{text-wrap:balance;max-width:49ch;line-height:1.55}
