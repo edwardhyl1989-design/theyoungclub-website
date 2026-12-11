@@ -126,3 +126,10 @@ html body.tyc-unified-header>header.p-header .p-header-inner>.p-nav.tyc-header-n
 overflow:visible!important;align-self:stretch!important;align-items:center!important;
 }
 }
+
+/* One mobile navigation palette for all mastheads, including THE CLUB. */
+@media(max-width:720px){
+html:root body:is(.tyc-unified-header,.club-editorial-theme,body) header:is(.p-header,.club-top,.shop-header) :is(nav.p-nav,nav.club-site-links,nav.shop-primary-nav):not(#tyc-unused-nav)>a{font:650 12px/1.25 Arial,sans-serif!important;border-radius:0!important;border:0!important;border-bottom:2px solid transparent!important;padding:10px 0 9px!important;-webkit-text-fill-color:currentColor!important;color:var(--tyc-sky-ink,#182820)!important}
+html:root[data-tyc-home-sky="night"] body:is(.tyc-unified-header,.club-editorial-theme,body) header:is(.p-header,.club-top,.shop-header) :is(nav.p-nav,nav.club-site-links,nav.shop-primary-nav):not(#tyc-unused-nav)>a{color:#f5f7f5!important}
+html:root body:is(.tyc-unified-header,.club-editorial-theme,body) header:is(.p-header,.club-top,.shop-header) :is(nav.p-nav,nav.club-site-links,nav.shop-primary-nav):not(#tyc-unused-nav)>a:is([aria-current="page"],.active,.is-active){color:var(--tyc-sky-accent,#ae8a42)!important;border-bottom-color:var(--tyc-sky-accent,#ae8a42)!important}
+}
