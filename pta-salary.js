@@ -185,7 +185,8 @@
     options.forEach(v=>{const o=distributionEl('option','',v);o.value=v;select.append(o);});
     select.addEventListener('change',()=>{change(select.value);distributionChosen=true;void readDistribution();});wrap.append(select);filterBar.append(wrap);
   }
-  $('pay-distribution-charts').before(filterBar);
+  document.querySelector('.pay-distribution-sidebar').append(filterBar);
+  const distributionPlotObservers=[];
   function paintDistribution(){
     distributionButtons.forEach(b=>{
       const key=b.dataset.distributionSetting;
@@ -193,23 +194,40 @@
       b.classList.toggle('pay-distribution-owned',distributionData.some(r=>r.setting===key&&r.my_reports.length));
       b.title=distributionData.some(r=>r.setting===key&&r.my_reports.length)?'You have a pay report in this setting':'';
     });
-    const root=$('pay-distribution-charts');root.replaceChildren();
+    const root=$('pay-distribution-charts');
+    distributionPlotObservers.splice(0).forEach(observer=>observer.disconnect());
+    root.replaceChildren();
     if(!distributionReady)return;
     const matches=distributionData.filter(r=>r.setting===distributionSetting);
     distributionMessage(matches.length?'':'No community pay reports in this setting yet.');
     for(const r of matches){
       const unit=r.rate_unit==='visit'?'/ visit':'/ hr', box=distributionEl('div','pay-distribution-chart');
       const top=distributionEl('div','pay-distribution-top');
-      top.append(distributionEl('strong','',distributionSetting+' · '+(r.rate_unit==='visit'?'Per visit':'Hourly')));
-      box.append(top);
-      const counts=(r.histogram||[]).map(Number), peak=Math.max(1,...counts), lo=r.percentiles[0], hi=r.percentiles[6];
-      const chart=distributionEl('div','');
-      chart.style.cssText='margin:12px 0 10px;position:relative';
+      const heading=distributionEl('div','pay-distribution-heading');
+      heading.append(distributionEl('span','pay-distribution-kicker','MARKET OVERVIEW'),distributionEl('strong','',distributionSetting),distributionEl('span','pay-distribution-subtitle',r.rate_unit==='visit'?'Per-visit compensation':'Hourly compensation'));
+      top.append(heading);
+      const owns=r.my_reports||[];
+      if(owns.length){
+        const personal=distributionEl('div','pay-distribution-personal');
+        personal.append(distributionEl('span','pay-distribution-kicker','YOUR PAY · PRIVATE'),distributionEl('strong','',currency.format(owns[0].rate)+' '+unit));
+        if(owns.length>1)personal.append(distributionEl('span','pay-distribution-extra','+'+(owns.length-1)+' more '+(owns.length===2?'report':'reports')));
+        top.append(personal);
+      }
+      box.append(top);root.append(box);
+      const counts=(r.histogram||[]).map(Number), lo=r.percentiles[0], hi=r.percentiles[6];
+      const chart=distributionEl('div','pay-distribution-plot');
+      box.append(chart);
+      let lastWidth=0;
+      const drawPlot=()=>{
+      const width=Math.max(220,Math.round(chart.clientWidth||500));
+      if(width===lastWidth)return;
+      lastWidth=width;chart.replaceChildren();
+      const height=width<430?198:242;
       const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-      svg.setAttribute('viewBox','0 0 340 190');svg.setAttribute('width','100%');svg.setAttribute('role','img');
+      svg.setAttribute('viewBox','0 0 '+width+' '+height);svg.setAttribute('width','100%');svg.setAttribute('role','img');
       svg.setAttribute('aria-label','Estimated pay density from reported pay intervals');
       const draw=(tag,attrs,label)=>{const e=document.createElementNS(svg.namespaceURI,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));if(label!==undefined)e.textContent=label;svg.append(e);return e;};
-      const x=34,w=294,y=142,h=92;
+      const x=22,w=width-44,y=height-42,h=y-33;
       // Weighted Gaussian KDE from aggregate bin centers; adaptive bandwidth for small samples.
       const total=counts.reduce((s,n)=>s+n,0), span=hi-lo;
       const centers=counts.map((n,i)=>({n,v:lo+span*(i+.5)/Math.max(1,counts.length)}));
@@ -220,26 +238,37 @@
       const pos=v=>x+w*Math.max(0,Math.min(1,(v-left)/(right-left)));
       const samples=Array.from({length:161},(_,i)=>{const v=left+(right-left)*i/160;return centers.reduce((s,p)=>s+p.n*Math.exp(-.5*((v-p.v)/bw)**2),0)/(Math.max(1,total)*bw*Math.sqrt(2*Math.PI));});
       const max=Math.max(...samples,1e-12);
-      for(const f of [0,.5,1]){const yy=y-h*f;draw('line',{x1:x,x2:x+w,y1:yy,y2:yy,stroke:'#bd995c',opacity:.3,'stroke-dasharray':f?'3 3':'none'});}
+      for(const f of [0,.5,1]){const yy=y-h*f;draw('line',{x1:x,x2:x+w,y1:yy,y2:yy,stroke:'#a5b4c1',opacity:f?.18:.35,'stroke-dasharray':f?'3 5':'none'});}
       const pts=samples.map((v,i)=>[x+w*i/160,y-h*v/max]);
       const curve=pts.map(([px,py],i)=>(i?'L ':'M ')+px.toFixed(2)+' '+py.toFixed(2)).join(' ');
       const ns=svg.namespaceURI,defs=document.createElementNS(ns,'defs'),gradient=document.createElementNS(ns,'linearGradient');
       const gid='pay-curve-'+r.rate_unit;
       gradient.setAttribute('id',gid);gradient.setAttribute('x1','0');gradient.setAttribute('x2','0');gradient.setAttribute('y1','0');gradient.setAttribute('y2','1');
-      for(const [offset,opacity] of [['0%','.48'],['100%','.04']]){const stop=document.createElementNS(ns,'stop');stop.setAttribute('offset',offset);stop.setAttribute('stop-color','#d6b66f');stop.setAttribute('stop-opacity',opacity);gradient.append(stop);}
+      for(const [offset,opacity] of [['0%','.30'],['100%','.02']]){const stop=document.createElementNS(ns,'stop');stop.setAttribute('offset',offset);stop.setAttribute('stop-color','#d6b66f');stop.setAttribute('stop-opacity',opacity);gradient.append(stop);}
       defs.append(gradient);svg.append(defs);
       draw('path',{d:curve+' L '+(x+w)+' '+y+' L '+x+' '+y+' Z',fill:'url(#'+gid+')'});
-      draw('path',{d:curve,fill:'none',stroke:'#e1bf73','stroke-width':2.5,'stroke-linecap':'round','stroke-linejoin':'round'});
-      const target=5, raw=(right-left)/target, power=10**Math.floor(Math.log10(raw));
+      draw('path',{d:curve,fill:'none',stroke:'#e1bf73','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round'});
+      const target=width<430?3:5, raw=(right-left)/target, power=10**Math.floor(Math.log10(raw));
       const tickStep=([1,2,2.5,5,10].find(v=>v*power>=raw)||10)*power;
       const ticks=[];
       for(let k=Math.ceil(left/tickStep);k<=Math.floor(right/tickStep);k++){const v=k*tickStep;if(v>=0)ticks.push(v);}
-      ticks.forEach(v=>{const px=pos(v);draw('line',{x1:px,x2:px,y1:y,y2:y+3,stroke:'#bd995c',opacity:.6});draw('text',{x:px,y:157,fill:'#cbd5df','font-size':10,'text-anchor':'middle'},'$'+Number(v.toFixed(2)));});
-      draw('text',{x:x+w/2,y:178,fill:'#cbd5df','font-size':11,'text-anchor':'middle'},r.rate_unit==='visit'?'Rate per visit':'Hourly rate');
-      draw('text',{x:4,y:38,fill:'#cbd5df','font-size':10},'Pay density');
-      const owns=r.my_reports||[];
-      owns.forEach((own,i)=>{const px=pos(own.rate);draw('line',{x1:px,x2:px,y1:42,y2:y,stroke:'#fff0a6','stroke-width':1.5,'stroke-dasharray':'4 3'});draw('circle',{cx:px,cy:42,r:3,fill:'#fff0a6'});if(i===0){const lx=Math.max(48,Math.min(292,px));draw('rect',{x:lx-46,y:8,width:92,height:23,rx:5,fill:'#d6b66f'});draw('text',{x:lx,y:23,fill:'#142536','font-size':10,'font-weight':'bold','text-anchor':'middle'},'You · '+currency.format(own.rate));}const t=draw('title',{},'Your pay: '+currency.format(own.rate));});
-      chart.append(svg);box.append(chart);box.append(distributionEl('p','pay-distribution-caution','Estimated pay density based on reported pay intervals.'));
+      ticks.forEach(v=>{const px=pos(v);draw('line',{x1:px,x2:px,y1:y,y2:y+3,stroke:'#bd995c',opacity:.6});draw('text',{x:px,y:y+17,fill:'#b8c7d3','font-size':11,'text-anchor':'middle'},'$'+Number(v.toFixed(2)));});
+      draw('text',{x:x+w/2,y:height-5,fill:'#a9bac9','font-size':11,'text-anchor':'middle'},r.rate_unit==='visit'?'Rate per visit':'Hourly rate');
+      draw('text',{x:x,y:13,fill:'#a9bac9','font-size':10},'Pay density');
+      // Preserve every private report marker; secondary reports are intentionally quieter.
+      const markerColors=['#ffe0a0','#c7aa75'];
+      [...owns].map((own,i)=>({own,i})).reverse().forEach(({own,i})=>{
+        const px=pos(own.rate), color=markerColors[i===0?0:1], index=Math.round((px-x)/w*160), py=y-h*samples[index]/max;
+        const line=draw('line',{x1:px,x2:px,y1:33,y2:y,stroke:color,'stroke-width':i===0?1.5:1,'stroke-dasharray':i===0?'4 3':'2 5',opacity:i===0?1:.55});
+        const point=draw('circle',{cx:px,cy:py,r:i===0?4.5:3,fill:color,stroke:'#172b3c','stroke-width':1.5,opacity:i===0?1:.8});
+        for(const marker of [line,point]){const title=document.createElementNS(ns,'title');title.textContent='Your pay: '+currency.format(own.rate);marker.append(title);}
+        if(i===0){const lx=Math.max(26,Math.min(width-26,px));draw('rect',{x:lx-22,y:16,width:44,height:16,rx:8,fill:'#d6b66f'});draw('text',{x:lx,y:27.5,fill:'#142536','font-size':9,'font-weight':'bold','text-anchor':'middle'},'YOU');}
+      });
+      chart.append(svg);
+      };
+      drawPlot();
+      if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(drawPlot);observer.observe(chart);distributionPlotObservers.push(observer);}
+      box.append(distributionEl('p','pay-distribution-caution','Estimated pay density based on reported pay intervals.'));
       const stats=distributionEl('div','pay-distribution-stats pay-summary-stats');
       [0,3,6].forEach((i,j)=>{const cell=distributionEl('div','pay-distribution-stat');cell.append(distributionEl('span','',['Lowest','Median','Highest'][j]),distributionEl('strong','',currency.format(r.percentiles[i])));stats.append(cell);});box.append(stats);
       const detail=distributionEl('details','pay-distribution-details');detail.append(distributionEl('summary','','Detailed percentiles'));
@@ -265,7 +294,7 @@
           rail.append(pin);line.append(info);yours.append(line);
         }
       }
-      box.append(yours);root.append(box);
+      box.append(yours);
     }
   }
   function resetDistribution(message,resetChoice=false){
