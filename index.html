@@ -359,7 +359,26 @@ body.tyc-approved-home .p-editorial-grid .p-vertical-list-arrow:focus-visible{ou
  body.tyc-approved-home .p-editorial-grid :is(#p-news-items,#p-ceu-items).p-dragging-y,
  body.tyc-approved-home .p-editorial-grid :is(#p-news-items,#p-ceu-items).p-dragging-y *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
 }
-</style></head>
+</style><style id="apple-header-dev-preview">
+/* Development homepage only: Apple-inspired frosted neutral navigation. */
+html body.tyc-approved-home.tyc-unified-header>header.p-header.tyc-site-header{
+ --tyc-sky-ink:#1d1d1f;--tyc-sky-sub:#6e6e73;--tyc-sky-accent:#1d1d1f;--tyc-sky-border:#d9d9dd;
+ background:rgba(250,250,252,.94)!important;color:#1d1d1f!important;border-bottom:1px solid #dedee2!important;box-shadow:none!important;backdrop-filter:saturate(160%) blur(20px);
+}
+html body.tyc-approved-home>header.p-header :is(.tyc-panorama-sky,.tyc-wide-sky,.tyc-mini-sky,.tyc-visitor-constellation){display:none!important}
+html body.tyc-approved-home>header.p-header .p-brand-type strong{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;color:#1d1d1f!important;font-weight:650!important;letter-spacing:-.045em}
+html body.tyc-approved-home>header.p-header .p-brand-type small{color:#6e6e73!important;font-weight:500!important}
+html body.tyc-approved-home>header.p-header .p-brand-mark img:first-child{animation:none!important;filter:none!important}
+html body.tyc-approved-home>header.p-header .p-nav.tyc-header-nav{background:transparent!important}
+html body.tyc-approved-home>header.p-header .p-nav.tyc-header-nav>a{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;font-weight:450!important;font-size:12px!important;color:#424245!important;border-bottom:2px solid transparent!important}
+html body.tyc-approved-home>header.p-header .p-nav.tyc-header-nav>a:is(:hover,:focus-visible,[aria-current]){color:#000!important;border-bottom-color:#1d1d1f!important}
+html body.tyc-approved-home>header.p-header .p-account-slot{border-left:0!important}
+html body.tyc-approved-home>header.p-header .p-account-slot .p-account :is([data-login-link],[data-account-trigger]){background:transparent!important;color:#1d1d1f!important;border:0!important;box-shadow:none!important;font-weight:500!important}
+html body.tyc-approved-home>header.p-header .p-account-slot .p-account :is([data-login-link],[data-account-trigger]) svg{color:#424245!important}
+@media(min-width:1251px){html body.tyc-approved-home>header.p-header.tyc-site-header>.p-header-inner{min-height:48px!important;padding-block:3px!important}}
+@media(max-width:720px){html body.tyc-approved-home>header.p-header .p-nav.tyc-header-nav{border-top:1px solid #e5e5e7}}
+</style>
+</head>
 <body class="tyc-approved-home tyc-unified-header">
 <header class="p-header tyc-site-header"><div class="p-header-inner tyc-header-inner"><a class="p-brand tyc-header-brand" href="index.html" aria-label="The PTA Club by The Young Club — Home"><span class="p-brand-mark"><img src="tyc-sprout-mark.svg" alt="" width="43" height="32"><img class="p-live-wing" src="tyc-gold-wing-star.svg?v=gold32" alt="" aria-hidden="true"></span><span class="p-brand-type"><strong>THE PTA CLUB</strong><small>BY THE YOUNG CLUB</small></span></a><nav class="p-nav tyc-header-nav" aria-label="Main navigation"><a href="index.html" aria-current="page">HOME</a><a href="blog.html">PTA BLOG</a><a href="community.html">PTA COMMUNITY</a><a href="the-club.html">THE CLUB</a><a href="pta-news.html">PTA NEWS</a><a href="jobs.html">JOBS</a><a href="shop.html">SHOP</a></nav><div class="p-account-slot"><span class="p-account blog-account" data-account-header data-next="index.html"><a class="blog-login-link" data-login-link href="auth.html?next=index.html"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2c0-4 4-6 9-6s9 2 9 6v2Z"/></svg><span>Log In</span></a><span class="blog-account-signed" data-account-signed hidden><button class="blog-account-trigger" data-account-trigger type="button" aria-haspopup="true" aria-expanded="false" aria-controls="p-account-menu"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2c0-4 4-6 9-6s9 2 9 6v2Z"/></svg><span>My Account</span><span aria-hidden="true">⌄</span></button><span class="blog-account-menu" id="p-account-menu" data-account-menu hidden><a href="profile.html">My Profile</a><button type="button" data-account-logout>Log Out</button></span></span></span></div></div></header>
 <main id="portal-main" class="p-main">
