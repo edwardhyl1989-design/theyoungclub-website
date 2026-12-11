@@ -5,7 +5,7 @@ body:has(.admin-main) .admin-member-list{
 }
 body:has(.admin-main) .admin-member-compact{
  display:block;min-width:0;padding:0;margin:0;overflow:hidden;
- border:1px solid #d6e3d8;border-radius:10px;background:#fffdfa;
+ border:1px solid #e1e3e6;border-radius:10px;background:#ffffff;
  box-shadow:0 2px 9px rgba(24,64,38,.035);
  transition:border-color .15s ease,box-shadow .15s ease;
 }
@@ -29,7 +29,7 @@ body:has(.admin-main) .admin-member-summary:focus-visible{
 body:has(.admin-main) .admin-member-person{min-width:0}
 body:has(.admin-main) .admin-member-person h3{
  margin:0 0 3px;font:800 16px/1.35 Arial,'Noto Sans KR',sans-serif;
- letter-spacing:-.018em;color:#1e5138;overflow-wrap:anywhere;
+ letter-spacing:-.018em;color:#315d4d;overflow-wrap:anywhere;
 }
 body:has(.admin-main) .admin-member-person .admin-subtitle{
  margin:0;font:11px/1.45 Arial,'Noto Sans KR',sans-serif;
@@ -67,7 +67,7 @@ body:has(.admin-main) .admin-summary-chevron{
 }
 body:has(.admin-main) .admin-member-compact[open] .admin-summary-chevron{transform:rotate(225deg)}
 body:has(.admin-main) .admin-member-details{
- border-top:1px solid #e2eae1;padding:17px 21px 19px;
+ border-top:1px solid #e1e3e6;padding:17px 21px 19px;
  background:#fff;
 }
 body:has(.admin-main) .admin-member-compact .admin-meta{
@@ -78,7 +78,7 @@ body:has(.admin-main) .admin-member-compact .admin-meta span{font-size:10px;marg
 body:has(.admin-main) .admin-member-compact .admin-meta strong{font-size:12px}
 body:has(.admin-main) .admin-member-compact .admin-pta-experience{
  margin:9px 0 8px;padding:10px 13px;
- gap:4px;background:#f3f9f3;border-color:#d3e5d6;
+ gap:4px;background:#f5f5f7;border-color:#d3e5d6;
 }
 body:has(.admin-main) .admin-member-compact .admin-statement{
  margin:10px 0;padding:11px 13px;font-size:12px;
@@ -227,7 +227,7 @@ body:has(.admin-main) .admin-inline-trigger{
  gap:6px;min-height:33px;min-width:71px;max-width:180px;
  box-sizing:border-box;padding:7px 10px;
  border:1px solid #c9d9cd;border-radius:5px;
- background:#f8fbf7;color:#456a50;
+ background:#f5f5f7;color:#456a50;
  font:800 10px/1.2 Arial,'Noto Sans KR',sans-serif;
  letter-spacing:.045em;white-space:nowrap;
  cursor:pointer;transition:background .15s,border-color .15s;
@@ -264,7 +264,7 @@ body:has(.admin-main) .admin-inline-menu{
  max-height:min(320px,50vh);overflow-y:auto;overflow-x:hidden;
  box-sizing:border-box;margin:0;padding:6px;
  border:1px solid #cbdccf;border-radius:0 7px 7px 7px;
- background:#fffefa;box-shadow:0 13px 28px rgba(16,50,28,.16);
+ background:#ffffff;box-shadow:0 13px 28px rgba(16,50,28,.16);
  overscroll-behavior:contain;
 }
 body:has(.admin-main) .admin-inline-menu[hidden]{display:none!important}
@@ -314,7 +314,7 @@ body:has(.admin-main) .admin-member-quickbar .admin-quick-search{
 body:has(.admin-main) .admin-member-quickbar input,
 body:has(.admin-main) .admin-member-quickbar select{
  box-sizing:border-box;min-height:35px;border-radius:5px;
- border:1px solid #cbdccd;background:#fffefa;
+ border:1px solid #cbdccd;background:#ffffff;
  color:#2b4b35;font:12px Arial,'Noto Sans KR',sans-serif;
  padding:8px 10px;min-width:0;
 }
@@ -328,7 +328,7 @@ body:has(.admin-main) .admin-member-quickbar select{width:166px}
 body:has(.admin-main) .admin-member-quickbar button{
  min-height:35px;flex:none;box-sizing:border-box;padding:8px 12px;
  border-radius:5px;border:1px solid #a9c4af;
- background:#f5f9f3;color:#376549;
+ background:#f5f5f7;color:#376549;
  cursor:pointer;font:700 10px Arial,'Noto Sans KR',sans-serif;
 }
 body:has(.admin-main) .admin-member-quickbar .admin-quick-refresh{
