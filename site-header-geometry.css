@@ -119,3 +119,10 @@ html body.tyc-unified-header>header.p-header .p-account-slot .p-account:has([dat
 display:none!important;
 }
 }
+
+/* Keep notification badges visible above compact desktop navigation. */
+@media (min-width:1000px) and (max-width:1250px){
+html body.tyc-unified-header>header.p-header .p-header-inner>.p-nav.tyc-header-nav{
+overflow:visible!important;align-self:stretch!important;align-items:center!important;
+}
+}
