@@ -174,3 +174,15 @@ body.jobs-editorial #jobQuickRoles{padding:2px 2px 6px;gap:8px}
 
 /* Homepage Titanium palette, page content only. */
 body.jobs-editorial .career-hero{background:#F5F5F7}
+
+/* Mobile controls use the same editorial palette as desktop. */
+@media(max-width:790px){
+body.jobs-editorial .career-mobile-explore{background:#f5f5f7!important;border-color:var(--j-line)!important;color:var(--j-green)!important}
+body.jobs-editorial .career-hero .identity,body.jobs-editorial .career-hero p:not(.eyebrow):not(.identity),body.jobs-editorial .career-filter-help,body.jobs-editorial .career-guide-ko{color:var(--j-muted)!important}
+body.jobs-editorial .career-directory-heading .eyebrow,body.jobs-editorial .career-mobile-filter-label,body.jobs-editorial .career-job-layout .career-job-card .job-expand-hint{color:var(--j-gold)}
+body.jobs-editorial .career-result-count,body.jobs-editorial .career-filter-icon,body.jobs-editorial .career-job-layout .career-job-card .job-summary::after{background:#f5f5f7;color:var(--j-muted)}
+body.jobs-editorial .career-filter-panel,body.jobs-editorial .career-advanced-filters{background:var(--j-card);border-color:var(--j-line)}
+body.jobs-editorial .career-advanced-summary,body.jobs-editorial .career-advanced-ko{color:var(--j-green)}
+body.jobs-editorial .career-advanced-counter{background:var(--j-green);color:white}
+body.jobs-editorial .career-job-layout .career-job-card .job-expanded .description{color:var(--j-muted)}
+}
