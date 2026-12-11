@@ -27,7 +27,7 @@ function setup(){
 function valueColor(code){
  const values=states.map(adjusted),lo=Math.min(...values),hi=Math.max(...values);
  const t=Math.max(0,Math.min(1,(adjusted(code)-lo)/(hi-lo)));
- const a=[231,244,232],b=[12,90,58];return '#'+a.map((n,i)=>Math.round(n+(b[i]-n)*t).toString(16).padStart(2,'0')).join('');
+ const a=[225,239,255],b=[0,85,180];return '#'+a.map((n,i)=>Math.round(n+(b[i]-n)*t).toString(16).padStart(2,'0')).join('');
 }
 function buildClone(){
  const source=$('pta-us-map')?.querySelector('svg');
@@ -36,7 +36,7 @@ function buildClone(){
  svg.querySelectorAll('path[data-state]').forEach(path=>{
    const code=path.dataset.state;path.setAttribute('fill',valueColor(code));
    path.setAttribute('aria-label',nameByCode[code]+', purchasing-power adjusted PTA annual mean '+money(adjusted(code)));
-   path.addEventListener('mouseenter',e=>{path.setAttribute('fill','#70b985');tooltip(code,e);});
+   path.addEventListener('mouseenter',e=>{path.setAttribute('fill','#409cff');tooltip(code,e);});
    path.addEventListener('mousemove',e=>tooltip(code,e));
    path.addEventListener('mouseleave',()=>{path.setAttribute('fill',valueColor(code));tip.hidden=true;});
    path.addEventListener('focus',()=>tooltip(code));
