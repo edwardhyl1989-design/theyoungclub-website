@@ -416,6 +416,11 @@ body.tyc-approved-home .p-home-community-pair [data-fit-fill]>.p-row:not([data-f
 body.tyc-approved-home .p-editorial-grid .p-movement-panel{
  --ribbon-start:#122e8b;--ribbon-mid:#203fa6;--ribbon-end:#122e8b;--ribbon-accent:#ff7053;
 }
+/* C: preserve the blue ribbon and add only a thin coral-orange underline. */
+body.tyc-approved-home .p-editorial-grid .p-movement-panel>.p-panel-head::before{
+ content:"";position:absolute;left:8px;right:8px;bottom:1px;height:2px;border-radius:1px;
+ background:linear-gradient(90deg,rgba(255,112,83,.1),var(--ribbon-accent));pointer-events:none;z-index:1;
+}
 body.tyc-approved-home .p-editorial-grid .p-club-large{
  --ribbon-start:#14263D;--ribbon-mid:#253C57;--ribbon-end:#14263D;--ribbon-accent:#D9BF83;
 }
