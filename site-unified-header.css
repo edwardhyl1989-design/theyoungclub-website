@@ -261,10 +261,10 @@ html[data-tyc-home-sky] body.club-editorial-theme>header.club-top .club-header-a
   body.tyc-unified-header > header.p-header .p-nav.tyc-header-nav {
     margin-inline: calc(-1 * var(--p-gutter));
     padding: 10px var(--p-gutter) 3px;
-    background: linear-gradient(110deg,var(--tyc-sky-a,#fffefa),var(--tyc-sky-b,#f9f7ef),var(--tyc-sky-a,#fffefa)) !important;
+    background: transparent !important;
   }
   body.tyc-unified-header > header.p-header > .tyc-panorama-sky {
-    height: 54px;
+    height: 100%;
   }
 }
 
@@ -272,7 +272,7 @@ html[data-tyc-home-sky] body.club-editorial-theme>header.club-top .club-header-a
 @media (max-width: 560px) {
   body.tyc-unified-header > header.p-header > .tyc-panorama-sky {
     height: 100%;
-    clip-path: inset(0 0 calc(100% - 54px) 0);
+    clip-path: none;
   }
 }
 
