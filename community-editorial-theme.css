@@ -736,3 +736,25 @@ body.community-editorial .community-sprout-identity::after{background:#13233b;bo
  body.community-editorial .community-hero-art.community-hero-sprout::after,
  body.community-editorial .community-hero-art.community-hero-sprout .community-hero-sprout-image{animation:none!important}
 }
+
+/* Official announcements: navy row with high-contrast lettering, restrained gold accents.
+   Keep announcement controls and all member badges unchanged. */
+body.community-editorial #memberArea #topics .community-announcements{background:#fff;border-color:#d9c8a5}
+body.community-editorial #memberArea #topics .community-announcement-toggle,
+body.community-editorial #memberArea #topics .community-announcement-collapse{background:#fff!important;color:#13233b!important}
+body.community-editorial #memberArea #topics .community-announcement-toggle:hover,
+body.community-editorial #memberArea #topics .community-announcement-collapse:hover{background:#faf7ef!important}
+body.community-editorial #memberArea #topics .community-announcement-icon,
+body.community-editorial #memberArea #topics .community-announcement-chevron{color:#96783d}
+body.community-editorial #memberArea #topics .community-announcement-count{background:#13233b;color:#fff}
+body.community-editorial #memberArea .community-discussions #topics.topic-list .community-announcements .topic-entry.community-board-row.community-notice-row{background:#13233b!important;border-left-color:#b39860!important;border-bottom-color:#34465c!important;color:#fff!important}
+body.community-editorial #memberArea .community-discussions #topics.topic-list .community-announcements .topic-entry.community-board-row.community-notice-row:is(:hover,.community-current-topic){background:#243b56!important;border-left-color:#e4c98f!important}
+body.community-editorial #memberArea .community-discussions #topics.topic-list .community-announcements .community-notice-row .topic.community-board-title strong{color:#fff!important}
+body.community-editorial #memberArea .community-discussions #topics.topic-list .community-announcements .community-notice-row .topic.community-board-title:hover strong{color:#f4dfae!important}
+body.community-editorial #memberArea .community-discussions #topics.topic-list .community-announcements .community-notice-row :is(.community-board-category,.community-notice-schedule-label){color:#f4dfae!important}
+body.community-editorial #memberArea .community-discussions #topics.topic-list .community-announcements .community-notice-row :is(.community-board-author,.community-board-date,.community-board-metric,.community-board-edited,.community-board-views small,.community-board-likes small,.community-board-author>span:first-child,.community-board-author [data-tyc-member]){color:#dce4ef!important}
+body.community-editorial #memberArea .community-discussions #topics.topic-list .community-announcements .community-notice-row .community-board-likes .topic-like{color:#dce4ef!important}
+body.community-editorial #memberArea .community-discussions #topics.topic-list .community-announcements .community-notice-row .community-board-likes .topic-like.is-liked{color:#f4a9bb!important}
+body.community-editorial #memberArea .community-discussions #topics.topic-list .community-announcements .community-notice-row :is(.community-board-save,.community-board-actions>summary){color:#e4c98f!important;background:transparent!important;border-color:#738197}
+body.community-editorial #memberArea .community-discussions #topics.topic-list .community-announcements .community-notice-row .community-board-number.is-notice{color:#13233b!important;background:#f4dfae!important;border-color:#d9c8a5!important}
+@media(max-width:760px){body.community-editorial #memberArea .community-discussions #topics.topic-list .community-announcements .community-notice-row .community-board-number.is-notice{color:#f4dfae!important;background:transparent!important}}
