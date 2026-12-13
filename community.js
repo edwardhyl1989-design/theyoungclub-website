@@ -966,6 +966,7 @@ async function openTopic(x,addHistory=false){
     $('detailTitle').prepend(document.createTextNode(' '));
     $('detailTitle').prepend(examPassBadge());
   }
+  $('detail').querySelector('.topic-mobile-classification')?.remove();
   const oldPreviewLink=$('detail').querySelector('.community-public-share-link');if(oldPreviewLink)oldPreviewLink.remove();
   if(x.public_preview_enabled&&!x.is_hidden&&!x.is_deleted){
    const link=make('a','community-public-share-link',(EN?'Public preview':'Public preview / 공개 미리보기 링크'));const previewArrow=make('span','tyc-diagonal-icon');previewArrow.setAttribute('aria-hidden','true');link.prepend(previewArrow,document.createTextNode(' '));
@@ -1001,6 +1002,24 @@ async function openTopic(x,addHistory=false){
   for(const selector of ['.tyc-topic-detail-views','.topic-detail-bookmark','.topic-detail-like']){
     const action=detail.querySelector(selector);if(action)metrics.append(action);
   }
+  const mobileQuery=matchMedia('(max-width:760px)');
+  if(detail._compactTopicListener)mobileQuery.removeEventListener('change',detail._compactTopicListener);
+  const dateNode=meta.querySelector('.topic-meta-date'),previewLink=detail.querySelector('.community-public-share-link');
+  const separators=Array.from(meta.querySelectorAll('.topic-meta-separator'));
+  const compactHeader=()=>{
+   if(mobileQuery.matches){
+    let top=detail.querySelector('.topic-mobile-classification');
+    if(!top){top=make('div','topic-mobile-classification');$('detailTitle').before(top);}
+    top.append(classification,dateNode);
+    if(previewLink){previewLink.replaceChildren(document.createTextNode(EN?'Preview ':'미리보기 '));const arrow=make('span','tyc-diagonal-icon');arrow.setAttribute('aria-hidden','true');previewLink.append(arrow);author.after(previewLink);}
+   }else{
+    meta.prepend(classification);author.after(separators[1],dateNode);classification.after(separators[0]);
+    detail.querySelector('.topic-mobile-classification')?.remove();
+    if(previewLink){previewLink.replaceChildren();const arrow=make('span','tyc-diagonal-icon');arrow.setAttribute('aria-hidden','true');previewLink.append(arrow,document.createTextNode(EN?' Public preview':' Public preview / 공개 미리보기 링크'));$('detailTitle').after(previewLink);}
+   }
+  };
+  if(detail._compactTopicQuery&&detail._compactTopicListener)detail._compactTopicQuery.removeEventListener('change',detail._compactTopicListener);
+  detail._compactTopicQuery=mobileQuery;detail._compactTopicListener=compactHeader;mobileQuery.addEventListener('change',compactHeader);compactHeader();
   requestAnimationFrame(()=>detail.scrollIntoView({behavior:'auto',block:'start'}));await loadReplies();
 }
 // Replies: a top-level reply plus up to 5 nested replies.
