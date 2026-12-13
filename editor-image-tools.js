@@ -2,7 +2,7 @@
    UI is outside saved HTML; only safe inline width survives sanitization.
    Supports pointer resizing, numeric width, click-to-move/copy, drag/drop. */
 (()=>{'use strict';
- const EN=(document.documentElement.dataset.communityLanguage==='en'||/\/community-en(?:\.html)?\/?$/i.test(location.pathname));
+ const EN=(/\/movement-professionals-(?:en|ko)(?:\.html)?\/?$/i.test(location.pathname)||document.documentElement.dataset.communityLanguage==='en'||/\/community-en(?:\.html)?\/?$/i.test(location.pathname));
  function attach(editor){
   if(!editor||editor.dataset.tycImageTools)return;
   editor.dataset.tycImageTools='2';

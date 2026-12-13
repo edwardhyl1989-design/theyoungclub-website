@@ -1,7 +1,7 @@
 /* Accessible, bilingual one-click color palette for Blog and Community editors.
    Preset swatches, preview and optional custom color; popup escapes horizontal toolbars. */
 (()=>{'use strict';
- const EN=(document.documentElement.dataset.communityLanguage==='en'||/\/community-en(?:\.html)?\/?$/i.test(location.pathname));
+ const EN=(/\/movement-professionals-(?:en|ko)(?:\.html)?\/?$/i.test(location.pathname)||document.documentElement.dataset.communityLanguage==='en'||/\/community-en(?:\.html)?\/?$/i.test(location.pathname));
  const paletteSets={
   text:[
    ['#1B3A2E','기본','Default'],['#111827','검정','Black'],['#697586','회색','Gray'],['#FFFFFF','흰색','White'],
