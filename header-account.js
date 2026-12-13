@@ -493,14 +493,14 @@ function paintAdminAlerts(){
 /* Compact, floating navigation announcements. Aggregate timestamps only. */
 (()=>{'use strict';
 const links=[...document.querySelectorAll('.tyc-header-nav > a, .public-topbar nav > a, .community-language-links > a, .choices > a.choice')];
-const routes={'index.html':'home','blog.html':'blog','community.html':'community','community-ko.html':'community_ko','community-en.html':'community_en','pta-news.html':'news','jobs.html':'jobs','shop.html':'shop','the-club.html':'club'};
+const routes={'index.html':'home','blog.html':'blog','community.html':'community','community-ko.html':'community_ko','community-en.html':'community_en','pta-news.html':'news','jobs.html':'jobs','shop.html':'shop','the-club.html':'club','movement-professionals.html':'movement','movement-professionals-en.html':'movement_en','movement-professionals-ko.html':'movement_ko'};
 let stamps={home:null}, seen={}, account=null, seenDb=null, authVersion=0, ready=false;
 const currentPath=location.pathname.split('/').filter(Boolean).pop()||'index.html';
-const audience=new URLSearchParams(location.search).get('site')==='ko'||/community-ko|blog/.test(currentPath)?'ko':'en';
-function audienceSection(k){return ['jobs','club','community'].includes(k)?k+'_'+audience:k;}
+const audience=new URLSearchParams(location.search).get('site')==='ko'||/community-ko|movement-professionals-ko|blog/.test(currentPath)?'ko':'en';
+function audienceSection(k){return ['jobs','club','community','movement'].includes(k)?k+'_'+audience:k;}
 const currentSection=audienceSection(routes[currentPath.includes('.')?currentPath:currentPath+'.html']);
 let openedAt=Date.now();
-const guestSections=new Set(['home','news','club_en','club_ko']);
+const guestSections=new Set(['home','news','club_en','club_ko','movement_en','movement_ko']);
 const guestKey='tyc-nav-seen:guest';
 function mergeSeen(section,value){const t=Date.parse(value);if(Number.isFinite(t))seen[section]=Math.max(seen[section]||0,t);}
 function seenKey(){return account?'tyc-nav-seen:'+account:guestKey;}
