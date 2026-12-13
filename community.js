@@ -491,7 +491,7 @@ function categoryTabs(){
   const count=make('span','community-rank-count',String(item.count));
   b.append(document.createTextNode(item.name+' '),icon,count);
   b.onclick=()=>{$('filter').value='';$('topicSort').value=item.id;renderTopics();};
-  (item.id==='hall'?bar:rankBar).append(b);
+  rankBar.append(b);
  }
  ranking({id:'liked',name:'Most Liked',icon:'♥',count:rankable.filter(t=>Number(weekly(t.id).week_likes||0)>0).length});
  ranking({id:'popular',name:'Most Viewed',icon:'👑',count:rankable.filter(t=>Number(weekly(t.id).week_views||0)>0).length});
