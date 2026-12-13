@@ -1663,18 +1663,17 @@ body.club-editorial-theme .center>.club-editorial-header>.club-intro .club-signa
  body.club-editorial-theme .center>.club-editorial-header>.club-intro .club-signature-wordmark h1,
  body.club-editorial-theme .center>.club-editorial-header>.club-intro .club-signature-wordmark h1 .club-title-gold{
   background:linear-gradient(110deg,#fff2cc 0%,#fff2cc 34%,#ffffff 46%,#fff9df 51%,#fff2cc 65%,#fff2cc 100%);
-  background-size:250% 100%;background-clip:text;-webkit-background-clip:text;
+  background-size:300% 100%;background-repeat:repeat-x;background-clip:text;-webkit-background-clip:text;
   -webkit-text-fill-color:transparent;color:transparent!important;text-shadow:none;
-  animation:club-title-letter-shine 3s ease-in-out infinite!important;
+  animation:club-title-letter-shine 4s linear infinite!important;
  }
  body.club-editorial-theme .center>.club-editorial-header>.club-intro .club-signature-wordmark h1 .club-title-gold{
   background-image:linear-gradient(110deg,#c9a35e 0%,#e4c987 32%,#fff8dc 44%,#ffffff 50%,#fff4bd 56%,#e4c987 68%,#c9a35e 100%);
  }
 }
 @keyframes club-title-letter-shine{
- 0%,10%{background-position:100% 0;filter:drop-shadow(0 0 0 transparent)}
- 48%{filter:drop-shadow(0 0 5px #ffe7a878)}
- 75%,100%{background-position:0% 0;filter:drop-shadow(0 0 0 transparent)}
+ from{background-position:150% 0}
+ to{background-position:0% 0}
 }
 @media(prefers-reduced-motion:reduce){
  body.club-editorial-theme .center>.club-editorial-header>.club-intro .club-signature-wordmark h1,
