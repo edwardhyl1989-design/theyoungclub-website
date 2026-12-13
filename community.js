@@ -1183,7 +1183,7 @@ async function saveReply(body,parentId=null){
 function composeMessage(message=''){const el=$('topicComposeMessage');el.textContent=message;el.hidden=!message;if(message&&$('topicDialog').open)el.scrollIntoView({block:'center'});}
 function setComposePublishing(busy){
  composePublishing=busy;
- for(const id of ['topicTopPost','topicTopCancel','topicDiscardPost','topicDiscardCancel'])$(id).disabled=busy;
+ for(const id of ['topicTopPost','topicTopCancel','topicDiscardCancel'])$(id).disabled=busy;
 }
 function resetTopicComposer(){
  $('topicForm').reset();composeCareerPicker?.sync();composeInterventionPicker?.sync();composeStudyPicker?.reset();show('topicExamPassArea',false);show('compensationHint',false);
@@ -1192,7 +1192,7 @@ function resetTopicComposer(){
  composeRich?.set('');composeMessage();
 }
 function setupTopicComposerDismissal(){
- const dialog=$('topicDialog'),confirm=$('topicDiscardDialog'),form=$('topicForm');
+ const dialog=$('topicDialog'),confirm=$('topicDiscardDialog');
  let outsidePressed=false;
  function ask(){
   if(composePublishing)return;
@@ -1207,7 +1207,6 @@ function setupTopicComposerDismissal(){
  dialog.addEventListener('click',e=>{const dismiss=outsidePressed&&outside(e);outsidePressed=false;if(dismiss&&dialog.open)ask();});
  $('topicDiscardKeep').addEventListener('click',()=>confirm.close());
  $('topicDiscardCancel').addEventListener('click',()=>{if(composePublishing||composeRich?.busy())return;confirm.close();resetTopicComposer();dialog.close();});
- $('topicDiscardPost').addEventListener('click',()=>{if(composePublishing)return;confirm.close();form.requestSubmit($('topicTopPost'));});
  confirm.addEventListener('cancel',e=>{e.preventDefault();confirm.close();});
  dialog.addEventListener('close',()=>{outsidePressed=false;if(confirm.open)confirm.close();});
 }
