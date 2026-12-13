@@ -1876,4 +1876,23 @@ html body.club-editorial-theme main .layout:has(>nav.rail>button:is([data-tab="f
 html body.club-editorial-theme main .layout:has(>nav.rail>button:is([data-tab="feed"],[data-tab="discussions"],[data-tab="challenges"]).active) .center #clubHomeTabs>button[data-tab].active::after{
  content:none!important;transform:none!important;opacity:0!important;transition:none!important;animation:none!important;
 }
-</style></body></html>
+</style><style id="club-compact-home-feed-20261213">
+body.club-editorial-theme main .center>.club-searchbar{margin-top:8px!important;margin-bottom:9px!important}
+body.club-editorial-theme main .center>.club-searchbar .club-searchfield{height:34px!important;min-height:34px!important;padding:0 12px!important;gap:8px}
+body.club-editorial-theme main .center>.club-searchbar .club-searchfield #search{height:32px!important;min-height:0!important;padding:4px 0!important;font-size:14px!important;line-height:1.3!important}
+body.club-editorial-theme main .center>.club-searchbar .club-searchfield svg{width:17px;height:17px}
+body.club-editorial-theme main .center>.club-editorial-header{margin-bottom:8px!important}
+body.club-editorial-theme main .center>.club-home-featured-pair{margin-top:0!important;margin-bottom:8px!important}
+body.club-editorial-theme main .center>.club-home-featured-pair :is(.featured-heading){margin-bottom:8px!important}
+body.club-editorial-theme main .center>.club-highlights{margin-top:0!important;margin-bottom:9px!important;padding-top:8px!important;padding-bottom:8px!important}
+body.club-editorial-theme main .center>.club-highlights h2{margin-bottom:7px!important}
+body.club-editorial-theme main .center>.topic-heading{margin-top:3px!important;margin-bottom:5px!important}
+body.club-editorial-theme main .center>.section-head.club-compact-toolbar{display:flex!important;align-items:center!important;justify-content:flex-end!important;flex-wrap:wrap!important;gap:6px!important;margin-top:8px!important;margin-bottom:7px!important}
+body.club-editorial-theme main .center>.section-head.club-compact-toolbar>div:first-child{flex:1 1 180px;min-width:0;margin:0!important}
+body.club-editorial-theme main .center>.section-head.club-compact-toolbar>#contentTypes{display:flex!important;flex:0 0 auto!important;flex-wrap:nowrap!important;width:auto!important;margin:0!important;padding:0!important;gap:4px!important;order:0!important}
+body.club-editorial-theme main .center>.section-head.club-compact-toolbar>#contentTypes button{min-height:32px!important;padding:5px 10px!important;white-space:nowrap}
+body.club-editorial-theme main .center>.section-head.club-compact-toolbar>.club-post-trigger{flex:0 0 auto;margin:0!important;order:0!important}
+body.club-editorial-theme main .center>.section-head.club-compact-toolbar #create{height:34px!important;min-height:34px!important;padding:5px 12px!important;white-space:nowrap;font-size:14px!important}
+body.club-editorial-theme main .center>.section-head.club-compact-toolbar>#filters:not([hidden]){display:flex!important;flex:0 0 auto!important;margin:0!important;padding:0!important;align-items:center;order:0!important}
+body.club-editorial-theme main .center>.section-head.club-compact-toolbar>#filters #sort{height:34px!important;min-height:34px!important;padding:4px 20px 4px 8px!important;width:auto!important;max-width:140px;font-size:13px!important}
+</style><script id="club-compact-toolbar-placement">(()=>{const filters=document.getElementById('filters'),head=document.querySelector('main .center>.section-head'),rail=document.querySelector('main .layout>nav.rail');if(!filters||!head||!rail)return;const anchor=document.createComment('original-sort-position');filters.before(anchor);const desktop=matchMedia('(min-width:721px)');function place(){const active=rail.querySelector('button.active[data-tab]')?.dataset.tab,compact=desktop.matches&&(!active||active==='home'||active==='feed');head.classList.toggle('club-compact-toolbar',compact);if(compact&&filters.parentElement!==head)head.append(filters);else if(!compact&&anchor.nextSibling!==filters)anchor.after(filters)}place();if(desktop.addEventListener)desktop.addEventListener('change',place);else desktop.addListener(place);new MutationObserver(place).observe(rail,{subtree:true,attributes:true,attributeFilter:['class']});})();</script></body></html>
