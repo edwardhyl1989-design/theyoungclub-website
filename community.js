@@ -114,7 +114,6 @@ function verifiedBadge(id){
  group.append(badge,number);
  return group;
 }
-async function logout(){const {error}=await db.auth.signOut();if(error){status(errorMessage(error),true);return;}await refresh();}
 let upgradeMode=false,upgradePending=false,upgradeEligible=false;
 function resetUpgradeForm(){
  upgradeMode=false;
@@ -146,8 +145,7 @@ async function refreshUpgradeCard(){
  $('ptaUpgradeDescription').textContent=upgradePending?(EN?'Your SPTA membership stays active during review.':'심사 중에도 기존 SPTA 회원 자격은 유지됩니다.'):(EN?'Verify your license and get your PTA badge.':'면허 인증을 받고 PTA 배지로 전환하세요.');
  btn.hidden=upgradePending;btn.onclick=openUpgrade;card.hidden=false;
 }
-async function refresh(){resetUpgradeForm();upgradeEligible=false;upgradePending=false;if($('ptaUpgradeCard'))$('ptaUpgradeCard').hidden=true;const heroApproved=$('communityHeroStatus');if(heroApproved)heroApproved.hidden=true;const res=await db.auth.getUser();user=res.data?.user||null;isAdmin=false;isMember=false;memberRow=null;show('loginArea',!user);show('requestArea',false);show('verifyArea',false);show('memberArea',false);show('accountArea',!!user);if(!user){weeklyStats=new Map();replyCountMap=new Map();topics=[];status((EN?"This is a private community. Sign in with an approved account to read discussions.":'비공개 커뮤니티입니다. 로그인한 승인 회원만 글을 볼 수 있습니다.'));return;}
-text('identity',`Signed in: ${user.email}`);
+async function refresh(){resetUpgradeForm();upgradeEligible=false;upgradePending=false;if($('ptaUpgradeCard'))$('ptaUpgradeCard').hidden=true;const heroApproved=$('communityHeroStatus');if(heroApproved)heroApproved.hidden=true;const res=await db.auth.getUser();user=res.data?.user||null;isAdmin=false;isMember=false;memberRow=null;show('loginArea',!user);show('requestArea',false);show('verifyArea',false);show('memberArea',false);if(!user){weeklyStats=new Map();replyCountMap=new Map();topics=[];status((EN?"This is a private community. Sign in with an approved account to read discussions.":'비공개 커뮤니티입니다. 로그인한 승인 회원만 글을 볼 수 있습니다.'));return;}
 const [a,m]=await Promise.all([db.rpc('tyc_has_staff_scope',{p_scope:'community'}),db.from('pta_members').select('user_id,display_name,membership_status,member_type,legal_first_name,legal_last_name,residence_state,student_state').eq('user_id',user.id).maybeSingle()]);
 if(a.error||m.error){status((EN?"Unable to load membership information. Please contact an administrator.":'회원 정보를 조회할 수 없습니다. 관리자에게 문의해 주세요.'),true);return;}
 isAdmin=!!a.data;memberRow=m.data;isMember=isAdmin||m.data?.membership_status==='approved';
@@ -1313,7 +1311,7 @@ window.addEventListener('popstate',()=>{
   renderTopics();
   requestAnimationFrame(()=>$('topics').scrollIntoView({behavior:'auto',block:'start'}));
  }
-});$('search').oninput=renderTopics;$('filter').onchange=()=>{if(matchMedia('(max-width:760px)').matches)$('topicSort').value='newest';renderTopics();};$('topicSort').onchange=renderTopics;$('savedOnly').onchange=renderTopics;$('logoutBtn').onclick=logout;$('accountLogout').onclick=logout;
+});$('search').oninput=renderTopics;$('filter').onchange=()=>{if(matchMedia('(max-width:760px)').matches)$('topicSort').value='newest';renderTopics();};$('topicSort').onchange=renderTopics;$('savedOnly').onchange=renderTopics;
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden){
   if(isMember)refreshNoticeDirectory();
