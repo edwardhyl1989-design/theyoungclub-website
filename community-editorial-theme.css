@@ -716,7 +716,7 @@ body.community-editorial .community-hero-art.community-hero-sprout::after{
  animation:community-sprout-orbit 12s linear infinite;
 }
 body.community-editorial .community-hero-art.community-hero-sprout .community-hero-sprout-image{
- width:clamp(210px,70%,380px);max-width:88%;height:auto;
+ width:clamp(190px,50%,300px);max-width:85%;height:auto;
  filter:brightness(1.13) drop-shadow(0 0 12px #4ee8b18c);
  animation:community-sprout-breathe 4s ease-in-out infinite;
 }
@@ -727,7 +727,7 @@ body.community-editorial .community-sprout-identity::after{background:#13233b;bo
 @keyframes community-sprout-orbit{to{transform:translate(-50%,-50%) rotate(400deg)}}
 @keyframes community-sprout-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px);filter:brightness(1.2) drop-shadow(0 0 18px #63eec588)}}
 @media(max-width:760px){
- body.community-editorial .community-hero-art.community-hero-sprout .community-hero-sprout-image{width:200px;max-width:75%}
+ body.community-editorial .community-hero-art.community-hero-sprout .community-hero-sprout-image{width:138px;max-width:60%}
  body.community-editorial .community-hero-art.community-hero-sprout::before{width:47%;height:62%}
  body.community-editorial .community-hero-art.community-hero-sprout::after{width:36%;height:76%}
 }
