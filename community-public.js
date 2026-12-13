@@ -77,7 +77,7 @@ if(detail){
  }
  client.from('pta_topic_public_previews').select('topic_id,title,category,preview_text,published_at,community_language').eq('topic_id',id).maybeSingle().then(({data:p,error})=>{
   if(error||!p){if(!error&&!p)markUnavailable();if(alert)alert.textContent=(EN?"This preview is unavailable.":'이 게시글은 비공개이거나 공개 미리보기가 해제되었습니다. / This preview is unavailable.');return;}
-  const displayLanguage=language;
+  const displayLanguage=p.community_language==='ko'||p.community_language==='en'?p.community_language:language;
   document.documentElement.lang=displayLanguage==='en'?'en':'ko';
   if(alert)alert.hidden=true;
   detail.hidden=false;
@@ -92,6 +92,7 @@ if(detail){
   const signup=node('a','community-public-button',(displayLanguage==='en'?"Sign Up":'Sign Up / 회원가입'));signup.href='auth.html?next='+board(displayLanguage)+'&mode=signup&topic='+encodeURIComponent(p.topic_id);
   const login=node('a','community-public-secondary',(displayLanguage==='en'?"Log In":'Log In / 로그인'));login.href='auth.html?next='+board(displayLanguage)+'&topic='+encodeURIComponent(p.topic_id);
   const full=node('a','community-public-secondary','Approved member? Read full discussion');full.append(arrowIcon());full.href=board(displayLanguage)+'?topic='+encodeURIComponent(p.topic_id);
+  document.querySelectorAll('[data-account-header]').forEach(el=>{el.dataset.next=board(displayLanguage)+'?topic='+encodeURIComponent(p.topic_id);const a=el.querySelector('[data-login-link]');if(a)a.href=login.href;});
   actions.append(signup,login,full);gate.append(actions);
   const note=node('p','community-gate-note',(displayLanguage==='en'?"Already have an account? Log in. New members complete PTA/SPTA verification before access.":'Already have an account? Log in. New members complete PTA/SPTA verification before access. / 기존 계정이 있으면 로그인하세요. 커뮤니티 승인 후 전체 열람이 가능합니다.'));
   gate.append(note);detail.append(gate);
