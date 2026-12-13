@@ -968,7 +968,7 @@ async function openTopic(x,addHistory=false){
   }
   const oldPreviewLink=$('detail').querySelector('.community-public-share-link');if(oldPreviewLink)oldPreviewLink.remove();
   if(x.public_preview_enabled&&!x.is_hidden&&!x.is_deleted){
-   const link=make('a','community-public-share-link',(EN?"↗ Public preview":'↗ Public preview / 공개 미리보기 링크'));
+   const link=make('a','community-public-share-link',(EN?'Public preview':'Public preview / 공개 미리보기 링크'));const previewArrow=make('span','tyc-diagonal-icon');previewArrow.setAttribute('aria-hidden','true');link.prepend(previewArrow,document.createTextNode(' '));
    link.href='discussion.html?id='+encodeURIComponent(x.id);
    $('detailTitle').insertAdjacentElement('afterend',link);
   }
