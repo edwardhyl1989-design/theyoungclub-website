@@ -18,8 +18,8 @@ const msg=(s,error=false,kind='')=>{
 const allowed=new Set(['pta-salary.html','blog.html','post.html','community.html','community-ko.html','community-en.html','the-club.html','fitness-community.html','movement-professionals-en.html','movement-professionals-ko.html','jobs.html','index.html','profile.html','admin-users.html','admin-members.html','admin-content.html','admin-apparel.html','admin-analytics.html','admin-support.html','shop.html']);
 const url=new URL(location.href);let next=url.searchParams.get('next')||'community.html';
 // Never redirect to an external URL or unsafe path.
-next=next.split('?')[0];if(!allowed.has(next))next='community.html';if(next==='community.html')next=koreanSite?'community-ko.html':'community-en.html';
-const requestedTopic=url.searchParams.get('topic');
+const embeddedTopic=new URLSearchParams(next.split('?')[1]||'').get('topic');next=next.split('?')[0];if(!allowed.has(next))next='community.html';if(next==='community.html')next=koreanSite?'community-ko.html':'community-en.html';
+const requestedTopic=url.searchParams.get('topic')||embeddedTopic;
 const safeTopic=requestedTopic&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestedTopic)?requestedTopic:null;
 const communityRoute=['community.html','community-ko.html','community-en.html'].includes(next);
 const returnParams=new URLSearchParams();if(koreanSite)returnParams.set('site','ko');if(communityRoute&&safeTopic)returnParams.set('topic',safeTopic);const returnUrl=next+(returnParams.size?'?'+returnParams:'');
