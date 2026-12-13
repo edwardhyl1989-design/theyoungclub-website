@@ -208,3 +208,21 @@ body.fitness-page .mp-grid [data-family] .mp-category-new{color:#c52232}
  .mp-grid .post-row{grid-template-columns:minmax(0,1fr);row-gap:3px}
  .mp-grid .post-row .mp-engagement{width:100%;margin:0}
 }
+
+/* Member names are independent controls, rather than nested inside a post button. */
+.mp-grid .mp-post-main{min-width:0}
+.fitness-page .post-meta button.mp-author-trigger{display:inline-block;min-width:0;max-width:100%;padding:0;border:0;border-radius:2px;background:transparent;color:#25354a;font:inherit;font-weight:600;line-height:inherit;text-align:left;cursor:pointer}
+.fitness-page .post-meta button.mp-author-trigger:hover,.fitness-page .post-meta button.mp-author-trigger[aria-expanded=true]{color:#122e8b;text-decoration:underline!important}
+.fitness-page .post-meta button.mp-author-trigger:focus-visible{outline:2px solid #122e8b;outline-offset:2px}
+.fitness-page :is(.tyc-member-dropdown,.tyc-member-profile-flyout){border-color:#dce2ea;background:#fff;color:#25354a}
+.fitness-page .tyc-member-dropdown button{color:#25354a;background:#fff}
+.fitness-page .tyc-member-dropdown button:hover,.fitness-page .tyc-member-dropdown button:focus-visible{background:#eef2f8;color:#122e8b}
+
+/* Engagement filters stay beside the search and sort controls. */
+.mp-grid .fitness-controls{align-items:stretch;flex-wrap:wrap}
+.mp-grid .fitness-controls .search{flex:1 1 180px;min-width:0}
+.mp-grid .fitness-controls select{flex:0 1 auto;min-width:0}
+.mp-grid .mp-saved-filter{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;padding:8px 12px;border:1px solid var(--mp-line,#dce2ea);border-radius:8px;background:#fff;color:#25354a;font:600 13px Arial,sans-serif;white-space:nowrap;cursor:pointer}
+.mp-grid .mp-saved-filter[aria-pressed=true]{background:#122e8b;color:#fff;border-color:#122e8b}
+.mp-grid .mp-saved-filter span{font-size:18px;line-height:1}
+@media(max-width:540px){.mp-grid .fitness-controls .search{flex-basis:100%}.mp-grid .fitness-controls select{flex:1 1 auto}.mp-grid .mp-saved-filter{font-size:12px}}
