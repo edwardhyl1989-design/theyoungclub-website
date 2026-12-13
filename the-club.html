@@ -1868,4 +1868,12 @@ html body.club-editorial-theme main .center #clubHomeTabs>button[data-tab]::afte
 html body.club-editorial-theme main .center #clubHomeTabs>button[data-tab]:is(:hover,:focus-visible){color:#82642E!important;background:#F5EFE3!important;border-radius:6px 6px 0 0}
 html body.club-editorial-theme main .center #clubHomeTabs>button[data-tab]:is(:hover,:focus-visible)::after{transform:scaleX(1);opacity:1}
 @media(prefers-reduced-motion:reduce){html body.club-editorial-theme main .center #clubHomeTabs>button[data-tab],html body.club-editorial-theme main .center #clubHomeTabs>button[data-tab]::after{transition:none}}
+</style><style id="club-current-tab-static">
+/* Home's Feed highlight is a shortcut, not the current destination. */
+html body.club-editorial-theme main .layout:has(>nav.rail>button:is([data-tab="feed"],[data-tab="discussions"],[data-tab="challenges"]).active) .center #clubHomeTabs>button[data-tab].active{
+ cursor:default;color:#14243D!important;background:transparent!important;background-color:transparent!important;border-radius:0!important;border-bottom-color:#B89A60!important;box-shadow:none!important;transition:none!important;
+}
+html body.club-editorial-theme main .layout:has(>nav.rail>button:is([data-tab="feed"],[data-tab="discussions"],[data-tab="challenges"]).active) .center #clubHomeTabs>button[data-tab].active::after{
+ content:none!important;transform:none!important;opacity:0!important;transition:none!important;animation:none!important;
+}
 </style></body></html>
