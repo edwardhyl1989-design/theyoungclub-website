@@ -30,7 +30,7 @@ function palette(h,stops){
  const mix=(x,y)=>Math.round(x+(y-x)*t);
  const c=a[1].map((v,k)=>mix(v,b[1][k])),d=a[2].map((v,k)=>mix(v,b[2][k]));
  const navy=navyNightWeight(h);
- if(navy){[4,10,25].forEach((v,k)=>c[k]=Math.round(c[k]+(v-c[k])*navy));[12,25,48].forEach((v,k)=>d[k]=Math.round(d[k]+(v-d[k])*navy));}
+ if(navy){[13,28,45].forEach((v,k)=>c[k]=Math.round(c[k]+(v-c[k])*navy));[23,45,64].forEach((v,k)=>d[k]=Math.round(d[k]+(v-d[k])*navy));}
  const lum=rgb=>rgb.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
  const low=Math.min(lum(c),lum(d)),high=Math.max(lum(c),lum(d));
  const contrast=(v)=>Math.min((Math.max(low,lum(v))+.05)/(Math.min(low,lum(v))+.05),(Math.max(high,lum(v))+.05)/(Math.min(high,lum(v))+.05));
@@ -157,7 +157,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   {sky:['#8eaeaf','#d6dfcf','#f8dfab'],far:['#b9c8bc','#9aac9e'],mid:['#8ba8a0','#61857c'],near:['#65877d','#365b56'],cloud:['#fff8e7','#e9e4cc','#b6c7bd']},
   {sky:['#53aef0','#9ed8f9','#d6f1fc'],far:['#c3e3f2','#a3cee4'],mid:['#86bada','#659dc6'],near:['#548db6','#2f648f'],cloud:['#ffffff','#d2e8fa','#639dc8']},
   {sky:['#a6a0c2','#edb4ad','#ffe4ad'],far:['#f4c9b5','#c89b9e'],mid:['#bd8b9e','#986b85'],near:['#86647f','#58435e'],cloud:['#fff3d2','#f5d2ac','#b67e89']},
-  {sky:['#203b56','#38646e','#6c8e86'],far:['#849caa','#607b85'],mid:['#49757d','#345863'],near:['#254c54','#102e37'],cloud:['#a6b9a0','#668f80','#396760']}
+  {sky:['#203b56','#38646e','#6c8e86'],far:['#849caa','#607b85'],mid:['#49757d','#345863'],near:['#254c54','#102e37'],cloud:['#a6b9a0','#668f80','#396760']},
+  {sky:['#0d1c2d','#172d40','#304656'],far:['#405a73','#304656'],mid:['#233b4c','#172d40'],near:['#172d40','#0d1c2d'],cloud:['#7993ac','#405a73','#172d40']}
  ];
 // Original cloud sprites precomputed without changing visible pixels.
 // The two silhouettes share their alpha and an exact five-palette RGB dictionary.
@@ -179,15 +180,15 @@ function volumetricCloud(colors,variant=0){
  if(cloudSprites.has(key))return cloudSprites.get(key);
  const shape=decodeCloudShape(variant);cloudPalette??=atob(packedCloudPalette);
  const canvas=document.createElement('canvas');canvas.width=348;canvas.height=162;const ctx=canvas.getContext('2d'),img=ctx.createImageData(348,162),out=img.data;
- for(let i=0,j=0;i<shape.length;i+=3,j+=4){const id=(shape[i]|shape[i+1]<<8)*15+n*3;out[j]=cloudPalette.charCodeAt(id);out[j+1]=cloudPalette.charCodeAt(id+1);out[j+2]=cloudPalette.charCodeAt(id+2);out[j+3]=shape[i+2];}
+ for(let i=0,j=0;i<shape.length;i+=3,j+=4){const id=(shape[i]|shape[i+1]<<8)*15+(n===5?0:n)*3;const r=cloudPalette.charCodeAt(id),g=cloudPalette.charCodeAt(id+1),b=cloudPalette.charCodeAt(id+2);if(n===5){const l=(.2126*r+.7152*g+.0722*b)/255;out[j]=23+l*98;out[j+1]=45+l*102;out[j+2]=64+l*108;}else{out[j]=r;out[j+1]=g;out[j+2]=b;}out[j+3]=shape[i+2];}
  ctx.putImageData(img,0,0);cloudSprites.set(key,canvas);return canvas;
 }
  function landscape(ctx,w,h,H,n,brandX,includeClouds=true){
-  const p=palettes[n],night=n===0||n===4,blue=n===2;
+  const p=palettes[n],night=n===0||n===4||n===5,blue=n===2;
   const sky=ctx.createLinearGradient(0,0,0,H);
   p.sky.forEach((c,k)=>sky.addColorStop(k*.5,c));ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
   const glow=ctx.createRadialGradient(Math.max(12,brandX-27*H/70),H*.68,0,Math.max(12,brandX-27*H/70),H*.68,H*2.8);
-  glow.addColorStop(0,night?'#a2b89b44':blue?'#ffffff12':'#fff3bf85');
+  glow.addColorStop(0,n===5?'#30465666':night?'#a2b89b44':blue?'#ffffff12':'#fff3bf85');
   glow.addColorStop(1,'#ffffff00');ctx.fillStyle=glow;ctx.fillRect(0,0,w,H);
   ctx.save();ctx.beginPath();ctx.rect(0,0,w,H);ctx.clip();
   const edge=Math.min(w*.29,H*4.4);
@@ -260,7 +261,7 @@ function volumetricCloud(colors,variant=0){
  // Reuse the original cloud sprites and positions. Each cloud rises/falls
  // independently, with no movement of mountains, stars, sun, moon or menus.
  function paintClouds(ctx,w,H,n,seconds,ratio,moving){
-  const p=palettes[n],night=n===0||n===4,blue=n===2;
+  const p=palettes[n],night=n===0||n===4||n===5,blue=n===2;
   ctx.save();ctx.beginPath();ctx.rect(0,0,w,H);ctx.clip();
   let i=0;
   function cloud(x,y,size,opacity,flip=false){
@@ -346,9 +347,9 @@ function volumetricCloud(colors,variant=0){
   const useHourly=!shopRoute&&!entry.header.matches(families.shop);
   const moving=useHourly&&canFloat();
   const navy=useHourly?navyNightWeight(hour):0;
-  if(navy)ctx.filter='hue-rotate('+Math.round(navy*67)+'deg) saturate('+ (1-navy*.08).toFixed(3)+') brightness('+ (1-navy*.24).toFixed(3)+')';
+
   if(useHourly){
-   let accumulated=0;for(const [n,weight] of skyWeightsAt(hour).entries()){
+   let accumulated=0;for(const [n,weight] of [...skyWeightsAt(hour).map(w=>w*(1-navy)),navy].entries()){
     if(weight<=0)continue;ctx.globalAlpha=weight/(accumulated+weight);ctx.drawImage(scene(entry,n,moving,seconds),0,0);accumulated+=weight;
    }ctx.globalAlpha=1;
   }else{
@@ -360,7 +361,7 @@ function volumetricCloud(colors,variant=0){
   const g=ctx.createLinearGradient(0,0,0,h);
   g.addColorStop(0,style.getPropertyValue('--tyc-sky-a').trim()||'#0c3b35');
   g.addColorStop(1,style.getPropertyValue('--tyc-sky-b').trim()||'#1c6352');
-  ctx.globalAlpha=.06+navy*.43;ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.globalAlpha=1;
+  ctx.globalAlpha=.06;ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.globalAlpha=1;
   const day=smooth((hour-5.45)/.65)*(1-smooth((hour-(useHourly?17.85:18.15))/(useHourly?.95:.75))),night=1-day;
   const altitude=Math.sin(Math.PI*clamp((hour-6)/12));
   const r=Math.min(11.5,Math.max(7,entry.artH*.145))*ratio;
@@ -376,7 +377,7 @@ function volumetricCloud(colors,variant=0){
   const now=new Date();return now.getHours()+now.getMinutes()/60;
  }
  // Use the last rendered header as a first-paint background on same-tab navigation.
- const cachePrefix='tyc-panorama-snapshot-v5-deep-navy:';
+ const cachePrefix='tyc-panorama-snapshot-v6-pay-navy:';
  const families={main:'body.tyc-unified-header>header.p-header',club:'body.club-editorial-theme>header.club-top',shop:'body>header.shop-header'};
  const familyOf=h=>h.matches(families.club)?'club':h.matches(families.shop)?'shop':'main';
  const minuteNow=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
