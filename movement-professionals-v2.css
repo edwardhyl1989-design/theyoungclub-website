@@ -141,3 +141,10 @@ body.fitness-page:has(.mp-grid){background:#ffffff;color:#171c25}
 .mp-grid .badge-list>div{border-color:var(--mp-line)}
 .mp-grid .fitness-panel,.mp-grid .mp-resource{box-shadow:0 1px 3px #17213b08}
 .mp-grid .mp-hero-image{border:1px solid #e7ebf0}
+
+/* Compact discussion directory, desktop and mobile. */
+.mp-grid .post-row{padding:10px 8px;border-radius:4px}
+.mp-grid .post-row h3{font-size:16px;line-height:1.35;margin:4px 0 5px;font-weight:650}
+.mp-grid .post-row .topic-tag{font-size:10px;padding:2px 5px}
+.mp-grid .post-row .post-meta{font-size:11px;gap:5px;line-height:1.35}
+@media(max-width:760px){.mp-grid .post-row{padding:9px 5px}.mp-grid .post-row h3{font-size:15px;margin:4px 0}.mp-grid .post-row .post-meta{font-size:11px}}
