@@ -35,11 +35,11 @@
  width:min(330px,calc(100vw - 28px));
  min-height:68px;
  padding:15px 19px;
- border:1px solid rgba(125,238,180,.35);
+ border:1px solid #e4dcc9;
  border-radius:16px 16px 16px 6px;
- background:linear-gradient(145deg,rgba(13,36,29,.98),rgba(20,57,43,.98));
- box-shadow:0 16px 36px rgba(0,0,0,.23),inset 0 1px rgba(221,255,237,.07),0 0 18px rgba(70,221,150,.13);
- color:#f1fff5;
+ background:#ffffff;
+ box-shadow:0 8px 24px rgba(19,35,57,.13);
+ color:#14243b;
  font:500 14px/1.6 'Noto Sans KR',Arial,sans-serif;
  letter-spacing:-.025em;
  text-align:left;
@@ -57,17 +57,17 @@
  left:60px;
  width:12px;
  height:12px;
- border-left:1px solid rgba(125,238,180,.35);
- border-top:1px solid rgba(125,238,180,.35);
- background:#102a20;
+ border-left:1px solid #e4dcc9;
+ border-top:1px solid #e4dcc9;
+ background:#ffffff;
  transform:rotate(45deg);
 }
 .tyc-sprout-dialogue-star{
  flex:none;
- color:#f9dd9b;
+ color:#b3914c;
  font-size:16px;
  line-height:1;
- text-shadow:0 0 9px rgba(255,207,117,.5);
+ text-shadow:0 0 9px rgba(179,145,76,.25);
 }
 .tyc-sprout-dialogue-line{min-width:0;min-height:1.5em}
 .tyc-sprout-dialogue.is-visible{visibility:visible;opacity:1}
