@@ -5,11 +5,11 @@
 <meta name="description" content="Browse opt-in PTA and SPTA discussion previews. Full discussions and replies are available to verified members.">
 <meta property="og:type" content="article"><meta property="og:site_name" content="THE YOUNG CLUB">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="community-public.css?v=wide-desktop2"><link rel="stylesheet" href="tyc-arrow.css?v=1">
+<link rel="stylesheet" href="community-public.css?v=20261213-platinum"><link rel="stylesheet" href="tyc-arrow.css?v=1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js?v=persistent4"></script>
 <script src="community-public.js?v=english-ui-20261205" defer></script>
-<style>.tyc-extra-account{display:inline-flex;position:relative;align-items:center;z-index:100;font:600 12px Arial,sans-serif;flex:none}.tyc-extra-account [hidden]{display:none!important}.tyc-extra-account [data-account-trigger],.tyc-extra-account [data-login-link]{display:inline-flex;align-items:center;padding:9px 13px;background:#183a2c;color:#f6efe5;border:1px solid #527361;border-radius:5px;font:600 12px Arial,sans-serif;white-space:nowrap;cursor:pointer;text-decoration:none}.tyc-extra-account [data-account-menu]{position:absolute;top:100%;right:0;min-width:180px;display:flex;flex-direction:column;background:#f6efe5;border:1px solid #d6d0c5;border-radius:6px;padding:5px;box-shadow:0 10px 25px #0002}.tyc-extra-account [data-account-menu] a,.tyc-extra-account [data-account-menu] button{display:block;padding:10px 12px;color:#183a2c;background:transparent;border:0;text-align:left;font:13px Arial,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}.tyc-extra-account [data-account-menu] a:hover,.tyc-extra-account [data-account-menu] button:hover{background:#eee7db}.tyc-extra-account.home-account{position:absolute;right:clamp(12px,3vw,40px);top:16px;z-index:110}
+<style>.tyc-extra-account{display:inline-flex;position:relative;align-items:center;z-index:100;font:600 12px Arial,sans-serif;flex:none}.tyc-extra-account [hidden]{display:none!important}.tyc-extra-account [data-account-trigger],.tyc-extra-account [data-login-link]{display:inline-flex;align-items:center;padding:9px 13px;background:#292c31;color:#ffffff;border:1px solid #c8cbd0;border-radius:5px;font:600 12px Arial,sans-serif;white-space:nowrap;cursor:pointer;text-decoration:none}.tyc-extra-account [data-account-menu]{position:absolute;top:100%;right:0;min-width:180px;display:flex;flex-direction:column;background:#ffffff;border:1px solid #dedfe2;border-radius:6px;padding:5px;box-shadow:0 10px 25px #0002}.tyc-extra-account [data-account-menu] a,.tyc-extra-account [data-account-menu] button{display:block;padding:10px 12px;color:#292c31;background:transparent;border:0;text-align:left;font:13px Arial,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}.tyc-extra-account [data-account-menu] a:hover,.tyc-extra-account [data-account-menu] button:hover{background:#f6f5f2}.tyc-extra-account.home-account{position:absolute;right:clamp(12px,3vw,40px);top:16px;z-index:110}
 /* Unified account button and white, flush-aligned menu. */
 .tyc-extra-account[data-account-header]{
  box-sizing:border-box;width:180px;min-width:0;
@@ -24,18 +24,18 @@
 .tyc-extra-account[data-account-header] [data-account-menu]{
  box-sizing:border-box;left:0;right:auto;top:100%;
  width:100%;min-width:0;max-width:100%;margin:0;
- padding:5px;background:#fff;border:1px solid #e0e8e2;
- border-radius:0 0 7px 7px;box-shadow:0 13px 28px rgba(15,43,26,.14);
+ padding:5px;background:#fff;border:1px solid #dedfe2;
+ border-radius:0 0 7px 7px;box-shadow:0 13px 28px rgba(32,36,42,.12);
 }
 .tyc-extra-account[data-account-header] [data-account-menu] a,
 .tyc-extra-account[data-account-header] [data-account-menu] button{
- box-sizing:border-box;width:100%;color:#183c2b;
+ box-sizing:border-box;width:100%;color:#24272c;
  font:500 12px/1.4 Arial,sans-serif;white-space:nowrap;
  padding:11px 10px;text-align:left;
 }
 .tyc-extra-account[data-account-header] [data-account-menu] a:hover,
 .tyc-extra-account[data-account-header] [data-account-menu] button:hover{
- background:#f2f8f4;color:#18553a;
+ background:#f6f5f2;color:#80632d;
 }
 @media(max-width:650px){
  .public-topbar .tyc-extra-account[data-account-header]{
@@ -52,4 +52,4 @@
 <p id="publicDiscussionStatus" role="status">Loading preview...</p>
 <article id="publicDiscussionDetail" hidden></article>
 </main><footer>© THE YOUNG CLUB · A verified PTA &amp; SPTA community</footer>
-<script src="header-account.js?v=movement2"></script><script>(()=>{const q=new URLSearchParams(location.search),next=q.get('next')||'',ko=q.get('site')==='ko'||/(?:community-ko|blog)\.html/.test(next)||/[?&]site=ko(?:&|$)/.test(next);document.documentElement.lang=ko?'ko':'en';if(ko){const n=document.getElementById('publicDiscussionStatus');if(n)n.textContent='공개 미리보기를 불러오는 중입니다... / Loading preview...';}})();</script></body></html>
+<script src="header-account.js?v=20261213-movement-new"></script><script>(()=>{const q=new URLSearchParams(location.search),next=q.get('next')||'',ko=q.get('site')==='ko'||/(?:community-ko|blog)\.html/.test(next)||/[?&]site=ko(?:&|$)/.test(next);document.documentElement.lang=ko?'ko':'en';if(ko){const n=document.getElementById('publicDiscussionStatus');if(n)n.textContent='공개 미리보기를 불러오는 중입니다... / Loading preview...';}})();</script></body></html>
