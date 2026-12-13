@@ -477,8 +477,10 @@ function showStudyFiles(topic){
 function categoryTabs(){
  const bar=$('community-category-tabs');if(!bar)return;
  const previousScroll=bar.scrollLeft;
- const focused=document.activeElement?.closest?.('#community-category-tabs button')?.dataset.tabKey;
- bar.replaceChildren();
+ let rankBar=$('community-top-ranking-row');
+ if(!rankBar){rankBar=make('div','community-top-ranking-row');rankBar.id='community-top-ranking-row';rankBar.setAttribute('role','group');rankBar.setAttribute('aria-label','Popular discussions this week');bar.closest('.community-compact-category-row').before(rankBar);}
+ const focused=document.activeElement?.closest?.('#community-category-tabs button, #community-top-ranking-row button')?.dataset.tabKey;
+ bar.replaceChildren();rankBar.replaceChildren();
  const currentSort=$('topicSort').value,currentCategory=$('filter').value;
  const visible=topics.filter(t=>isAdmin||(!t.is_hidden&&!t.is_deleted&&!noticeExpired(t)));const rankable=visible.filter(t=>!t.is_notice&&!t.is_hidden&&!t.is_deleted);
  function ranking(item){
@@ -491,7 +493,7 @@ function categoryTabs(){
   const count=make('span','community-rank-count',String(item.count));
   b.append(document.createTextNode(item.name+' '),icon,count);
   b.onclick=()=>{$('filter').value='';$('topicSort').value=item.id;renderTopics();};
-  bar.append(b);
+  (item.id==='hall'?bar:rankBar).append(b);
  }
  ranking({id:'liked',name:'Most Liked',icon:'♥',count:rankable.filter(t=>Number(weekly(t.id).week_likes||0)>0).length});
  ranking({id:'popular',name:'Most Viewed',icon:'👑',count:rankable.filter(t=>Number(weekly(t.id).week_views||0)>0).length});
@@ -508,7 +510,7 @@ function categoryTabs(){
  }
  ranking({id:'hall',name:'Hall of Fame',icon:'🏆',count:rankable.filter(t=>honorActive(t.id)).length});
  bar.scrollLeft=previousScroll;
- if(focused){const next=Array.from(bar.querySelectorAll('button')).find(b=>b.dataset.tabKey===focused);next?.focus({preventScroll:true});}
+ if(focused){const next=Array.from(document.querySelectorAll('#community-category-tabs button, #community-top-ranking-row button')).find(b=>b.dataset.tabKey===focused);next?.focus({preventScroll:true});}
 }
 async function loadReplyCounts(){
   try{
