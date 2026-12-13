@@ -148,3 +148,5 @@ body.fitness-page:has(.mp-grid){background:#ffffff;color:#171c25}
 .mp-grid .post-row .topic-tag{font-size:10px;padding:2px 5px}
 .mp-grid .post-row .post-meta{font-size:11px;gap:5px;line-height:1.35}
 @media(max-width:760px){.mp-grid .post-row{padding:9px 5px}.mp-grid .post-row h3{font-size:15px;margin:4px 0}.mp-grid .post-row .post-meta{font-size:11px}}
+
+.mp-grid .mp-post-open{display:block;width:100%;text-align:left;background:transparent;border:0;padding:0;color:inherit;border-radius:0;white-space:normal}.mp-engagement{display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:11px;color:#646870;margin-top:5px}.mp-engagement>span{margin-right:auto}.mp-engagement .mp-engagement-button{background:transparent;border:1px solid #d9dce1;color:#30343a;border-radius:6px;padding:4px 9px;min-height:30px;font-size:12px;line-height:1.2}.mp-engagement .mp-engagement-button[aria-pressed=true]{color:#a3354d;background:#fbf1f3;border-color:#e5bac5}.mp-engagement .mp-engagement-button:last-child[aria-pressed=true]{color:#80632d;background:#f8f5ed;border-color:#cdbb95}.fitness-dialog .mp-engagement{margin:12px 0}
