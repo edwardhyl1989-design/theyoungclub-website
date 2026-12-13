@@ -526,7 +526,7 @@ function normalizePostSpacing(root){
   const newStory=menuAction('New story / 새 글',()=>{if(confirm('Start a new story? Unsaved edits will be left in the local backup.')){backup();$('blog-editor-new').click();}});
   const deleteStory=menuAction('Delete story / 게시글 삭제',()=>$('blog-editor-delete').click(),'tyc-m-danger');
   function refreshActions(){
-   const label=editing?(editingPublished?'Save':'Save draft'):'Publish';
+   const label=editing?(editingPublished?(media.matches?'Save':'Save changes'):'Save draft'):'Publish';
    primary.textContent=label;primary.setAttribute('aria-label',editing?(editingPublished?'Save changes / 수정 완료':'Save draft / 임시저장'):'Publish story / 발행');
    primary.disabled=busy||!!loadingStoryId;
    draft.hidden=!!editing&&!editingPublished;publish.hidden=!editing||editingPublished;
@@ -555,9 +555,8 @@ function normalizePostSpacing(root){
   }
   tabbar.append(toggle);tools.prepend(tabbar);selectTab('text');collapseTools(true);
   function proxy(label,group,handler){const b=make(label,label,'tyc-m-only');b.dataset.mobileGroup=group;b.addEventListener('pointerdown',rememberFontSelection);b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=handler;tools.append(b);return b;}
-  proxy('＋ Body image','media',()=>{if(!editingHtml&&savedFontRange&&rich.contains(savedFontRange.commonAncestorContainer)){rich.focus({preventScroll:true});const sel=window.getSelection();sel.removeAllRanges();sel.addRange(savedFontRange);} $('blog-editor-image').click();});
+  const bodyImageButton=proxy('＋ Image','media',()=>{if(!editingHtml&&savedFontRange&&rich.contains(savedFontRange.commonAncestorContainer)){rich.focus({preventScroll:true});const sel=window.getSelection();sel.removeAllRanges();sel.addRange(savedFontRange);} $('blog-editor-image').click();});bodyImageButton.classList.add('tyc-desktop-body-image');bodyImageButton.title='Insert body image (or paste with Ctrl+V / Cmd+V)';
   proxy('Cover image','media',()=>{dialog.classList.add('tyc-m-settings');closeOverflow();$('blog-editor-cover-drop').scrollIntoView({block:'center'});});
-  proxy('Paragraph','text',()=>format('p'));
   proxy('Undo','text',()=>editorCommand('undo'));
   proxy('Redo','layout',()=>editorCommand('redo'));
   const status=node('div','tyc-m-only tyc-m-status'),stamp=node('span','','Ready / 편집 준비'),counts=node('span','','');
@@ -584,7 +583,7 @@ function normalizePostSpacing(root){
   dialog.addEventListener('tyc-blog-saved',()=>{clearTimeout(timer);try{sessionStorage.removeItem(lastKey);}catch{}startBackup();stamp.textContent='Saved to server';});
   new MutationObserver(()=>{if(dialog.open){layoutReset();startBackup();}}).observe(dialog,{attributes:true,attributeFilter:['open']});
   const viewport=()=>{const v=window.visualViewport;if(!media.matches)return;dialog.style.setProperty('--tyc-editor-vh',Math.round(v?.height||innerHeight)+'px');dialog.style.setProperty('--tyc-editor-vtop',Math.round(v?.offsetTop||0)+'px');dialog.classList.toggle('tyc-m-keyboard',!!v&&innerHeight-v.height>140);};
-  window.visualViewport?.addEventListener('resize',viewport);window.visualViewport?.addEventListener('scroll',viewport);window.addEventListener('resize',viewport);viewport();
+  window.visualViewport?.addEventListener('resize',viewport);window.visualViewport?.addEventListener('scroll',viewport);window.addEventListener('resize',viewport);window.addEventListener('resize',refreshActions);viewport();
   fields.addEventListener('scroll',()=>rich.dispatchEvent(new Event('scroll')),{passive:true});
   $('blog-preview-toggle').addEventListener('click',()=>{if(media.matches&&!$('blog-editor-preview').hidden)$('blog-editor-preview').scrollIntoView({block:'start'});});
 
@@ -815,6 +814,7 @@ function normalizePostSpacing(root){
    coverZone.addEventListener('keydown',e=>{if(e.target===coverZone&&(e.key==='Enter'||e.key===' ')){e.preventDefault();$('blog-editor-cover-image').click();}});
   }
   $('blog-editor-cover').addEventListener('change',showStoredCover);
+  $('blog-editor-cover').addEventListener('invalid',()=>{const details=$('blog-editor-cover').closest('details');if(details)details.open=true;if(matchMedia('(max-width:760px)').matches)dialog.classList.add('tyc-m-settings');});
   $('blog-preview-toggle').onclick=preview;
   sourceToggle.onclick=toggleHtml;
   // The dialog header and formatting row both remain visible while scrolling.
