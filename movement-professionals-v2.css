@@ -155,3 +155,15 @@ body.fitness-page:has(.mp-grid){background:#ffffff;color:#171c25}
 @media (max-width: 1024px) and (pointer: coarse) {
  body.fitness-page:has(.mp-grid) .fitness-dialog :is(input,textarea,select), body.fitness-page .mp-grid :is(input,textarea,select) {font-size:16px!important;box-sizing:border-box;max-width:100%;min-width:0;}
 }
+
+[data-family="clinical"]{--mp-family-bg:#e8edf9;--mp-family-fg:#29447f;}
+[data-family="performance"]{--mp-family-bg:#fae9df;--mp-family-fg:#96451f;}
+[data-family="pilates"]{--mp-family-bg:#f0e8f7;--mp-family-fg:#75428b;}
+[data-family="education"]{--mp-family-bg:#f8efd9;--mp-family-fg:#80601e;}
+[data-family="research"]{--mp-family-bg:#e5edf0;--mp-family-fg:#365d70;}
+[data-family="general"]{--mp-family-bg:#ececef;--mp-family-fg:#555760;}
+body.fitness-page:has(.mp-grid) .topic-tag[data-family]{background:var(--mp-family-bg);color:var(--mp-family-fg)}
+body.fitness-page .mp-grid :is(.mp-group-button,.mp-subtopic)[data-family] .mp-category-name{color:var(--mp-family-fg)}
+body.fitness-page .mp-grid :is(.mp-group-button,.mp-subtopic)[data-family][aria-pressed=true]{background:var(--mp-family-bg);color:var(--mp-family-fg)}
+body.fitness-page .mp-grid :is(.mp-group-button,.mp-subtopic)[data-family][aria-pressed=true] .count{color:var(--mp-family-fg)}
+body.fitness-page .mp-grid [data-family] .mp-category-new{color:#c52232}
