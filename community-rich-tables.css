@@ -1,0 +1,12 @@
+/* User-authored tables: constrain overflow to the table, not the page/dialog. */
+.community-rich-editable,.community-rich-content{min-width:0;max-width:100%;box-sizing:border-box}
+:is(.community-rich-editable,.community-rich-content) .tyc-rich-table-scroll{display:block;box-sizing:border-box;width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;margin:12px 0}
+:is(.community-rich-editable,.community-rich-content) table{border-collapse:collapse;width:100%;font-size:inherit;line-height:1.5;color:inherit}
+:is(.community-rich-editable,.community-rich-content) :is(article,p,div,th,td){box-sizing:border-box;max-width:100%}
+:is(.community-rich-editable,.community-rich-content) :is(th,td){padding:9px 10px;border:1px solid #d7d9de;text-align:inherit;vertical-align:top;overflow-wrap:normal}
+:is(.community-rich-editable,.community-rich-content) th{font-weight:700;background:rgba(128,128,128,.09)}
+:is(.community-rich-editable,.community-rich-content) caption{text-align:start;padding:7px 0;font-weight:600}
+:is(.community-rich-editable,.community-rich-content) hr{border:0;border-top:1px solid #d7d9de;margin:16px 0}
+@media(max-width:630px){
+ :is(.community-rich-editable,.community-rich-content) :is(th,td){padding:7px 8px;min-width:70px}
+}

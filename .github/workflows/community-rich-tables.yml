@@ -1,0 +1,34 @@
+name: Community rich text regression
+on:
+  push:
+    paths:
+      - 'community-rich-editor.js'
+      - 'community-rich-tables.css'
+      - 'tests/community-rich-tables.cjs'
+      - '.github/workflows/community-rich-tables.yml'
+  pull_request:
+    paths:
+      - 'community-rich-editor.js'
+      - 'community-rich-tables.css'
+      - 'tests/community-rich-tables.cjs'
+      - '.github/workflows/community-rich-tables.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - name: Run Chromium regression
+        run: |
+          if command -v google-chrome >/dev/null; then
+            CHROMIUM_PATH="$(command -v google-chrome)" node tests/community-rich-tables.cjs
+          else
+            npx playwright install --with-deps chromium
+            node tests/community-rich-tables.cjs
+          fi

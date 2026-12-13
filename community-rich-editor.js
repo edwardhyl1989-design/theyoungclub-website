@@ -6,15 +6,55 @@ const EN=(document.body?.classList.contains('fitness-page')||document.documentEl
 const MOVEMENT=document.body?.classList.contains('fitness-page')&&['en','ko'].includes(document.body.dataset.audience);
 const BUCKET=MOVEMENT?'tyc-movement-images':'tyc-community-images';
 const fontList=['Arial','Noto Sans KR','Georgia','Verdana','Times New Roman','Trebuchet MS','Tahoma','Courier New'];
-const tags=new Set(['P','DIV','BR','B','STRONG','I','EM','U','S','H2','H3','BLOCKQUOTE','UL','OL','LI','A','SPAN','FONT','IMG']);
+const tags=new Set(['P','DIV','ARTICLE','BR','HR','B','STRONG','I','EM','U','S','SMALL','H2','H3','BLOCKQUOTE','UL','OL','LI','A','SPAN','FONT','IMG','TABLE','CAPTION','THEAD','TBODY','TFOOT','TR','TH','TD']);
 const blocked=new Set(['SCRIPT','STYLE','SVG','IFRAME','OBJECT','EMBED','FORM','INPUT','BUTTON','VIDEO','AUDIO','TEMPLATE','MATH']);
 const pathPattern=/^[a-f0-9-]{36}\/[a-f0-9-]{36}\.(?:png|jpg|jpeg|webp|avif|gif)$/i;
 const giphyRE=/^[A-Za-z0-9]{4,90}$/;
 const esc=x=>String(x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const isRich=x=>/^\s*<(?:p|div|h[23]|ul|ol|blockquote|span|strong|b|img|br)\b/i.test(x||'');
+const markupTags='(?:'+Array.from(tags).join('|').toLowerCase()+')';
+const hasRichMarkup=new RegExp('<\\/?'+markupTags+'\\b','i');
+const escapedMarkup=new RegExp('&lt;(\\/?'+markupTags+'\\b[^&<>]*?)&gt;','gi');
+const tableParts=new Set(['TABLE','CAPTION','THEAD','TBODY','TFOOT','TR','TH','TD']);
+const htmlNS='http://www.w3.org/1999/xhtml';
+// Only copy individual, bounded CSS values; never copy raw style text, URLs,
+// custom properties, positioning, transforms, generated content or !important.
+const safeColor=v=>/^(?:#[a-f0-9]{3,8}|rgba?\([\d.,%\s]+\)|transparent|inherit|currentcolor)$/i.test(v);
+const px=(v,max)=>v==='0px'||(/^\d+(?:\.\d+)?px$/.test(v)&&parseFloat(v)<=max);
+function copyLayoutStyle(from,to,tag){
+ const width=v=>px(v,1600)||(/^\d+(?:\.\d+)?%$/.test(v)&&parseFloat(v)<=100);
+ const block=['article','p','div','h2','h3','blockquote','ul','ol','li','table','caption','th','td','hr','thead','tbody','tfoot','tr'].includes(tag);
+ if(block){
+  for(const side of ['Top','Right','Bottom','Left']){
+   for(const prop of ['margin','padding']){
+    const name=prop+side;if(px(from[name],48))to[name]=from[name];
+   }
+   const w='border'+side+'Width',kind='border'+side+'Style',c='border'+side+'Color';
+   if(px(from[w],8)&&['none','solid','dashed','dotted','double'].includes(from[kind])){
+    to[w]=from[w];to[kind]=from[kind];if(safeColor(from[c]))to[c]=from[c];
+   }
+  }
+  if(width(from.width))to.width=from.width;
+  if(width(from.maxWidth)&&(/^(?:\d+(?:\.\d+)?%|0px)$/.test(from.maxWidth)||tag==='table'))to.maxWidth=from.maxWidth;
+  if(['left','center','right','justify','start','end'].includes(from.textAlign))to.textAlign=from.textAlign;
+ }
+ if(from.lineHeight&&((/^\d+(?:\.\d+)?$/.test(from.lineHeight)&&+from.lineHeight>=1&&+from.lineHeight<=2.5)||(px(from.lineHeight,72)&&parseFloat(from.lineHeight)>=12)))to.lineHeight=from.lineHeight;
+ if(tag==='table'&&['collapse','separate'].includes(from.borderCollapse))to.borderCollapse=from.borderCollapse;
+ if(['td','th'].includes(tag)&&['top','middle','bottom','baseline'].includes(from.verticalAlign))to.verticalAlign=from.verticalAlign;
+ if(from.fontFamily==='inherit')to.fontFamily='inherit';
+ if(/^0?\.\d+$|^1$/.test(from.opacity)&&+from.opacity>=.6&&+from.opacity<=1)to.opacity=from.opacity;
+}
+// Presentation-only wrapper. Strip it on re-save so repeated edits never nest it.
+function wrapTables(root){
+ for(const table of root.querySelectorAll('table')){
+  if(table.parentElement?.classList.contains('tyc-rich-table-scroll'))continue;
+  const box=document.createElement('div');box.className='tyc-rich-table-scroll';
+  box.tabIndex=0;box.setAttribute('role','region');box.setAttribute('aria-label','Scrollable table');
+  table.before(box);box.append(table);
+ }
+}
 /* Normalize visual-editor blank lines after the existing HTML sanitizer. */
 function normalizePostSpacing(root){
- const blankBlock=el=>el.nodeType===1&&/^(P|DIV)$/.test(el.tagName)&&!el.textContent.replace(/[\s\u00a0\u200b\ufeff]/g,'')&&!el.querySelector('img,hr,pre,code,ul,ol,li,blockquote,h2,h3,h4')&&(!el.querySelector('p,div')||Array.from(el.querySelectorAll('p,div')).every(x=>!x.textContent.trim()));
+ const blankBlock=el=>el.nodeType===1&&/^(P|DIV)$/.test(el.tagName)&&!el.textContent.replace(/[\s\u00a0\u200b\ufeff]/g,'')&&!el.querySelector('img,hr,table,pre,code,ul,ol,li,blockquote,h2,h3,h4')&&(!el.querySelector('p,div')||Array.from(el.querySelectorAll('p,div')).every(x=>!x.textContent.trim()));
  function visit(parent){
   if(parent.nodeType===1&&/^(PRE|CODE)$/.test(parent.tagName))return;
   for(const child of Array.from(parent.children||[]))visit(child);
@@ -40,14 +80,15 @@ function cleaned(raw){
  // Some visual-editor pastes arrive as escaped HTML inside an ordinary paragraph.
  // Interpret only supported formatting tags, then sanitize all nodes/attributes.
  // Unsafe or unsupported HTML remains text and can never execute as markup.
- const input=String(raw||'').replace(/&lt;(\/?(?:p|div|br|strong|b|em|i|u|h[23]|ul|ol|li|blockquote)\b[^&<>]*?)&gt;/gi,(_,tag)=>'<'+tag+'>');
- const hasMarkup=/<\/?(?:p|div|br|strong|b|em|i|u|h[23]|ul|ol|li|blockquote|img|span)\b/i.test(input);
- if(!isRich(input)&&!hasMarkup){const plain=document.createElement('div');plain.innerHTML=input.replace(/\r\n?/g,'\n').split('\n').map(s=>'<p>'+(s.trim()?esc(s):'<br>')+'</p>').join('');return normalizePostSpacing(plain).innerHTML;}
- const html=new DOMParser().parseFromString(input,'text/html');
+ const input=String(raw||'').replace(escapedMarkup,(_,tag)=>'<'+tag+'>');
+ if(!hasRichMarkup.test(input)){const plain=document.createElement('div');plain.innerHTML=input.replace(/\r\n?/g,'\n').split('\n').map(s=>'<p>'+(s.trim()?esc(s):'<br>')+'</p>').join('');return normalizePostSpacing(plain).innerHTML;}
+ // Template contents are inert: untrusted media cannot load while parsing.
+ const html=document.createElement('template');html.innerHTML=input;
  function node(n){
   if(n.nodeType===3)return document.createTextNode(n.textContent||'');
   if(n.nodeType!==1)return document.createDocumentFragment();
-  if(blocked.has(n.tagName))return document.createDocumentFragment();
+  if(n.namespaceURI!==htmlNS||blocked.has(n.tagName))return document.createDocumentFragment();
+  if(n.tagName==='DIV'&&n.classList.contains('tyc-rich-table-scroll')&&n.childElementCount===1&&n.firstElementChild.tagName==='TABLE'&&!Array.from(n.childNodes).some(x=>x.nodeType===3&&x.textContent.trim()))return node(n.firstElementChild);
   const t=tags.has(n.tagName)?n.tagName.toLowerCase():'span';
   if(t==='img'){
    const p=n.getAttribute('data-tyc-path')||'';
@@ -68,9 +109,15 @@ function cleaned(raw){
   }
   const el=document.createElement(t==='font'?'span':t);
   if(t==='a'){
-   try{const u=new URL(n.getAttribute('href'),location.href);
+   try{const href=n.getAttribute('href');if(!href||!href.trim())throw Error();const u=new URL(href,location.href);
     if(u.protocol==='https:'||u.protocol==='http:'){el.href=u.href;el.rel='noopener noreferrer';el.target='_blank';}}
    catch{}
+  }
+  if(t==='th'||t==='td'){
+   for(const attr of ['colspan','rowspan']){
+    const v=n.getAttribute(attr);if(/^\d{1,2}$/.test(v||'')&&+v>=1&&+v<=30)el.setAttribute(attr,String(+v));
+   }
+   if(t==='th'&&['row','col','rowgroup','colgroup'].includes(n.getAttribute('scope')))el.setAttribute('scope',n.getAttribute('scope'));
   }
   const style=n.style;
   if(t==='font'){
@@ -82,7 +129,7 @@ function cleaned(raw){
    const f=style.fontFamily.replace(/['"]/g,'').trim();if(fontList.includes(f))el.style.fontFamily=f;
    const size=style.fontSize;if(/^(1[1-9]|2\d|3[0-6])px$/.test(size))el.style.fontSize=size;
    const c=style.color;
-   if(/^#[\da-f]{6}$/i.test(c)||/^rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)$/i.test(c))el.style.color=c;
+   if(safeColor(c))el.style.color=c;
    if(style.fontWeight==='bold'||Number(style.fontWeight)>=600)el.style.fontWeight='bold';
    if(style.fontStyle==='italic')el.style.fontStyle='italic';
    const decoration=style.textDecorationLine||style.textDecoration||'';
@@ -91,15 +138,14 @@ function cleaned(raw){
    if(decoration.includes('line-through'))lines.push('line-through');
    if(lines.length)el.style.textDecoration=lines.join(' ');
    const background=style.backgroundColor;
-   if(/^#[\da-f]{6}$/i.test(background)||/^rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)$/i.test(background))el.style.backgroundColor=background;
-   if(['p','div','h2','h3','blockquote','ul','ol','li'].includes(t)&&
-      ['left','center','right','justify'].includes(style.textAlign))el.style.textAlign=style.textAlign;
+   if(safeColor(background))el.style.backgroundColor=background;
+   copyLayoutStyle(style,el.style,t);
   }
   for(const child of n.childNodes)el.append(node(child));
   return el;
  }
  const container=document.createElement('div');
- for(const n of html.body.childNodes)container.append(node(n));
+ for(const n of html.content.childNodes)container.append(node(n));
  return normalizePostSpacing(container).innerHTML;
 }
 async function loadImages(container,db){
@@ -117,11 +163,11 @@ async function loadImages(container,db){
  }));
 }
 function render(el,body,db){
- el.innerHTML=cleaned(body);
+ el.innerHTML=cleaned(body);wrapTables(el);
  if(db)loadImages(el,db);
 }
 function plain(body){
- const d=document.createElement('div');d.innerHTML=cleaned(body);return d.textContent||'';
+ const d=document.createElement('div');d.innerHTML=cleaned(body);for(const cell of d.querySelectorAll('th,td'))cell.append(' ');return d.textContent||'';
 }
 function preview(node,body,db){
  const d=document.createElement('div');d.innerHTML=cleaned(body);
@@ -146,9 +192,13 @@ function preview(node,body,db){
    if(n.dataset.tycGiphy)pic.dataset.tycGiphy=n.dataset.tycGiphy;
    pic.loading='lazy';return pic;
   }
-  const block=['P','DIV','H2','H3','BLOCKQUOTE','UL','OL','LI'].includes(n.tagName);
+  if(tableParts.has(n.tagName)){
+   if(n.tagName==='TABLE')return copy(document.createTextNode(' '+Array.from(n.querySelectorAll('th,td')).map(c=>c.textContent.trim()).join(' · ')+' '));
+   return null;
+  }
+  const block=['P','DIV','ARTICLE','H2','H3','BLOCKQUOTE','UL','OL','LI'].includes(n.tagName);
   if(remaining>0&&(block||n.tagName==='BR'))remaining=Math.max(0,remaining-1);
-  const el=document.createElement(n.tagName==='A'?'span':n.tagName.toLowerCase());
+  const el=document.createElement(['A','ARTICLE'].includes(n.tagName)?'span':n.tagName.toLowerCase());
   if(n.tagName==='A')el.className='community-preview-link-text';
   if(n.style.fontWeight)el.style.fontWeight=n.style.fontWeight;
   if(n.style.fontStyle)el.style.fontStyle=n.style.fontStyle;
@@ -180,7 +230,7 @@ function mount(host,initial,db,user){
  const wrap=document.createElement('div');wrap.className='community-rich-wrap';
  const tools=document.createElement('div');tools.className='community-rich-toolbar';tools.setAttribute('role','toolbar');tools.setAttribute('aria-label','Discussion editor formatting');
  const editor=document.createElement('div');editor.className='community-rich-editable';editor.contentEditable='true';editor.role='textbox';editor.setAttribute('aria-multiline','true');editor.setAttribute('aria-label','Discussion content');editor.dataset.placeholder=MOVEMENT?'Write here… Drag images here, paste, or use + Image.':'Write here… Paste an image (Ctrl+V / Cmd+V) or use + Image to upload.';
- editor.innerHTML=String(initial||'').trim()?cleaned(initial):'';
+ editor.innerHTML=String(initial||'').trim()?cleaned(initial):'';wrapTables(editor);
  editor.tabIndex=0;
  editor.spellcheck=true;
  const source=document.createElement('textarea');
@@ -189,15 +239,15 @@ function mount(host,initial,db,user){
  let sourceMode=false;
  // Safely parse HTML fragments even when they start with ordinary text.
  const cleanSource=value=>cleaned(String(value||''));
- const looksLikeLiteralMarkup=text=>/<\/?(?:div|p|br|h[23]|strong|b|em|ul|ol|li|span|blockquote)\b[^>]*>/i.test(text||'');
+ const looksLikeLiteralMarkup=text=>hasRichMarkup.test(text||'');
  const sourceValue=()=>{
   const literal=editor.textContent||'';
   // A prior plain-text paste may have left HTML tags displayed literally.
-  return looksLikeLiteralMarkup(literal)&&editor.querySelectorAll('div,p,h2,h3,ul,ol,blockquote').length<2?literal:editor.innerHTML;
+  return looksLikeLiteralMarkup(literal)&&editor.querySelectorAll('div,p,article,table,h2,h3,ul,ol,blockquote').length<2?literal:cleaned(editor.innerHTML);
  };
  const applySource=()=>{
   const sanitized=cleanSource(source.value);
-  editor.innerHTML=sanitized;
+  editor.innerHTML=sanitized;wrapTables(editor);
   loadImages(editor,db);
  };
  const message=document.createElement('p');message.className='community-rich-hint';message.setAttribute('role','status');message.setAttribute('aria-live','polite');message.textContent=MOVEMENT?'Drag and drop, paste, or select + Image. Up to 10 JPG, PNG, WebP or AVIF images (5 MB each). Published images are public.':'Paste an image with Ctrl+V / Cmd+V, or use + Image. Up to 10 JPG, PNG, WebP or AVIF images (5 MB each). Images are private to approved members.';
@@ -515,7 +565,11 @@ function mount(host,initial,db,user){
   }
   // Plain-text pastes remain text-only: never insert unsafe external HTML.
   e.preventDefault();
-  document.execCommand('insertText',false,clipboard?.getData('text/plain')||'');
+  const text=clipboard?.getData('text/plain')||'';
+  if(/^\s*<(?:article|table)\b/i.test(text)&&/<\/(?:article|table)>\s*$/i.test(text)){
+   document.execCommand('insertHTML',false,cleanSource(text));wrapTables(editor);return;
+  }
+  document.execCommand('insertText',false,text);
  });
  const filesDragged=e=>Array.from(e.dataTransfer?.types||[]).includes('Files');
  editor.addEventListener('dragover',e=>{if(!MOVEMENT||!filesDragged(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy';editor.classList.add('mp-file-drag-over');});
@@ -544,7 +598,7 @@ function mount(host,initial,db,user){
  plain:()=>{if(!sourceMode)return editor.textContent.trim();const d=document.createElement('div');d.innerHTML=cleanSource(source.value);return d.textContent.trim();},
  busy:()=>busy||urlImportBusy||!!reactions?.busy(),
  focus:()=>sourceMode?source.focus():editor.focus(),
- set:x=>{sourceMode=false;source.hidden=true;editor.hidden=false;htmlToggle.textContent='HTML';htmlToggle.setAttribute('aria-pressed','false');for(const select of formatSelects.values())select.disabled=false;editorRange=null;editor.innerHTML=String(x||'').trim()?cleaned(x):'';loadImages(editor,db);refreshToolbarState()}
+ set:x=>{sourceMode=false;source.hidden=true;editor.hidden=false;htmlToggle.textContent='HTML';htmlToggle.setAttribute('aria-pressed','false');for(const select of formatSelects.values())select.disabled=false;editorRange=null;editor.innerHTML=String(x||'').trim()?cleaned(x):'';wrapTables(editor);loadImages(editor,db);refreshToolbarState()}
  };
 }
 window.TYC_CommunityRich={mount,render,preview,plain,cleaned};
