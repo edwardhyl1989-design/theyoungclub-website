@@ -66,3 +66,16 @@ https://dev.theyoungclub.com/*
 
 /member-dm.js
   Cache-Control: no-cache
+
+# Public static illustrations: reuse downloaded artwork during navigation.
+# Short lifetime allows routine artwork updates; authenticated HTML/API data is unaffected.
+/media/*
+  Cache-Control: public, max-age=3600, must-revalidate
+/home-approved-sunset-hd.webp
+  Cache-Control: public, max-age=3600, must-revalidate
+/header-sprout-transparent.png
+  Cache-Control: public, max-age=3600, must-revalidate
+/tyc-sprout-mark.svg
+  Cache-Control: public, max-age=3600, must-revalidate
+/club-artistic-ribbon.svg
+  Cache-Control: public, max-age=3600, must-revalidate
