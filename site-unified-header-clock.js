@@ -30,7 +30,7 @@ function palette(h,stops){
  const mix=(x,y)=>Math.round(x+(y-x)*t);
  const c=a[1].map((v,k)=>mix(v,b[1][k])),d=a[2].map((v,k)=>mix(v,b[2][k]));
  const navy=navyNightWeight(h);
- if(navy){[10,22,43].forEach((v,k)=>c[k]=Math.round(c[k]+(v-c[k])*navy));[24,46,74].forEach((v,k)=>d[k]=Math.round(d[k]+(v-d[k])*navy));}
+ if(navy){[4,10,25].forEach((v,k)=>c[k]=Math.round(c[k]+(v-c[k])*navy));[12,25,48].forEach((v,k)=>d[k]=Math.round(d[k]+(v-d[k])*navy));}
  const lum=rgb=>rgb.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
  const low=Math.min(lum(c),lum(d)),high=Math.max(lum(c),lum(d));
  const contrast=(v)=>Math.min((Math.max(low,lum(v))+.05)/(Math.min(low,lum(v))+.05),(Math.max(high,lum(v))+.05)/(Math.min(high,lum(v))+.05));
@@ -346,7 +346,7 @@ function volumetricCloud(colors,variant=0){
   const useHourly=!shopRoute&&!entry.header.matches(families.shop);
   const moving=useHourly&&canFloat();
   const navy=useHourly?navyNightWeight(hour):0;
-  if(navy)ctx.filter='hue-rotate('+Math.round(navy*67)+'deg) saturate('+ (1-navy*.13).toFixed(3)+')';
+  if(navy)ctx.filter='hue-rotate('+Math.round(navy*67)+'deg) saturate('+ (1-navy*.08).toFixed(3)+') brightness('+ (1-navy*.24).toFixed(3)+')';
   if(useHourly){
    let accumulated=0;for(const [n,weight] of skyWeightsAt(hour).entries()){
     if(weight<=0)continue;ctx.globalAlpha=weight/(accumulated+weight);ctx.drawImage(scene(entry,n,moving,seconds),0,0);accumulated+=weight;
@@ -360,7 +360,7 @@ function volumetricCloud(colors,variant=0){
   const g=ctx.createLinearGradient(0,0,0,h);
   g.addColorStop(0,style.getPropertyValue('--tyc-sky-a').trim()||'#0c3b35');
   g.addColorStop(1,style.getPropertyValue('--tyc-sky-b').trim()||'#1c6352');
-  ctx.globalAlpha=.06+navy*.32;ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.globalAlpha=1;
+  ctx.globalAlpha=.06+navy*.43;ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.globalAlpha=1;
   const day=smooth((hour-5.45)/.65)*(1-smooth((hour-(useHourly?17.85:18.15))/(useHourly?.95:.75))),night=1-day;
   const altitude=Math.sin(Math.PI*clamp((hour-6)/12));
   const r=Math.min(11.5,Math.max(7,entry.artH*.145))*ratio;
@@ -376,7 +376,7 @@ function volumetricCloud(colors,variant=0){
   const now=new Date();return now.getHours()+now.getMinutes()/60;
  }
  // Use the last rendered header as a first-paint background on same-tab navigation.
- const cachePrefix='tyc-panorama-snapshot-v4-navy:';
+ const cachePrefix='tyc-panorama-snapshot-v5-deep-navy:';
  const families={main:'body.tyc-unified-header>header.p-header',club:'body.club-editorial-theme>header.club-top',shop:'body>header.shop-header'};
  const familyOf=h=>h.matches(families.club)?'club':h.matches(families.shop)?'shop':'main';
  const minuteNow=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
