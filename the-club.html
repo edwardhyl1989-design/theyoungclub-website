@@ -1860,4 +1860,12 @@ body.club-editorial-theme .club-editorial-header>#clubHomeTabs>button.active{col
 @media(hover:hover) and (pointer:fine){body.club-editorial-theme .club-editorial-header>#clubHomeTabs>button:hover{color:#82642E!important;background-color:#F5EFE380!important}body.club-editorial-theme .club-editorial-header>#clubHomeTabs>button:hover::after{transform:scaleX(1);opacity:1}}
 body.club-editorial-theme .club-editorial-header>#clubHomeTabs>button:focus-visible::after{transform:scaleX(1);opacity:1}
 @media(prefers-reduced-motion:reduce){.club-rail-snow i{animation:none;opacity:.4;top:var(--x)}body.club-editorial-theme .club-editorial-header>#clubHomeTabs>button,body.club-editorial-theme .club-editorial-header>#clubHomeTabs>button::after{transition:none}}
+</style><style id="club-tab-hover-final">
+html body.club-editorial-theme main .center #clubHomeTabs{position:relative;z-index:3;border-bottom:1px solid #E5E7EB!important;overflow:visible}
+html body.club-editorial-theme main .center #clubHomeTabs>button[data-tab]{position:relative;cursor:pointer;isolation:isolate;pointer-events:auto;color:#596577!important;-webkit-text-fill-color:currentColor!important;background:transparent!important;border-bottom:2px solid transparent!important;box-shadow:none!important;transition:color .24s ease,background-color .24s ease}
+html body.club-editorial-theme main .center #clubHomeTabs>button[data-tab].active{color:#14243D!important;font-weight:700;border-bottom-color:#B89A60!important}
+html body.club-editorial-theme main .center #clubHomeTabs>button[data-tab]::after{content:""!important;display:block!important;position:absolute;left:8%;right:8%;bottom:-1px;height:3px;background:linear-gradient(90deg,#B89A60,#F0DBA6,#B89A60)!important;border-radius:2px;transform:scaleX(0);transform-origin:center;opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.22,.7,.3,1),opacity .2s ease}
+html body.club-editorial-theme main .center #clubHomeTabs>button[data-tab]:is(:hover,:focus-visible){color:#82642E!important;background:#F5EFE3!important;border-radius:6px 6px 0 0}
+html body.club-editorial-theme main .center #clubHomeTabs>button[data-tab]:is(:hover,:focus-visible)::after{transform:scaleX(1);opacity:1}
+@media(prefers-reduced-motion:reduce){html body.club-editorial-theme main .center #clubHomeTabs>button[data-tab],html body.club-editorial-theme main .center #clubHomeTabs>button[data-tab]::after{transition:none}}
 </style></body></html>
