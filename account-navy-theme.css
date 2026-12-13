@@ -1,0 +1,47 @@
+
+/* Account and management pages: presentation only, shared THE CLUB palette. */
+body:is(.profile-editorial,.admin-users-editorial,.admin-members-editorial,.admin-reports-editorial,.tyc-support-inbox-page,.analytics-editorial){
+ --account-navy:#13233b;--account-gold:#96783d;--account-muted:#64748b;--account-line:#e3e6ea;--account-soft:#f5f6f8;
+ background:#fff!important;color:var(--account-navy);
+ --pf-bg:#fff;--pf-card:#fff;--pf-ink:#13233b;--pf-green:#13233b;--pf-gold:#96783d;--pf-line:#e3e6ea;--pf-muted:#64748b;
+ --au-bg:#fff;--au-card:#fff;--au-ink:#13233b;--au-green:#13233b;--au-gold:#96783d;--au-line:#e3e6ea;--au-muted:#64748b;
+ --am-bg:#fff;--am-card:#fff;--am-ink:#13233b;--am-green:#13233b;--am-gold:#96783d;--am-line:#e3e6ea;--am-muted:#64748b;
+ --aa-bg:#fff;--aa-card:#fff;--aa-ink:#13233b;--aa-green:#13233b;--aa-gold:#96783d;--aa-line:#e3e6ea;--aa-muted:#64748b;
+ --chat-paper:#fff;--chat-bg:#fff;--chat-ink:#13233b;--chat-green:#13233b;--chat-gold:#96783d;--chat-line:#e3e6ea;--chat-muted:#64748b;
+}
+html:has(body.analytics-editorial){background:#fff}
+body:is(.profile-editorial,.admin-users-editorial,.admin-members-editorial,.admin-reports-editorial,.tyc-support-inbox-page,.analytics-editorial) main :is(.profile-hero,.admin-heading,.analytics-hero){background:#fff!important;border-color:#e3e6ea!important;color:#13233b!important;box-shadow:none}
+body:is(.profile-editorial,.admin-users-editorial,.admin-members-editorial,.admin-reports-editorial,.tyc-support-inbox-page,.analytics-editorial) main :is(.profile-hero,.admin-heading,.analytics-hero) h1{color:#13233b!important}
+body:is(.profile-editorial,.admin-users-editorial,.admin-members-editorial,.admin-reports-editorial,.tyc-support-inbox-page,.analytics-editorial) main :is(.profile-hero,.admin-heading,.analytics-hero) :is(p,.analytics-lead,p span){color:#64748b!important}
+body:is(.admin-users-editorial,.admin-members-editorial,.admin-reports-editorial,.tyc-support-inbox-page) main .admin-kicker{color:#96783d!important}
+body:is(.admin-users-editorial,.admin-members-editorial,.admin-reports-editorial,.tyc-support-inbox-page) main .admin-kicker::before{background:#b39860}
+body:is(.admin-users-editorial,.admin-members-editorial,.admin-reports-editorial,.tyc-support-inbox-page) main .admin-top-links .admin-back{background:#fff!important;border-color:#e3e6ea!important;color:#13233b!important}
+body:is(.admin-users-editorial,.admin-members-editorial,.admin-reports-editorial,.tyc-support-inbox-page) main .admin-top-links .admin-back:hover{background:#faf7ef!important;border-color:#b39860!important}
+body:is(.admin-users-editorial,.admin-members-editorial,.admin-reports-editorial) main :is(.admin-stat,.admin-member,.admin-member-compact,.admin-list-heading,.admin-member-quickbar,.tyc-users-section,.tyc-user-stat:not(.tyc-user-stat-banned),.admin-login-management,.admin-nickname-requests){background:#fff!important;border-color:#e3e6ea!important}
+body:is(.admin-members-editorial,.admin-reports-editorial) main .admin-stat::before{background:linear-gradient(90deg,#13233b,#b39860)}
+body:is(.admin-users-editorial,.admin-members-editorial,.admin-reports-editorial,.tyc-support-inbox-page) main :is(.admin-toolbar,.tyc-users-controls,.admin-guide,.mod-tabs,.admin-member-details,.admin-statement,.admin-pta-experience,.mod-content-body,.mod-rich-preview,.admin-nickname-request){background:#f5f6f8!important;border-color:#e3e6ea!important}
+body:is(.admin-users-editorial,.admin-members-editorial,.admin-reports-editorial) main :is(.admin-toolbar button,.admin-action:not(.secondary):not(.warn):not(.danger),.tyc-users-role-save,.tyc-users-heading button,.admin-quick-refresh,.mod-tabs button[aria-pressed=true]){background:#13233b!important;border-color:#13233b!important;color:#fff!important}
+body:is(.admin-users-editorial,.admin-members-editorial,.admin-reports-editorial) main :is(.admin-toolbar button,.admin-action:not(.secondary):not(.warn):not(.danger),.tyc-users-role-save,.tyc-users-heading button,.admin-quick-refresh):hover:not(:disabled){background:#263b56!important}
+body:is(.admin-members-editorial,.admin-reports-editorial) main :is(.admin-action.secondary,.admin-inline-trigger,.admin-toggle-details,.admin-quick-reset,.mod-tabs button:not([aria-pressed=true])){background:#fff!important;color:#13233b!important;border-color:#e3e6ea!important}
+body.admin-members-editorial main .admin-inline-dropdown.has-selection .admin-inline-trigger{background:#13233b!important;color:#fff!important;border-color:#13233b!important}
+body.admin-members-editorial main :is(.admin-member-person h3,.admin-summary-fact-value){color:#13233b!important}
+body.admin-members-editorial main :is(.admin-member-person .admin-subtitle,.admin-summary-expand){color:#64748b!important}
+body:is(.admin-users-editorial,.admin-members-editorial,.admin-reports-editorial) main :is(.admin-toolbar,.tyc-users-controls,.admin-member-quickbar) :is(input,select){background:#fff!important;border-color:#e3e6ea!important;color:#13233b!important}
+body.admin-users-editorial main .tyc-users-table tbody tr:hover{background:#f5f6f8}
+body.profile-editorial main :is(.profile-summary-item,.profile-admin-panel,.profile-edit-form.profile-nickname-exception,#professional-form fieldset){background:#f5f6f8!important;border-color:#e3e6ea!important}
+body.profile-editorial main :is(.profile-edit-form button:not(.profile-nickname-request-toggle):not(.profile-request-cancel),.profile-action:not(.profile-action-outline),#professional-form button[type=submit]){background:#13233b!important;border-color:#13233b!important;color:#fff!important}
+body.profile-editorial main :is(.profile-admin-link,.profile-action-outline,.profile-nickname-request-toggle,.profile-request-cancel){background:#fff!important;border-color:#e3e6ea!important;color:#13233b!important}
+body.profile-editorial main :is(.profile-admin-link,.profile-action-outline,.profile-nickname-request-toggle,.profile-request-cancel):hover{background:#faf7ef!important;border-color:#b39860!important}
+body.profile-editorial main #professional-verification{--pv-ink:#13233b;--pv-muted:#64748b;--pv-border:#e3e6ea}
+body.profile-editorial main #professional-status{background:#f5f6f8;color:#13233b}
+body.analytics-editorial main :is(.analytics-tools,.analytics-management-box,.analytics-page-filter,.analytics-trend-selection,.analytics-trend-stat){background:#f5f6f8!important;border-color:#e3e6ea!important}
+body.analytics-editorial main .analytics-track{background:#e3e6ea}
+body.analytics-editorial main .analytics-fill{background:linear-gradient(90deg,#13233b,#48617d)}
+body.analytics-editorial main :is(#analytics-refresh,#visitor-exclusion-form button){background:#13233b!important;border-color:#13233b!important;color:#fff!important}
+body.analytics-editorial main :is(#analytics-refresh,#visitor-exclusion-form button):hover:not(:disabled){background:#263b56!important}
+body.tyc-support-inbox-page main :is(.tyc-support-admin-sidebar-head,.tyc-support-admin-thread-head){background:#f5f6f8!important}
+body.tyc-support-inbox-page main .tyc-support-admin-thread-btn:is(:hover,.is-active){background:#f5f6f8!important}
+body.tyc-support-inbox-page main .tyc-support-admin-thread-btn.is-active{box-shadow:inset 3px 0 #13233b}
+body.tyc-support-inbox-page main .tyc-support-admin-message.is-admin .tyc-support-admin-message-body,body.tyc-support-inbox-page main .tyc-support-admin-reply-bottom button{background:#13233b!important;border-color:#13233b!important;color:#fff!important}
+body.tyc-support-inbox-page main .tyc-support-admin-reply-bottom button:hover:not(:disabled){background:#263b56!important}
+body.tyc-support-inbox-page main .tyc-support-admin-message:not(.is-admin) .tyc-support-admin-message-body{color:#13233b}
