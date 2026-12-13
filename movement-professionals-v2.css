@@ -227,7 +227,7 @@ body.fitness-page .mp-grid [data-family] .mp-category-new{color:#c52232}
 .mp-grid .mp-saved-filter span{font-size:18px;line-height:1}
 @media(max-width:540px){.mp-grid .fitness-controls .search{flex-basis:100%}.mp-grid .fitness-controls select{flex:1 1 auto}.mp-grid .mp-saved-filter{font-size:12px}}
 
-/* Reserve independent label, NEW, and count columns so new posts never resize the topic rows. */
+/* Reserve the NEW space next to the label and a fixed count column. */
 @media(min-width:1091px){
  .mp-grid{grid-template-columns:316px minmax(0,1fr)}
 }
@@ -236,7 +236,7 @@ body.fitness-page .mp-grid [data-family] .mp-category-new{color:#c52232}
 }
 .mp-grid .fitness-categories :is(.mp-all,.mp-group-button,.mp-subtopic){
  display:grid;
- grid-template-columns:minmax(0,1fr) 55px;
+ grid-template-columns:minmax(0,1fr) 26px;
  align-items:center;
  column-gap:6px;
  width:100%;
@@ -245,11 +245,12 @@ body.fitness-page .mp-grid [data-family] .mp-category-new{color:#c52232}
 }
 .mp-grid .fitness-categories .mp-topic-line .mp-group-button{flex:1 1 0;width:auto;padding-inline:5px}
 .mp-grid .fitness-categories .mp-expand{flex-basis:21px}
-.mp-grid .fitness-categories .mp-category-name{min-width:0;gap:6px}
-.mp-grid .fitness-categories .mp-category-label{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
-.mp-grid .fitness-categories .mp-category-counters{display:grid;grid-template-columns:25px 26px;column-gap:4px;align-items:center;justify-items:end;min-width:55px}
-.mp-grid .fitness-categories .mp-category-counters .mp-category-new{margin:0;white-space:nowrap;line-height:1.2;text-align:right}
-.mp-grid .fitness-categories .mp-category-counters .mp-category-new.is-idle{visibility:hidden;animation:none}
+.mp-grid .fitness-categories .mp-category-name{min-width:0;gap:0}
+.mp-grid .fitness-categories .mp-category-name>.mp-nav-icon{margin-inline-end:6px}
+.mp-grid .fitness-categories .mp-category-label{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+.mp-grid .fitness-categories .mp-category-counters{display:grid;grid-template-columns:26px;align-items:center;justify-items:end;min-width:26px}
+.mp-grid .fitness-categories .mp-category-name>.mp-category-new{flex:0 0 21px;min-width:21px;margin:0 0 0 3px;font-size:8px;letter-spacing:.025em;white-space:nowrap;line-height:1.2;text-align:left}
+.mp-grid .fitness-categories .mp-category-name>.mp-category-new.is-idle{visibility:hidden;animation:none}
 .mp-grid .fitness-categories .mp-category-counters .count{width:26px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mp-grid .fitness-categories .mp-subtopic{min-height:31px}
 @media(max-width:760px){
