@@ -631,3 +631,12 @@ body.tyc-approved-home main.p-main .p-career-bubble:focus-visible{outline-color:
 
 /* Center the arrow independently of inherited line-height and alignment. */
 body.tyc-approved-home main.p-main .p-career-bubble-action>span::before{position:absolute!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;margin:0!important;transform:translate(-50%,-50%)!important;display:block!important;}
+
+/* Homepage introduction — white, deep navy and champagne gold. */
+body.tyc-approved-home>.tyc-discovery{background:#fff!important;border-top:1px solid #e5e7eb}
+body.tyc-approved-home>.tyc-discovery::after{background:linear-gradient(95deg,#13233b,#b39860);opacity:.13}
+body.tyc-approved-home>.tyc-discovery .p-intro-title h2{color:#13233b;border-left-color:#b39860}
+body.tyc-approved-home>.tyc-discovery .p-intro-title h2 em{color:#96783d}
+body.tyc-approved-home>.tyc-discovery .p-intro-title img{filter:brightness(0) saturate(100%) invert(12%) sepia(24%) saturate(1357%) hue-rotate(175deg) brightness(95%) contrast(95%)}
+body.tyc-approved-home>.tyc-discovery>p{color:#596577}
+body.tyc-approved-home>.tyc-discovery>p[lang="ko"]{border-left-color:#d9c8a5}
