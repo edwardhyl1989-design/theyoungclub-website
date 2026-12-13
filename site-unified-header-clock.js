@@ -150,6 +150,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  const cloudMotionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
  const canFloat=()=>!shopRoute&&!cloudMotionPreference.matches;
  const cloudEpoch=performance.now();
+ const cloudFrameRate=()=>window.matchMedia('(max-width:760px)').matches?6:8;
  // Five hand-composed, resolution-independent landscapes. No stretched raster,
  // sinusoidal mountain bands, blurred cloud blobs or duplicate scenery.
  const palettes=[
@@ -407,7 +408,7 @@ function volumetricCloud(colors,variant=0){
   const hour=hourNow(),key=hour.toFixed(4)+'|'+headers.map(e=>{const r=e.header.getBoundingClientRect(),b=e.brand.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height),Math.round(b.left-r.left)].join('x')}).join(';');
   const seconds=(performance.now()-cloudEpoch)/1000;
   const animated=canFloat()&&headers.some(e=>!e.header.matches(families.shop));
-  const frameKey=key+'|'+(animated?Math.floor(seconds*12):'static');
+  const frameKey=key+'|'+(animated?Math.floor(seconds*cloudFrameRate()):'static');
   if(frameKey===lastKey)return;lastKey=frameKey;
   const style=getComputedStyle(root),drawStart=performance.now();
   for(const e of headers){try{render(e,hour,style,seconds);e.header.dataset.tycSkyReady='';saveSnapshot(e,key);}catch(err){console.warn('Header panorama unavailable',err);}}
@@ -432,8 +433,8 @@ function volumetricCloud(colors,variant=0){
  window.addEventListener('focus',queue);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)queue();});
  setInterval(()=>{if(!document.hidden)queue();},15000);
- // Smooth, slow cloud drift at up to 12 fps with adaptive rendering in every sky phase; pause when hidden or reduced-motion.
- if(!shopRoute)setInterval(()=>{if(!document.hidden&&canFloat()&&headers.length&&performance.now()-lastDrawAt>=Math.max(65,drawCost*2))queue();},1000/12);
+ // Smooth, slow cloud drift at up to 8 fps (6 on mobile) with adaptive rendering in every sky phase; pause when hidden or reduced-motion.
+ if(!shopRoute)setInterval(()=>{if(!document.hidden&&canFloat()&&headers.length&&performance.now()-lastDrawAt>=Math.max(1000/cloudFrameRate(),drawCost*3))queue();},1000/8);
  cloudMotionPreference.addEventListener?.('change',queue);
 })();
 
