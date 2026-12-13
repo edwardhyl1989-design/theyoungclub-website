@@ -269,7 +269,7 @@ body.fitness-page .mp-grid [data-family] .mp-category-new{color:#c52232}
 #detail-content>.mp-detail-meta-actions>.post-meta{gap:5px;line-height:1.25;min-width:0}
 #detail-content .mp-detail-meta-actions>.mp-engagement{margin:0 0 0 auto;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 #detail-content .mp-detail-meta-actions>.mp-engagement>span{margin:0 2px 0 0;white-space:nowrap}
-#detail-content .detail-body{margin:12px 0 18px}
+#detail-content .detail-body{margin:6px 0 18px;padding-top:5px;border-top:1px solid #d5dce5}
 #detail-content .detail-body.community-rich-content>:first-child{margin-top:0}
 @media(max-width:600px){
  #post-detail.fitness-dialog{padding:12px 15px 18px}
