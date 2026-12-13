@@ -247,3 +247,18 @@
 .tyc-support-widget .tyc-support-operator-thread:hover{background:#f1eadb;border-color:#cbb891}
 .tyc-support-widget :is(button,a):focus-visible{outline:2px solid #9d7e40;outline-offset:2px}
 @media(max-width:760px){body>.tyc-support-widget>.tyc-support-launcher{box-shadow:0 4px 12px #382f2026!important}}
+
+/* Shared THE CLUB palette for all floating support messengers. */
+.tyc-support-widget{--chat-paper:#fff;--chat-bg:#F7F8FA;--chat-line:#E5E7EB;--chat-ink:#14243D;--chat-gold:#B89A60;--chat-green:#14243D;--chat-muted:#596577}
+.tyc-support-widget>.tyc-support-launcher{background:#fff;border-color:#E5E7EB;color:#14243D;box-shadow:0 2px 8px #29282e12}
+.tyc-support-widget>.tyc-support-launcher:hover{background:#F5EFE3;border-color:#D9C8A5;box-shadow:0 4px 12px #29282e18}
+.tyc-support-widget .tyc-support-panel{border-color:#E5E7EB;box-shadow:0 16px 45px #14243D1a,0 3px 10px #14243D0d}
+.tyc-support-widget .tyc-support-heading{background:#F5EFE3}
+.tyc-support-widget .tyc-support-state{background:#fff;border-color:var(--chat-line);color:var(--chat-muted)}
+.tyc-support-widget :is(.tyc-support-close,.tyc-support-new,.tyc-support-operator-bar button,.tyc-support-input,.tyc-support-guest input,.tyc-support-operator-thread,.tyc-support-message-body){background:#fff;border-color:var(--chat-line);color:var(--chat-ink)}
+.tyc-support-widget .tyc-support-message.is-visitor .tyc-support-message-body,.tyc-support-widget .tyc-support-submit button,.tyc-support-widget .tyc-support-operator .tyc-support-form button{background:var(--chat-green);border-color:var(--chat-green);color:#fff}
+.tyc-support-widget .tyc-support-submit button:hover:not(:disabled),.tyc-support-widget .tyc-support-operator .tyc-support-form button:hover:not(:disabled){background:#263B57}
+.tyc-support-widget :is(.tyc-support-close,.tyc-support-new,.tyc-support-operator-bar button,.tyc-support-operator-thread):hover{background:#F5EFE3;border-color:#D9C8A5}
+.tyc-support-widget :is(.tyc-support-guest label,.tyc-support-message-label,.tyc-support-operator-bar a){color:#596577}
+.tyc-support-widget .tyc-support-transcript,.tyc-support-widget .tyc-support-panel>.tyc-support-transcript,.tyc-support-widget .tyc-support-operator-list{scrollbar-color:#CBD0D8 transparent}
+@media(max-width:760px){body>.tyc-support-widget>.tyc-support-launcher{box-shadow:0 2px 8px #29282e12!important}}
