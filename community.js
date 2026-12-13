@@ -283,7 +283,7 @@ async function toggleBookmark(topic){
  if(saved)bookmarks.delete(topic.id);else bookmarks.add(topic.id);
  if(activeTopic?.id===topic.id){
   const button=$('detail').querySelector('.topic-detail-bookmark');
-  if(button){button.textContent=saved?'☆ Save discussion':'★ Saved';button.setAttribute('aria-pressed',String(!saved));}
+  if(button){button.textContent=saved?'☆ Save discussion':'★ Saved';button.classList.toggle('saved',!saved);button.setAttribute('aria-pressed',String(!saved));button.setAttribute('aria-label',(saved?'Save discussion: ':'Remove saved discussion: ')+topic.title);}
  }
  if(!$('topics').classList.contains('hidden'))renderTopics();
 }
@@ -555,9 +555,10 @@ function renderTopics(){
   renderStudyFilters(cat);renderCareerFilters(cat);
   if(!root){status((EN?"Could not find the discussion list. Please refresh.":'게시글 목록을 찾지 못했습니다. 새로고침 후 다시 시도해 주세요.'),true);return;}
   root.replaceChildren();
+  const savedOnly=$('savedOnly').checked;
   const sort=$('topicSort').value;
-  const selected=topics.filter(t=>(isAdmin||(!t.is_hidden&&!t.is_deleted&&!noticeExpired(t)))&&noticeVisible(t,cat,sort)&&categoryMatches(t,cat)&&studyMatches(t,cat)&&(!q||`${t.title} ${t.body} ${t.study_subject||''} ${t.study_type||''} ${(t.study_files||[]).map(f=>f.name).join(' ')}`.toLowerCase().includes(q))&&(!$('savedOnly').checked||bookmarks.has(t.id)));
-  if(sort==='hall')selected.splice(0,selected.length,...selected.filter(t=>!t.is_notice&&honorActive(t.id)));
+  const selected=topics.filter(t=>(isAdmin||(!t.is_hidden&&!t.is_deleted&&!noticeExpired(t)))&&(savedOnly?(!t.is_hidden&&!t.is_deleted&&!noticeExpired(t)):noticeVisible(t,cat,sort))&&categoryMatches(t,cat)&&studyMatches(t,cat)&&(!q||`${t.title} ${t.body} ${t.study_subject||''} ${t.study_type||''} ${(t.study_files||[]).map(f=>f.name).join(' ')}`.toLowerCase().includes(q))&&(!savedOnly||bookmarks.has(t.id)));
+  if(sort==='hall'&&!savedOnly)selected.splice(0,selected.length,...selected.filter(t=>!t.is_notice&&honorActive(t.id)));
  selected.sort((a,b)=>{
   if(!!a.is_notice!==!!b.is_notice)return a.is_notice?-1:1;
   if(a.is_notice&&b.is_notice)return new Date(b.created_at)-new Date(a.created_at);
@@ -572,7 +573,7 @@ function renderTopics(){
   categoryTabs();scheduleNoticeRefresh();
   const notices=selected.filter(t=>t.is_notice),discussionsOnly=selected.filter(t=>!t.is_notice);
   text('communityTopicCount',discussionsOnly.length+' TOPICS');
-  if(!selected.length){root.append(make('p','meta',(EN?"No discussions yet, or no matching results.":'아직 게시글이 없거나 검색 결과가 없습니다.')));return;}
+  if(!selected.length){root.append(make('p','meta',savedOnly?(EN?'No saved discussions in this selection.':'이 범위에 저장한 게시글이 없습니다.'):(EN?'No discussions yet, or no matching results.':'아직 게시글이 없거나 검색 결과가 없습니다.')));return;}
   const heading=make('div','community-board-head');
   for(const label of ['NO.','CATEGORY','DISCUSSION','ID / NAME','POSTED','VIEWS','LIKES'])heading.append(make('span','',label));
   const saveHeading=make('span','community-board-save-heading');
@@ -1320,7 +1321,7 @@ window.addEventListener('popstate',()=>{
   renderTopics();
   requestAnimationFrame(()=>$('topics').scrollIntoView({behavior:'auto',block:'start'}));
  }
-});$('search').oninput=renderTopics;$('filter').onchange=()=>{if(matchMedia('(max-width:760px)').matches)$('topicSort').value='newest';renderTopics();};$('topicSort').onchange=renderTopics;$('savedOnly').onchange=renderTopics;
+});$('search').oninput=renderTopics;$('filter').onchange=()=>{if(matchMedia('(max-width:760px)').matches)$('topicSort').value='newest';renderTopics();};$('topicSort').onchange=renderTopics;$('savedOnly').onchange=()=>{if($('savedOnly').checked&&$('topicSort').value==='hall')$('topicSort').value='newest';renderTopics();};
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden){
   if(isMember)refreshNoticeDirectory();
