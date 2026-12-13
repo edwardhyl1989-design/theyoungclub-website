@@ -688,3 +688,51 @@ body.community-editorial :is(.dialog-heading,.community-rich-toolbar){background
 body.community-editorial :is(dialog,#detail) :is(input:not([type=checkbox]):not([type=color]),textarea,select){background-color:#fff;border-color:#e3e6ea;color:#13233b}
 body.community-editorial main :is(.community-study-heading,.community-study-panel>select,.community-study-chip:not([data-subject]),.community-study-file button,.community-study-download button){color:#13233b;border-color:#e3e6ea;background-color:#fff}
 body.community-editorial main :is(.community-compact-rank-icon,.community-section-eyebrow,.community-feed-heading,.community-hub-kicker){color:#96783d!important}
+
+/* Midnight Luxury — only the existing verified-member sprout card.
+   Its real stars, tooltips, tap target and surrounding layout remain unchanged. */
+@property --community-sprout-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
+body.community-editorial .community-hero-art.community-hero-sprout{
+ box-sizing:border-box;position:relative;isolation:isolate;
+ border:1.5px solid #b39860;
+ background:radial-gradient(ellipse at 50% 47%,#203e57,#101e30 52%,#080f1e) padding-box,conic-gradient(from var(--community-sprout-angle),#806237,#ffe7aa,#ac894e,#514027,#e7c37d,#806237) border-box!important;
+ border-color:transparent!important;
+ box-shadow:0 12px 30px #13233b26,0 0 12px #b398601a;
+ animation:community-sprout-gold-border 9s linear infinite;
+}
+body.community-editorial .community-hero-art.community-hero-sprout::before,
+body.community-editorial .community-hero-art.community-hero-sprout::after{
+ content:"";position:absolute;pointer-events:none;z-index:0;left:50%;top:50%;
+ box-sizing:border-box;border-radius:50%;
+}
+body.community-editorial .community-hero-art.community-hero-sprout::before{
+ width:62%;height:43%;border:1px solid #d9b77477;transform:translate(-50%,-50%) rotate(-27deg);
+ box-shadow:0 0 15px #c7a66420;
+}
+body.community-editorial .community-hero-art.community-hero-sprout::after{
+ width:55%;height:58%;border:1px solid #d9b77444;
+ background:radial-gradient(circle at 50% 0%,#fff2bf 0 1px,#e2c480bb 2px,transparent 9px);
+ transform:translate(-50%,-50%) rotate(40deg);
+ animation:community-sprout-orbit 12s linear infinite;
+}
+body.community-editorial .community-hero-art.community-hero-sprout .community-hero-sprout-image{
+ width:clamp(210px,70%,380px);max-width:88%;height:auto;
+ filter:brightness(1.13) drop-shadow(0 0 12px #4ee8b18c);
+ animation:community-sprout-breathe 4s ease-in-out infinite;
+}
+body.community-editorial .community-hero-art .community-verified-stars{z-index:1}
+body.community-editorial .community-hero-art .community-verified-star::after,
+body.community-editorial .community-sprout-identity::after{background:#13233b;border-color:#b39860;color:#fff2cc}
+@keyframes community-sprout-gold-border{to{--community-sprout-angle:360deg}}
+@keyframes community-sprout-orbit{to{transform:translate(-50%,-50%) rotate(400deg)}}
+@keyframes community-sprout-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px);filter:brightness(1.2) drop-shadow(0 0 18px #63eec588)}}
+@media(max-width:760px){
+ body.community-editorial .community-hero-art.community-hero-sprout .community-hero-sprout-image{width:200px;max-width:75%}
+ body.community-editorial .community-hero-art.community-hero-sprout::before{width:47%;height:62%}
+ body.community-editorial .community-hero-art.community-hero-sprout::after{width:36%;height:76%}
+}
+@media(prefers-reduced-motion:reduce){
+ body.community-editorial .community-hero-art.community-hero-sprout,
+ body.community-editorial .community-hero-art.community-hero-sprout::after,
+ body.community-editorial .community-hero-art.community-hero-sprout .community-hero-sprout-image{animation:none!important}
+}
