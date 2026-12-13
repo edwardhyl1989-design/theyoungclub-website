@@ -1,7 +1,8 @@
 /* THE YOUNG CLUB community emoji, GIPHY search, and private uploads. API key remains server-side. */
 (()=>{'use strict';
-const EN=(document.documentElement.dataset.communityLanguage==='en'||/\/community-en(?:\.html)?\/?$/i.test(location.pathname));
-const BUCKET='tyc-community-images';
+const EN=(document.body?.classList.contains('fitness-page')||document.documentElement.dataset.communityLanguage==='en'||/\/community-en(?:\.html)?\/?$/i.test(location.pathname));
+const MOVEMENT=document.body?.classList.contains('fitness-page')&&['en','ko'].includes(document.body.dataset.audience);
+const BUCKET=MOVEMENT?'tyc-movement-images':'tyc-community-images';
 const pathRE=/^[a-f0-9-]{36}\/[a-f0-9-]{36}\.gif$/i;
 const giphyRE=/^[A-Za-z0-9]{4,90}$/;
 const emojis={
@@ -46,7 +47,7 @@ function attach({host,db,user,onEmoji,onGif,onGiphy=()=>{},canAddGif=()=>true}){
  const giphyCredit=document.createElement('a');giphyCredit.className='community-giphy-attribution';giphyCredit.href='https://giphy.com/';giphyCredit.target='_blank';giphyCredit.rel='noopener noreferrer';giphyCredit.textContent='Powered by GIPHY';
  giphyView.append(giphyInput,giphyGrid,giphyCredit);
  const gifIntro=document.createElement('p');gifIntro.className='community-reaction-note';
- gifIntro.textContent=(EN?"Choose a GIF you uploaded, or add a new one (max 5 MB). Only approved members can view these files.":'Choose a GIF you uploaded, or add a new one (max 5 MB). Only approved members can view these files. / 내가 올린 GIF 중 선택하거나 새 GIF를 업로드하세요.');
+ gifIntro.textContent=MOVEMENT?'Choose a GIF you uploaded, or add a new one (max 5 MB). Published GIFs are public.':(EN?"Choose a GIF you uploaded, or add a new one (max 5 MB). Only approved members can view these files.":'Choose a GIF you uploaded, or add a new one (max 5 MB). Only approved members can view these files. / 내가 올린 GIF 중 선택하거나 새 GIF를 업로드하세요.');
  const upload=btn('＋ Upload GIF','community-gif-upload',()=>file.click());
  const gifGrid=div('community-gif-grid');
  gifView.append(gifIntro,upload,file,gifGrid);

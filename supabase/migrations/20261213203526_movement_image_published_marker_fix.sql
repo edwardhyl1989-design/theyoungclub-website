@@ -1,0 +1,1 @@
+alter policy movement_images_read_published on storage.objects using (bucket_id='tyc-movement-images' and exists (select 1 from public.fitness_posts p where left(p.body, length('<!--tyc-movement-rich-v1-->'))='<!--tyc-movement-rich-v1-->' and strpos(p.body,'data-tyc-path="' || storage.objects.name || '"')>0));

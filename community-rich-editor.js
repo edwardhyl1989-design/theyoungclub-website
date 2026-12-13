@@ -2,8 +2,9 @@
    Private, members-only images. All stored HTML is sanitized before display.
    Plain-text legacy discussions remain supported. */
 (()=>{'use strict';
-const EN=(document.documentElement.dataset.communityLanguage==='en'||/\/community-en(?:\.html)?\/?$/i.test(location.pathname));
-const BUCKET='tyc-community-images';
+const EN=(document.body?.classList.contains('fitness-page')||document.documentElement.dataset.communityLanguage==='en'||/\/community-en(?:\.html)?\/?$/i.test(location.pathname));
+const MOVEMENT=document.body?.classList.contains('fitness-page')&&['en','ko'].includes(document.body.dataset.audience);
+const BUCKET=MOVEMENT?'tyc-movement-images':'tyc-community-images';
 const fontList=['Arial','Noto Sans KR','Georgia','Verdana','Times New Roman','Trebuchet MS','Tahoma','Courier New'];
 const tags=new Set(['P','DIV','BR','B','STRONG','I','EM','U','S','H2','H3','BLOCKQUOTE','UL','OL','LI','A','SPAN','FONT','IMG']);
 const blocked=new Set(['SCRIPT','STYLE','SVG','IFRAME','OBJECT','EMBED','FORM','INPUT','BUTTON','VIDEO','AUDIO','TEMPLATE','MATH']);
@@ -112,7 +113,7 @@ async function loadImages(container,db){
   if(!pathPattern.test(path))return;
   try{const {data,error}=await db.storage.from(BUCKET).createSignedUrl(path,3600);
    if(error)throw error;if(image.isConnected)image.src=data.signedUrl;
-  }catch(e){image.alt='Image unavailable (member access required)';image.classList.add('community-rich-image-unavailable');}
+  }catch(e){image.alt=MOVEMENT?'Image unavailable':'Image unavailable (member access required)';image.classList.add('community-rich-image-unavailable');}
  }));
 }
 function render(el,body,db){
@@ -178,7 +179,7 @@ document.addEventListener('selectionchange',()=>{
 function mount(host,initial,db,user){
  const wrap=document.createElement('div');wrap.className='community-rich-wrap';
  const tools=document.createElement('div');tools.className='community-rich-toolbar';tools.setAttribute('role','toolbar');tools.setAttribute('aria-label','Discussion editor formatting');
- const editor=document.createElement('div');editor.className='community-rich-editable';editor.contentEditable='true';editor.role='textbox';editor.setAttribute('aria-multiline','true');editor.setAttribute('aria-label','Discussion content');editor.dataset.placeholder='Write here… Paste an image (Ctrl+V / Cmd+V) or use + Image to upload.';
+ const editor=document.createElement('div');editor.className='community-rich-editable';editor.contentEditable='true';editor.role='textbox';editor.setAttribute('aria-multiline','true');editor.setAttribute('aria-label','Discussion content');editor.dataset.placeholder=MOVEMENT?'Write here… Drag images here, paste, or use + Image.':'Write here… Paste an image (Ctrl+V / Cmd+V) or use + Image to upload.';
  editor.innerHTML=String(initial||'').trim()?cleaned(initial):'';
  editor.tabIndex=0;
  editor.spellcheck=true;
@@ -199,7 +200,7 @@ function mount(host,initial,db,user){
   editor.innerHTML=sanitized;
   loadImages(editor,db);
  };
- const message=document.createElement('p');message.className='community-rich-hint';message.setAttribute('role','status');message.setAttribute('aria-live','polite');message.textContent='Paste an image with Ctrl+V / Cmd+V, or use + Image. Up to 10 JPG, PNG, WebP or AVIF images (5 MB each). Images are private to approved members.';
+ const message=document.createElement('p');message.className='community-rich-hint';message.setAttribute('role','status');message.setAttribute('aria-live','polite');message.textContent=MOVEMENT?'Drag and drop, paste, or select + Image. Up to 10 JPG, PNG, WebP or AVIF images (5 MB each). Published images are public.':'Paste an image with Ctrl+V / Cmd+V, or use + Image. Up to 10 JPG, PNG, WebP or AVIF images (5 MB each). Images are private to approved members.';
  // Keep the selected phrase when a formatting dropdown receives focus.
  let editorRange=null;
  const formatSelects=new Map();
@@ -440,7 +441,7 @@ function mount(host,initial,db,user){
  // Authorized URL import uses the same authenticated private upload pipeline.
  // No service key, server-side proxy, hotlink, or change to storage policies.
  let urlImportBusy=false;
- if(EN&&user?.id==='c07a70d7-292c-4abc-a8ce-1c6f70d33beb'){
+ if(!MOVEMENT&&EN&&user?.id==='c07a70d7-292c-4abc-a8ce-1c6f70d33beb'){
   const openImport=document.createElement('button');
   openImport.type='button';openImport.textContent='＋ Image URL';openImport.title='Import a licensed Wikimedia Commons image';openImport.setAttribute('aria-expanded','false');
   const importPanel=document.createElement('span');importPanel.hidden=true;importPanel.style.cssText='display:none;flex-wrap:wrap;gap:6px;align-items:center;max-width:100%';
@@ -516,7 +517,23 @@ function mount(host,initial,db,user){
   e.preventDefault();
   document.execCommand('insertText',false,clipboard?.getData('text/plain')||'');
  });
- editor.addEventListener('drop',e=>{e.preventDefault();message.textContent='Use + Image to upload pictures.';});
+ const filesDragged=e=>Array.from(e.dataTransfer?.types||[]).includes('Files');
+ editor.addEventListener('dragover',e=>{if(!MOVEMENT||!filesDragged(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy';editor.classList.add('mp-file-drag-over');});
+ editor.addEventListener('dragleave',e=>{if(!editor.contains(e.relatedTarget))editor.classList.remove('mp-file-drag-over');});
+ editor.addEventListener('drop',e=>{
+  e.preventDefault();editor.classList.remove('mp-file-drag-over');
+  const dropped=Array.from(e.dataTransfer?.files||[]);
+  if(!MOVEMENT){message.textContent='Use + Image to upload pictures.';return;}
+  if(!dropped.length)return; // Existing image move/copy is handled by the image-editing tools.
+  if(busy||sourceMode){message.textContent='Finish the current upload and use Visual mode first.';return;}
+  if(imageCount()+dropped.length>10){message.textContent='Maximum 10 images per discussion.';return;}
+  editor.focus();
+  let range=document.caretRangeFromPoint?.(e.clientX,e.clientY);
+  if(!range&&document.caretPositionFromPoint){const point=document.caretPositionFromPoint(e.clientX,e.clientY);if(point){range=document.createRange();range.setStart(point.offsetNode,point.offset);}}
+  if(!range||!editor.contains(range.startContainer)){range=document.createRange();range.selectNodeContents(editor);range.collapse(false);}
+  range.collapse(true);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+  const markers=pasteMarkers(dropped);void uploadImages(dropped,markers);
+ });
  wrap.append(tools,editor,source,message);host.replaceChildren(wrap);
  window.TYC_ImageEditor?.attach(editor);
  const initialStyle=getComputedStyle(editor);const initialFont=initialStyle.fontFamily.split(',')[0].replace(/['"]/g,'').trim();
