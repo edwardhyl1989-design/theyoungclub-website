@@ -226,3 +226,33 @@ body.fitness-page .mp-grid [data-family] .mp-category-new{color:#c52232}
 .mp-grid .mp-saved-filter[aria-pressed=true]{background:#122e8b;color:#fff;border-color:#122e8b}
 .mp-grid .mp-saved-filter span{font-size:18px;line-height:1}
 @media(max-width:540px){.mp-grid .fitness-controls .search{flex-basis:100%}.mp-grid .fitness-controls select{flex:1 1 auto}.mp-grid .mp-saved-filter{font-size:12px}}
+
+/* Reserve independent label, NEW, and count columns so new posts never resize the topic rows. */
+@media(min-width:1091px){
+ .mp-grid{grid-template-columns:316px minmax(0,1fr)}
+}
+@media(min-width:761px) and (max-width:1090px){
+ .mp-grid{grid-template-columns:292px minmax(0,1fr)}
+}
+.mp-grid .fitness-categories :is(.mp-all,.mp-group-button,.mp-subtopic){
+ display:grid;
+ grid-template-columns:minmax(0,1fr) 55px;
+ align-items:center;
+ column-gap:6px;
+ width:100%;
+ min-width:0;
+ min-height:35px;
+}
+.mp-grid .fitness-categories .mp-topic-line .mp-group-button{flex:1 1 0;width:auto;padding-inline:5px}
+.mp-grid .fitness-categories .mp-expand{flex-basis:21px}
+.mp-grid .fitness-categories .mp-category-name{min-width:0;gap:6px}
+.mp-grid .fitness-categories .mp-category-label{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+.mp-grid .fitness-categories .mp-category-counters{display:grid;grid-template-columns:25px 26px;column-gap:4px;align-items:center;justify-items:end;min-width:55px}
+.mp-grid .fitness-categories .mp-category-counters .mp-category-new{margin:0;white-space:nowrap;line-height:1.2;text-align:right}
+.mp-grid .fitness-categories .mp-category-counters .mp-category-new.is-idle{visibility:hidden;animation:none}
+.mp-grid .fitness-categories .mp-category-counters .count{width:26px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mp-grid .fitness-categories .mp-subtopic{min-height:31px}
+@media(max-width:760px){
+ .mp-grid .fitness-side>.fitness-panel:first-child{padding-inline:12px}
+ .mp-grid .fitness-categories .mp-topic-line .mp-group-button{padding-inline:5px}
+}
