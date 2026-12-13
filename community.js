@@ -527,7 +527,7 @@ if(window.TYC_Views){try{topicViewMap=await window.TYC_Views.counts('community',
 const deepId=new URLSearchParams(location.search).get('topic');
 if(deepId&&/^[0-9a-f-]{36}$/i.test(deepId)){
  const match=topics.find(t=>t.id===deepId&&!t.is_deleted&&!t.is_hidden);
- if(match)await openTopic(match);else {const other=await db.from('pta_topics').select('community_language').eq('id',deepId).eq('is_deleted',false).eq('is_hidden',false).maybeSingle();if(other.data&&other.data.community_language!=='both'&&other.data.community_language!==communityLanguage)location.replace(boardFor(other.data.community_language)+'?topic='+encodeURIComponent(deepId));}
+ if(match)await openTopic(match);else {const other=await db.from('pta_topics').select('*').eq('id',deepId).eq('is_deleted',false).eq('is_hidden',false).maybeSingle();if(other.data&&other.data.community_language!=='both'&&other.data.community_language!==communityLanguage)location.replace(boardFor(other.data.community_language)+'?topic='+encodeURIComponent(deepId));else if(other.data){topics.push(other.data);await openTopic(other.data);}else status(EN?'The requested discussion is unavailable.':'요청한 게시글을 열 수 없습니다.',true);}
 }}
 function adminNoticeBadge(){
  const badge=make('span','community-admin-notice-badge','🚨');
