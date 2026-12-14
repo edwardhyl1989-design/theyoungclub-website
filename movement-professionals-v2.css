@@ -334,3 +334,16 @@ body.fitness-page .mp-grid [data-family] .mp-category-new{color:#c52232}
 @media(max-width:760px){
  #post-list>.post-row>.mp-engagement .mp-engagement-button,#detail-content .mp-engagement .mp-engagement-button{width:30px;min-width:30px;height:30px;min-height:30px}
 }
+
+/* Compact counters, with stable space for four digits and no text labels. */
+#post-list>.post-row>.mp-engagement,#detail-content .mp-detail-meta-actions>.mp-engagement{gap:7px}
+#post-list>.post-row>.mp-engagement .mp-engagement-views,#detail-content .mp-engagement .mp-engagement-views{display:inline-block;min-width:45px;text-align:right;flex:none}
+#post-list>.post-row>.mp-engagement .mp-engagement-like,#detail-content .mp-engagement .mp-engagement-like{
+ width:auto;min-width:58px;padding:0 6px;justify-content:center;gap:4px;white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.mp-engagement .mp-engagement-icon{display:inline-block;line-height:1;font-size:14px;flex:none}
+.mp-engagement .mp-engagement-count{display:inline-block;min-width:4ch;text-align:right;font-size:11px;line-height:1.15;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ #post-list>.post-row>.mp-engagement,#detail-content .mp-detail-meta-actions>.mp-engagement{gap:6px}
+ #post-list>.post-row>.mp-engagement .mp-engagement-like,#detail-content .mp-engagement .mp-engagement-like{width:auto;min-width:58px}
+}
