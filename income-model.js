@@ -60,5 +60,67 @@ function create(records,asOf=today()){
  }
  return {settings,opRate,hhRate,days,op,all,hhDetails,sum,period,lifetime,forecastWeek,cancelRate};
 }
-const api={create,defaults,num,has,add,monday,today,period,day,iso};if(typeof module!=='undefined')module.exports=api;else root.IncomeModel=api;
+// Read-only analytics. Totals use weighted denominators, not averages of daily percentages.
+const ratio=(n,d)=>d>0?n/d:null;
+const dayCount=(a,b)=>Math.max(0,Math.round((day(b)-day(a))/86400000)+1);
+function analytics(model,selected,scope='month',asOf=today()){
+ const [start,end]=period(selected,scope),r=model.sum(start,end),year=selected.slice(0,4);
+ const hourly=[{label:'OP',gross:ratio(r.opGross,r.opHours),net:ratio(r.opGross-r.opTax,r.opHours),hours:r.opHours},{label:'HH',gross:ratio(r.hhGross,r.hhHours),net:r.hhNetHourly,hours:r.hhHours}];
+ const months=Array.from({length:12},(_,i)=>{const d=year+'-'+String(i+1).padStart(2,'0')+'-01',x=model.sum(...period(d,'month'));return {month:d,gross:x.gross,net:x.net,op:x.opGross,hh:x.hhGross,tax:x.tax,hhCosts:x.vehicle+x.expenseCash};});
+ const years=[...new Set([...model.all.filter(x=>x.kind!=='settings').map(x=>x.work_date.slice(0,4)),year])].sort().map(y=>{let x=model.sum(y+'-01-01',y+'-12-31');return {year:y,gross:x.gross,net:x.net,op:x.opGross,hh:x.hhGross};});
+ const weekdays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((label,i)=>({label,i,booked:0,seen:0,cancelled:0,days:0,hours:0}));
+ for(const [d,row] of model.days){if(d<start||d>end||!model.op.has(d))continue;let k=weekdays[(day(d).getUTCDay()+6)%7];if(has(model.op.get(d).payload.booked)&&has(model.op.get(d).payload.completed)){k.booked+=row.matchedBooked;k.seen+=row.matchedSeen;k.cancelled+=row.cancelled;k.days++;}k.hours+=row.opHours;}
+ weekdays.forEach(k=>{k.rate=ratio(k.cancelled,k.booked);k.averageSeen=ratio(k.seen,k.days)});
+ const groups=['Facility','Individual home','Legacy / other'].map(label=>({label,visits:0,bookings:0,cancelled:0,gross:0,net:0,vehicle:0,tax:0,miles:0,mins:0}));
+ for(const h of model.hhDetails){if(h.work_date<start||h.work_date>end)continue;let label=h.payload.subtype==='legacy'?'Legacy / other':String(h.payload.type||'').toLowerCase().includes('facility')?'Facility':/home/i.test(h.payload.type||'')?'Individual home':'Legacy / other',g=groups.find(x=>x.label===label);g.visits+=h.visits;g.bookings+=h.payload.subtype==='legacy'?h.visits:1;g.cancelled+=/cancel|no show/i.test(h.payload.status||'')?1:0;g.gross+=h.earned;g.net+=h.net;g.vehicle+=h.vehicle;g.tax+=h.tax;g.miles+=num(h.payload.business_miles);g.mins+=h.mins;}
+ for(const g of groups){g.netPerVisit=ratio(g.net,g.visits);g.grossPerVisit=ratio(g.gross,g.visits);g.netHourly=ratio(g.net,g.mins/60);g.milesPerVisit=ratio(g.miles,g.visits);g.minutesPerVisit=ratio(g.mins,g.visits);}
+ return {r,start,end,hourly,months,years,weekdays,groups};
+}
+function goalPlan(model,selected,assumptions={},asOf=today()){
+ const s=model.settings,y=selected.slice(0,4),start=y+'-01-01',end=y+'-12-31',cutoff=selected<asOf?selected:asOf;
+ const earned=model.sum(start,cutoff),history=model.sum('1900-01-01',cutoff),futureStart=cutoff<start?start:add(cutoff,1),remainingWeeks=dayCount(futureStart,end)/7;
+ const cancel=history.cancelRate??0,weeklyVisits=num(s.daily_bookings)*4*(1-cancel),opWeeklyGross=4*num(s.daily_hours)*model.opRate(cutoff)+Math.max(0,Math.round(weeklyVisits)-num(s.threshold))*num(s.bonus_per_visit),opWeeklyNet=opWeeklyGross*(1-num(s.op_tax_reserve));
+ const hhHistory=model.hhDetails.filter(h=>h.work_date<=cutoff&&h.visits>0),first=hhHistory[0]?.work_date,hhObserved=first?model.sum(first,cutoff):null,hhWeeks=first?Math.max(1,dayCount(first,cutoff)/7):0;
+ const hhWeeklyGross=hhWeeks?hhObserved.hhGross/hhWeeks:0,hhWeeklyNet=hhWeeks?hhObserved.hhNet/hhWeeks:0,hhWeeklyVisits=hhWeeks?hhObserved.hhVisits/hhWeeks:0;
+ const basis=assumptions.goal_basis==='gross'?'gross':'net',target=Math.max(0,num(assumptions.annual_goal)),actual=basis==='gross'?earned.gross:earned.net,weekly=basis==='gross'?opWeeklyGross+hhWeeklyGross:opWeeklyNet+hhWeeklyNet;
+ const projected=actual+weekly*remainingWeeks,remainingGap=Math.max(0,target-projected),rate=Math.max(0,num(assumptions.goal_visit_rate??model.hhRate(cutoff).home)),miles=Math.max(0,num(assumptions.goal_visit_miles??(hhObserved?.hhVisits?hhObserved.businessMiles/hhObserved.hhVisits:10))),minutes=Math.max(0,num(assumptions.goal_visit_minutes??(hhObserved?.hhVisits?hhObserved.hhHours*60/hhObserved.hhVisits:60))),deduction=miles*model.hhRate(cutoff).mileage;
+ const extraNet=rate-Math.max(0,rate-deduction)*s.hh_tax_reserve-miles*s.vehicle_per_mile,perVisit=basis==='gross'?rate:extraNet,extraVisits=target&&remainingWeeks>0&&perVisit>0?Math.ceil(remainingGap/(remainingWeeks*perVisit)):null;
+ return {year:y,cutoff,remainingWeeks,actual,projected,target,basis,remainingGap,remainingToGoal:Math.max(0,target-actual),progress:target?actual/target:null,projectedProgress:target?projected/target:null,opWeeklyGross,opWeeklyNet,hhWeeklyGross,hhWeeklyNet,hhWeeklyVisits,weeklyVisits,cancel,rate,miles,minutes,extraNet,extraVisits,extraHours:extraVisits===null?null:extraVisits*minutes/60,hhHistoryWeeks:hhWeeks};
+}
+function rawCSV(records){
+ const base=['id','work_date','kind'],keys=[...new Set(records.flatMap(r=>Object.keys(r.payload||{})))].sort();
+ const clean=v=>{if(v==null)return '""';if(typeof v==='object')v=JSON.stringify(v);if(typeof v==='string'&&/^[\s\u0000-\u001f]*[=+@-]/.test(v))v="'"+v;return '"'+String(v).replace(/"/g,'""')+'"';};
+ return '\uFEFF'+[base.concat(keys.map(k=>'payload.'+k)),...records.map(r=>base.map(k=>r[k]).concat(keys.map(k=>r.payload?.[k])))].map(row=>row.map(clean).join(',')).join('\r\n');
+}
+// Dependency-free Excel export: inline strings prevent spreadsheet-formula injection.
+// ZIP entries are stored (uncompressed); no income data leaves the browser.
+function excelBackup(records){
+ const encoder=new TextEncoder(),escapeXML=v=>String(v??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ const xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+ const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+ const rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+ const sheets=[['All records',records],['Outpatient',records.filter(r=>r.kind==='op')],['Home Health',records.filter(r=>r.kind==='hh')],['Expenses',records.filter(r=>r.kind==='expense')],['Pay and tax settings',records.filter(r=>r.kind==='settings')],['Other records',records.filter(r=>!['op','hh','expense','settings'].includes(r.kind))]];
+ function col(n){let x='';for(n++;n;n=Math.floor((n-1)/26))x=String.fromCharCode(65+(n-1)%26)+x;return x;}
+ function sheet(rows){
+  const base=['id','work_date','kind'],keys=[...new Set(rows.flatMap(r=>Object.keys(r.payload||{})))].sort(),matrix=[base.concat(keys.map(k=>'payload.'+k)),...rows.map(r=>base.map(k=>r[k]).concat(keys.map(k=>r.payload?.[k])))];
+  const cells=matrix.map((row,i)=>'<row r="'+(i+1)+'">'+row.map((v,k)=>{const ref=col(k)+(i+1);if(v===null||v===undefined)return '';if(typeof v==='number'&&Number.isFinite(v))return '<c r="'+ref+'"><v>'+v+'</v></c>';if(typeof v==='boolean')return '<c r="'+ref+'" t="b"><v>'+(v?1:0)+'</v></c>';if(typeof v==='object')v=JSON.stringify(v);return '<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+escapeXML(v)+'</t></is></c>';}).join('')+'</row>').join('');
+  return xml+'<worksheet xmlns="'+ns+'"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetData>'+cells+'</sheetData><autoFilter ref="A1:'+col(matrix[0].length-1)+matrix.length+'"/></worksheet>';
+ }
+ const files={'[Content_Types].xml':xml+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>',
+ '_rels/.rels':xml+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+ 'xl/workbook.xml':xml+'<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets>'+sheets.map(([name],i)=>'<sheet name="'+escapeXML(name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>',
+ 'xl/_rels/workbook.xml.rels':xml+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'</Relationships>'};
+ sheets.forEach(([,rows],i)=>files['xl/worksheets/sheet'+(i+1)+'.xml']=sheet(rows));
+ const crc32=buf=>{let c=0xffffffff;for(const b of buf){c^=b;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;};
+ const make=(n,write)=>{let a=new Uint8Array(n),v=new DataView(a.buffer);write((o,x)=>v.setUint16(o,x,true),(o,x)=>v.setUint32(o,x,true));return a};
+ const parts=[],central=[];let offset=0,csize=0;
+ for(const [name,value] of Object.entries(files)){const n=encoder.encode(name),b=encoder.encode(value),crc=crc32(b);
+  const local=make(30,(u,w)=>{w(0,0x04034b50);u(4,20);u(6,0x800);u(12,33);w(14,crc);w(18,b.length);w(22,b.length);u(26,n.length)});
+  const dir=make(46,(u,w)=>{w(0,0x02014b50);u(4,20);u(6,20);u(8,0x800);u(14,33);w(16,crc);w(20,b.length);w(24,b.length);u(28,n.length);w(42,offset)});
+  parts.push(local,n,b);central.push(dir,n);offset+=local.length+n.length+b.length;csize+=dir.length+n.length;
+ }
+ const count=Object.keys(files).length,footer=make(22,(u,w)=>{w(0,0x06054b50);u(8,count);u(10,count);w(12,csize);w(16,offset)});
+ const out=new Uint8Array(offset+csize+footer.length);let pos=0;for(const chunk of [...parts,...central,footer]){out.set(chunk,pos);pos+=chunk.length}return out;
+}
+const api={create,defaults,num,has,add,monday,today,period,day,iso,analytics,goalPlan,rawCSV,excelBackup};if(typeof module!=='undefined')module.exports=api;else root.IncomeModel=api;
 })(typeof window!=='undefined'?window:globalThis);
