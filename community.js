@@ -591,12 +591,23 @@ function renderTopics(){
     const b=make('button','topic community-board-title');b.type='button';b.onclick=()=>openTopic(x,true);
     if(honorActive(x.id))b.append(honorBadge(x));
     const headingText=make('span','community-board-title-line');
-    // Reserve the same siren-sized space for every topic so all titles align.
-    // Only opted-in official notices display an actual flashing siren.
+    // Use the existing leading title slot for public-preview status.
     const sirenSlot=make('span','community-siren-slot');
-    if(x.is_notice && x.show_siren_badge)sirenSlot.append(adminNoticeBadge());
-    else sirenSlot.setAttribute('aria-hidden','true');
-    headingText.append(sirenSlot);
+    const hasSiren=!!(x.is_notice&&x.show_siren_badge);
+    const hasPublicPreview=!!(x.public_preview_enabled&&!x.is_hidden&&!x.is_deleted&&!noticeExpired(x));
+    if(hasSiren)sirenSlot.append(adminNoticeBadge());
+    if(hasPublicPreview){
+      const publicBadge=make('span','community-public-topic-badge','P');
+      const label=EN?'Public preview enabled (full discussion remains members-only)':'공개 미리보기 허용 (전체 게시글은 회원 전용)';
+      publicBadge.title=label;
+      publicBadge.setAttribute('role','img');
+      publicBadge.setAttribute('aria-label',label);
+      if(hasSiren)headingText.append(sirenSlot,publicBadge);
+      else {sirenSlot.append(publicBadge);headingText.append(sirenSlot);}
+    }else{
+      if(!hasSiren)sirenSlot.setAttribute('aria-hidden','true');
+      headingText.append(sirenSlot);
+    }
     if(x.is_exam_pass && x.category==='License & Exam')headingText.append(examPassBadge());
     headingText.append(make('strong','',displayCommunityTitle(x.title)));
     const freshBadge=newPostBadge(x.created_at);
