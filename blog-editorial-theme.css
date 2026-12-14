@@ -185,3 +185,12 @@ body.blog-theme :is(.tyc-blog-arrow,.tyc-diagonal-icon)::after{content:none!impo
 body.blog-theme .tyc-blog-arrow-down{transform:rotate(135deg)!important}
 body.blog-theme .tyc-blog-arrow-left{transform:rotate(225deg)!important;margin-inline-start:0;margin-inline-end:.35em}
 body.blog-theme .journal-side-link .tyc-blog-arrow{color:inherit!important}
+
+/* Blog listing accents: champagne gold with high-contrast bronze text. */
+body.blog-list-page.blog-theme .journal-feature-stamp,
+body.blog-list-page.blog-theme .journal-category.active{
+ background:#f5e9cf!important;color:#76551e!important;border:1px solid #c6a66b!important;
+}
+body.blog-list-page.blog-theme .journal-category.active .category-count{color:inherit;opacity:1}
+body.blog-list-page.blog-theme .journal-category:not(.active):hover{background:#faf5e9!important;border-color:#d4bb89!important;color:#76551e!important}
+body.blog-list-page.blog-theme .journal-category:focus-visible{outline:2px solid #a18040;outline-offset:2px}
