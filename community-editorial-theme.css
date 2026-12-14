@@ -809,3 +809,7 @@ body.community-editorial .community-modern-hero .community-hero-copy .community-
 @keyframes community-golden-sweep{0%,100%{background-position:100% 50%}50%{background-position:0% 50%}}
 @media(max-width:1000px){body.community-editorial .community-modern-hero .community-hero-copy .community-membership-strip{grid-template-columns:34px minmax(0,1fr);padding:12px 8px}body.community-editorial .community-modern-hero .community-hero-copy .community-hero-badge-showcase{grid-column:2;grid-row:auto}}
 @media(prefers-reduced-motion:reduce){body.community-editorial .community-modern-hero h1 em{animation:none}}
+
+body.community-editorial .community-modern-hero .community-hero-copy .community-membership-strip::before{filter:drop-shadow(0 0 3px #d5a34488);animation:community-gold-shield-glow 3.6s ease-in-out infinite}
+@keyframes community-gold-shield-glow{0%,100%{filter:brightness(1.05) drop-shadow(0 0 2px #d5a34466)}50%{filter:brightness(1.25) drop-shadow(0 0 5px #e8b84dcc) drop-shadow(0 0 10px #e8b84d88)}}
+@media(prefers-reduced-motion:reduce){body.community-editorial .community-modern-hero .community-hero-copy .community-membership-strip::before{animation:none}}
