@@ -205,7 +205,7 @@ function initVerticalNewsCeu(){
   const contentSized=mobile||list.id==='p-community-ko-items';
   let count=Math.min(rs.length,list.id==='p-community-ko-items'?3:5);
   if(!contentSized){
-   const style=getComputedStyle(group),available=Math.max(0,group.clientHeight-bar.offsetHeight-(parseFloat(style.paddingTop)||0)-(parseFloat(style.paddingBottom)||0));
+   const style=getComputedStyle(group),barSpace=getComputedStyle(bar).position==='absolute'?0:bar.offsetHeight,available=Math.max(0,group.clientHeight-barSpace-(parseFloat(style.paddingTop)||0)-(parseFloat(style.paddingBottom)||0));
    count=0;while(count<rs.length&&rowHeight(count+1)<=available+.5)count++;
    // A constrained card still allows scrolling even when its first row must fit tightly.
    if(!count){list.style.setProperty('--p-community-preview-height',Math.max(0,available)+'px');return;}
@@ -226,7 +226,7 @@ function initVerticalNewsCeu(){
    if(newsPanel.hasAttribute('data-list-aligned'))newsPanel.removeAttribute('data-list-aligned');
    setPreviewHeight(news);
   }
-  for(const {list,up,down} of controls)update(list,up,down);
+  for(const {list,up,down} of controls){update(list,up,down);if(communityLists.includes(list)){const bar=list.nextElementSibling,value=list.clientHeight+'px';if(bar&&bar.style.getPropertyValue('--p-scroll-rail-height')!==value)bar.style.setProperty('--p-scroll-rail-height',value);}}
  }
  function schedule(){if(!queued)queued=requestAnimationFrame(sync);}
  if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(schedule);for(const el of [ceuPanel,newsPanel,ceu,news,...communityLists,...communityLists.map(list=>list.parentElement)])ro.observe(el);}
