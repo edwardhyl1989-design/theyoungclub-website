@@ -155,6 +155,7 @@ document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]:not([d
  // Normalize role links across every page before any menu becomes visible.
  const adminItems=[
   ['admin-users.html','All Users'],
+  ['admin-income.html','Income & Productivity'],
   ['admin-members.html','Member Management'],
   ...(!isShopContext?[[reportsHref,'Reports']]:[]),
   ['admin-support.html','Message Inbox'],
@@ -187,7 +188,7 @@ document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]:not([d
  function setAdminLinks(permissions){
   const full=permissions?.full===true,community=full||permissions?.community===true,shop=full||permissions?.shop===true;
   for(const [href,link] of adminItemLinks){
-   const allowed=(href==='admin-users.html'||href==='#tyc-admin-blog-comments')?full:href==='admin-apparel.html'?shop:community;
+   const allowed=(href==='admin-users.html'||href==='admin-income.html'||href==='#tyc-admin-blog-comments')?full:href==='admin-apparel.html'?shop:community;
    link.hidden=!allowed;
   }
  }
