@@ -925,9 +925,10 @@
 .community-discussions .topic-list .community-board-title-line .community-public-topic-badge{
  display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
  flex:0 0 14px;width:14px;height:14px;min-width:14px;
- vertical-align:middle;border-radius:3px;border:1px solid #c9a65b;
- background:transparent;color:#142841;font:800 9px/1 Arial,sans-serif;
- letter-spacing:0;margin:0;padding:0;box-shadow:0 0 2px #c9a65b40;
+ vertical-align:middle;border:0;border-radius:0;
+ background:transparent;color:#142841;font:900 12px/1 Arial,sans-serif;
+ -webkit-text-stroke:.65px #c9a65b;paint-order:stroke fill;
+ letter-spacing:0;margin:0;padding:0;box-shadow:none;
 }
 @media(max-width:760px){
  .community-discussions .topic-list .community-board-title-line .community-public-topic-badge{margin-right:3px}
