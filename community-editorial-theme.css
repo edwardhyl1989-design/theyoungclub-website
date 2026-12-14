@@ -761,15 +761,15 @@ body.community-editorial #memberArea .community-discussions #topics.topic-list .
 
 
 
-/* Raised card frame only; preserve original sprout and orbit animation. */
+/* Shadow-only dimensional card, no metallic outer edge. */
 body.community-editorial .community-hero-art.community-hero-sprout{
- border-width:2px;
+ border:0!important;
  border-radius:13px;
- box-shadow:inset 0 2px 1px #ffffff40,inset 1px 0 1px #d7bb8066,inset 0 -3px 2px #0008,0 3px 0 #8b7044,0 7px 0 #243044,0 9px 0 #142032,0 15px 20px -5px #0b172d55,0 25px 35px -14px #0b172d40;
+ background:radial-gradient(ellipse at 50% 47%,#203e57,#101e30 52%,#080f1e)!important;
+ animation:none;
+ box-shadow:0 3px 5px #0b172d22,0 12px 22px -5px #0b172d38,0 25px 38px -15px #0b172d30;
 }
-@media(max-width:760px){body.community-editorial .community-hero-art.community-hero-sprout{box-shadow:inset 0 2px 1px #ffffff40,inset 0 -2px 2px #0008,0 2px 0 #8b7044,0 5px 0 #243044,0 7px 0 #142032,0 12px 18px -5px #0b172d55}}
-
-
+@media(max-width:760px){body.community-editorial .community-hero-art.community-hero-sprout{box-shadow:0 3px 5px #0b172d20,0 10px 20px -5px #0b172d38}}
 /* Compact editorial composition: preserve original typography and artwork dimensions. */
 @media(min-width:761px){
 body.community-editorial .community-modern-hero{min-height:0;align-items:center;gap:clamp(20px,3vw,48px);padding:22px 28px;grid-template-columns:minmax(0,1fr) minmax(0,480px)}
