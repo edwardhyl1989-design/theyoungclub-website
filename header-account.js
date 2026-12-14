@@ -211,37 +211,47 @@ document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]:not([d
  let alertClient=null,alertUid=null,alertRunning=null,lastAlertCheck=0;
  let alertCounts={members:0,nicknames:0,reports:0,clubReports:0,support:0,blogComments:0};
  let blogAlertFull=false,blogCommentDialog=null,blogInboxRequest=0;
+ const BLOG_SEEN_EPOCH='1970-01-01T00:00:00.000000Z';
+ let blogSeenStamp=BLOG_SEEN_EPOCH;
  // Postgres timestamps retain microseconds; JavaScript Date alone truncates
  // them to milliseconds, causing already-read comments to count as new.
- const blogSeenKey=uid=>'tyc-blog-comments-seen-v2:'+uid;
- const legacyBlogSeenKey=uid=>'tyc-blog-comments-seen-v1:'+uid;
  function preciseBlogStamp(stamp){
   const ms=Date.parse(stamp);
   if(!Number.isFinite(ms))return null;
   const fraction=(String(stamp).match(/\d{2}:\d{2}:\d{2}\.(\d+)/)?.[1]||'').padEnd(6,'0').slice(0,6);
   return new Date(ms).toISOString().slice(0,-1)+fraction.slice(3)+'Z';
  }
- function blogSeenAt(uid){
-  try{
-   const stamp=preciseBlogStamp(localStorage.getItem(blogSeenKey(uid)));
-   if(stamp)return stamp;
-   const old=preciseBlogStamp(localStorage.getItem(legacyBlogSeenKey(uid)));
-   if(old)return old.slice(0,-4)+'999Z'; // Repair the previous millisecond-only read watermark.
-  }catch{}
-  return '1970-01-01T00:00:00.000000Z';
+ // The server is authoritative. Memory only guards against in-flight responses
+ // arriving out of order; neither browser storage nor the device clock is used.
+ function blogSeenAt(uid){return uid===alertUid?blogSeenStamp:BLOG_SEEN_EPOCH;}
+ function rememberBlogSeen(client,uid,version,stamp){
+  if(client!==alertClient||uid!==alertUid||version!==checkVersion||!blogAlertFull)return null;
+  const precise=preciseBlogStamp(stamp);
+  if(!precise)throw new Error('Invalid blog read state');
+  if(precise>blogSeenStamp)blogSeenStamp=precise;
+  return blogSeenStamp;
+ }
+ async function loadBlogSeen(client,uid){
+  const version=checkVersion;
+  const {data,error}=await client.from('tyc_blog_comment_read_state').select('seen_at').eq('user_id',uid).maybeSingle();
+  if(error)throw error;
+  const seen=rememberBlogSeen(client,uid,version,data?.seen_at??BLOG_SEEN_EPOCH);
+  if(!seen)throw new Error('Blog inbox session changed');
+  return seen;
  }
  function blogCommentQuery(client,uid,fields,options){
   return client.from('blog_guest_comments').select(fields,options).or('member_id.is.null,member_id.neq.'+uid);
  }
- function markBlogCommentsSeen(uid,stamp){
-  const precise=preciseBlogStamp(stamp);
-  if(uid!==alertUid||!blogAlertFull||!precise)return false;
-  try{const current=blogSeenAt(uid);const newest=precise>current?precise:current;localStorage.setItem(blogSeenKey(uid),newest);return true;}catch{return false;}
+ async function markBlogCommentsSeen(uid,stamp){
+  const precise=preciseBlogStamp(stamp),client=alertClient,version=checkVersion;
+  if(!client||uid!==alertUid||!blogAlertFull||!precise)return null;
+  const {data,error}=await client.rpc('tyc_mark_blog_comments_read',{p_seen_at:precise});
+  if(error)throw error;
+  return rememberBlogSeen(client,uid,version,data);
  }
  const blogLink=adminItemLinks.get('#tyc-admin-blog-comments');
  if(blogLink)blogLink.addEventListener('click',e=>{e.preventDefault();if(blogAlertFull&&alertUid){hideMenu();void openBlogCommentInbox();}});
  function refreshBlogReadAlerts(){const pending=alertRunning;if(pending)void pending.finally(()=>refreshAdminAlerts(true));else void refreshAdminAlerts(true);}
- window.addEventListener('storage',e=>{if(alertUid&&(e.key===blogSeenKey(alertUid)||e.key===legacyBlogSeenKey(alertUid)))refreshBlogReadAlerts();});
  function blogInboxNode(tag,cls,value){
   const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;
  }
@@ -262,8 +272,10 @@ document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]:not([d
   const d=blogCommentDialog,state=d.querySelector('.tyc-blog-inbox-state'),list=d.querySelector('.tyc-blog-inbox-list'),mark=d.querySelector('.tyc-blog-inbox-mark');
   if(!d.open)d.showModal();state.textContent='Loading comments…';list.replaceChildren();mark.disabled=true;mark.onclick=null;
   try{
-   const seen=blogSeenAt(uid);
-   const {data,error}=await blogCommentQuery(client,uid,'id,post_id,display_name,message,created_at').order('created_at',{ascending:false}).limit(100);
+   const [, {data,error}]=await Promise.all([
+    loadBlogSeen(client,uid),
+    blogCommentQuery(client,uid,'id,post_id,display_name,message,created_at').order('created_at',{ascending:false}).limit(100)
+   ]);
    if(request!==blogInboxRequest||uid!==alertUid||!blogAlertFull||!d.open)return;
    if(error)throw error;
    const rows=Array.isArray(data)?data:[];
@@ -273,8 +285,6 @@ document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]:not([d
    if(request!==blogInboxRequest||uid!==alertUid||!blogAlertFull||!d.open)return;
    const latestSeen=blogSeenAt(uid);
    const unread=rows.filter(c=>preciseBlogStamp(c.created_at)>latestSeen).length;
-   // The newest returned comment is already read, so no older comment can be unread.
-   if(!unread){alertCounts.blogComments=0;paintAdminAlerts();}
    state.textContent=rows.length?(unread+' unread in latest '+rows.length+' comments'):'No blog comments yet.';
    for(const c of rows){
     const link=blogInboxNode('a');const url=new URL('post.html',location.href);url.searchParams.set('id',c.post_id);url.searchParams.set('site','ko');url.hash='blog-comment-'+String(c.id);link.href=url.href;
@@ -284,9 +294,22 @@ document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]:not([d
     const preview=blogInboxNode('span','',String(c.message||'').slice(0,180));link.append(title,info,preview);list.append(link);
    }
    mark.disabled=!unread;
-   mark.onclick=()=>{
-    if(!rows.length||!markBlogCommentsSeen(uid,rows[0].created_at)){state.textContent='Unable to save read status in this browser.';return;}
-    ++blogInboxRequest;alertCounts.blogComments=0;paintAdminAlerts();refreshBlogReadAlerts();void openBlogCommentInbox();
+   mark.onclick=async()=>{
+    if(!rows.length||request!==blogInboxRequest||uid!==alertUid)return;
+    mark.disabled=true;state.textContent='Saving read status…';
+    try{
+     // Acknowledge only the newest comment from this inbox snapshot.
+     // The database keeps the newest acknowledgement across devices.
+     const saved=await markBlogCommentsSeen(uid,rows[0].created_at);
+     if(!saved)return;
+     refreshBlogReadAlerts();
+     if(d.open&&uid===alertUid&&blogAlertFull)void openBlogCommentInbox();
+    }catch(error){
+     if(request===blogInboxRequest&&uid===alertUid&&d.open){
+      state.textContent='Could not save read status. Please try again.';
+      mark.disabled=false;
+     }
+    }
    };
   }catch(error){if(request===blogInboxRequest&&uid===alertUid)state.textContent='Could not load blog comments. Please try again.';}
  }
@@ -345,7 +368,7 @@ function paintAdminAlerts(){
   }
  }
  function clearAdminAlerts(){
-  alertClient=null;alertUid=null;alertRunning=null;lastAlertCheck=0;blogAlertFull=false;++blogInboxRequest;
+  alertClient=null;alertUid=null;alertRunning=null;lastAlertCheck=0;blogAlertFull=false;blogSeenStamp=BLOG_SEEN_EPOCH;++blogInboxRequest;
   if(blogCommentDialog){blogCommentDialog.close();blogCommentDialog.querySelector('.tyc-blog-inbox-list').replaceChildren();}
   alertCounts={members:0,nicknames:0,reports:0,clubReports:0,support:0,blogComments:0};
   paintAdminAlerts();
@@ -360,7 +383,7 @@ function paintAdminAlerts(){
    try{
     if(q.key==='blogComments'){
      if(!blogAlertFull)return {key:q.key,count:0};
-     const seen=blogSeenAt(uid);
+     const seen=await loadBlogSeen(client,uid);
      const result=await blogCommentQuery(client,uid,'id',{count:'exact',head:true}).gt('created_at',seen);
      return {key:q.key,seen,count:result.error||!Number.isFinite(result.count)||seen!==blogSeenAt(uid)?null:result.count};
     }
