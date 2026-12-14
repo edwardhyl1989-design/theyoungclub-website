@@ -210,21 +210,37 @@ document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]:not([d
  let alertClient=null,alertUid=null,alertRunning=null,lastAlertCheck=0;
  let alertCounts={members:0,nicknames:0,reports:0,clubReports:0,support:0,blogComments:0};
  let blogAlertFull=false,blogCommentDialog=null,blogInboxRequest=0;
- const blogSeenKey=uid=>'tyc-blog-comments-seen-v1:'+uid;
+ // Postgres timestamps retain microseconds; JavaScript Date alone truncates
+ // them to milliseconds, causing already-read comments to count as new.
+ const blogSeenKey=uid=>'tyc-blog-comments-seen-v2:'+uid;
+ const legacyBlogSeenKey=uid=>'tyc-blog-comments-seen-v1:'+uid;
+ function preciseBlogStamp(stamp){
+  const ms=Date.parse(stamp);
+  if(!Number.isFinite(ms))return null;
+  const fraction=(String(stamp).match(/\d{2}:\d{2}:\d{2}\.(\d+)/)?.[1]||'').padEnd(6,'0').slice(0,6);
+  return new Date(ms).toISOString().slice(0,-1)+fraction.slice(3)+'Z';
+ }
  function blogSeenAt(uid){
-  try{const stamp=localStorage.getItem(blogSeenKey(uid));if(stamp&&Number.isFinite(Date.parse(stamp)))return new Date(stamp).toISOString();}catch{}
-  return '1970-01-01T00:00:00.000Z';
+  try{
+   const stamp=preciseBlogStamp(localStorage.getItem(blogSeenKey(uid)));
+   if(stamp)return stamp;
+   const old=preciseBlogStamp(localStorage.getItem(legacyBlogSeenKey(uid)));
+   if(old)return old.slice(0,-4)+'999Z'; // Repair the previous millisecond-only read watermark.
+  }catch{}
+  return '1970-01-01T00:00:00.000000Z';
  }
  function blogCommentQuery(client,uid,fields,options){
   return client.from('blog_guest_comments').select(fields,options).or('member_id.is.null,member_id.neq.'+uid);
  }
  function markBlogCommentsSeen(uid,stamp){
-  if(uid!==alertUid||!blogAlertFull||!Number.isFinite(Date.parse(stamp)))return false;
-  try{const newest=new Date(Math.max(Date.parse(stamp),Date.parse(blogSeenAt(uid)))).toISOString();localStorage.setItem(blogSeenKey(uid),newest);return true;}catch{return false;}
+  const precise=preciseBlogStamp(stamp);
+  if(uid!==alertUid||!blogAlertFull||!precise)return false;
+  try{const current=blogSeenAt(uid);const newest=precise>current?precise:current;localStorage.setItem(blogSeenKey(uid),newest);return true;}catch{return false;}
  }
  const blogLink=adminItemLinks.get('#tyc-admin-blog-comments');
  if(blogLink)blogLink.addEventListener('click',e=>{e.preventDefault();if(blogAlertFull&&alertUid){hideMenu();void openBlogCommentInbox();}});
- window.addEventListener('storage',e=>{if(alertUid&&e.key===blogSeenKey(alertUid))void refreshAdminAlerts(true);});
+ function refreshBlogReadAlerts(){const pending=alertRunning;if(pending)void pending.finally(()=>refreshAdminAlerts(true));else void refreshAdminAlerts(true);}
+ window.addEventListener('storage',e=>{if(alertUid&&(e.key===blogSeenKey(alertUid)||e.key===legacyBlogSeenKey(alertUid)))refreshBlogReadAlerts();});
  function blogInboxNode(tag,cls,value){
   const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;
  }
@@ -254,11 +270,14 @@ document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]:not([d
    const titles=new Map();
    if(ids.length){const posts=await client.from('tyc_blog_posts').select('id,title').in('id',ids);for(const post of posts.data||[])titles.set(post.id,post.title);}
    if(request!==blogInboxRequest||uid!==alertUid||!blogAlertFull||!d.open)return;
-   const unread=rows.filter(c=>Date.parse(c.created_at)>Date.parse(seen)).length;
+   const latestSeen=blogSeenAt(uid);
+   const unread=rows.filter(c=>preciseBlogStamp(c.created_at)>latestSeen).length;
+   // The newest returned comment is already read, so no older comment can be unread.
+   if(!unread){alertCounts.blogComments=0;paintAdminAlerts();}
    state.textContent=rows.length?(unread+' unread in latest '+rows.length+' comments'):'No blog comments yet.';
    for(const c of rows){
     const link=blogInboxNode('a');const url=new URL('post.html',location.href);url.searchParams.set('id',c.post_id);url.searchParams.set('site','ko');url.hash='blog-comment-'+String(c.id);link.href=url.href;
-    link.dataset.unread=String(Date.parse(c.created_at)>Date.parse(seen));
+    link.dataset.unread=String(preciseBlogStamp(c.created_at)>latestSeen);
     const title=blogInboxNode('strong','',titles.get(c.post_id)||'Blog article');
     const info=blogInboxNode('small','',String(c.display_name||'Guest')+' · '+new Date(c.created_at).toLocaleString());
     const preview=blogInboxNode('span','',String(c.message||'').slice(0,180));link.append(title,info,preview);list.append(link);
@@ -266,7 +285,7 @@ document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]:not([d
    mark.disabled=!unread;
    mark.onclick=()=>{
     if(!rows.length||!markBlogCommentsSeen(uid,rows[0].created_at)){state.textContent='Unable to save read status in this browser.';return;}
-    ++blogInboxRequest;alertCounts.blogComments=0;paintAdminAlerts();void refreshAdminAlerts(true);void openBlogCommentInbox();
+    ++blogInboxRequest;alertCounts.blogComments=0;paintAdminAlerts();refreshBlogReadAlerts();void openBlogCommentInbox();
    };
   }catch(error){if(request===blogInboxRequest&&uid===alertUid)state.textContent='Could not load blog comments. Please try again.';}
  }
@@ -342,7 +361,7 @@ function paintAdminAlerts(){
      if(!blogAlertFull)return {key:q.key,count:0};
      const seen=blogSeenAt(uid);
      const result=await blogCommentQuery(client,uid,'id',{count:'exact',head:true}).gt('created_at',seen);
-     return {key:q.key,count:result.error||!Number.isFinite(result.count)||seen!==blogSeenAt(uid)?null:result.count};
+     return {key:q.key,seen,count:result.error||!Number.isFinite(result.count)||seen!==blogSeenAt(uid)?null:result.count};
     }
     if(q.rpc){
      const result=await client.rpc(q.rpc);
@@ -353,7 +372,7 @@ function paintAdminAlerts(){
    }catch{return {key:q.key,count:null};}
   })).then(results=>{
    if(uid!==alertUid||uid!==currentUserId||version!==checkVersion)return;
-   for(const row of results)if(row.count!==null)alertCounts[row.key]=row.count;
+   for(const row of results)if(row.count!==null&&(row.key!=='blogComments'||!row.seen||row.seen===blogSeenAt(uid)))alertCounts[row.key]=row.count;
    paintAdminAlerts();
   });
   alertRunning=promise;
