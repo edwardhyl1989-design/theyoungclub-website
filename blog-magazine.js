@@ -2,7 +2,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const postsEl=$('posts'),feature=$('featured-story'),search=$('query'),category=$('category'),categories=$('sidebarCategories'),count=$('journal-result-count');
-const knownCategories=['PTA Career','PTA School','License & Exam','Clinical Notes','Life & Updates','Promotions & Announcements'];
+const knownCategories=['PTA Career','PTA School','License & Exam','Clinical Notes','Life & Updates','Promotions & Announcements','Blog'];
 const safeText=v=>String(v??'');
 const el=(tag,cls,value)=>{
  const node=document.createElement(tag);if(cls)node.className=cls;if(value!==undefined)node.textContent=value;return node;
