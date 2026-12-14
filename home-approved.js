@@ -285,7 +285,7 @@ if(valid){
     if(version!==communityVersion)return;
     if(error)throw error;
     const rows=(data||[]).map(p=>{
-     const row=line('chat',(p.is_notice?'📌 ':'')+S(p.title).replace(/\*\*/g,'').trim(),[p.is_notice?(english?'Notice':'공지'):null,S(p.category),fmt(p.published_at)].filter(Boolean).join(' · '),(english?'community-en.html':'community-ko.html')+'?topic='+encodeURIComponent(p.topic_id));
+     const row=line('chat',S(p.title).replace(/\*\*/g,'').trim(),[S(p.category),fmt(p.published_at)].filter(Boolean).join(' · '),(english?'community-en.html':'community-ko.html')+'?topic='+encodeURIComponent(p.topic_id));
      visibleRows.push({id:p.topic_id,row});return row;
     });
     target.replaceChildren(...(rows.length?rows:[E('p','p-community-empty',english?'No public posts yet.':'아직 공개된 게시글이 없습니다.')]));
