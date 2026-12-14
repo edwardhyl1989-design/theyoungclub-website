@@ -1,7 +1,7 @@
 /* Admin-only aggregate dashboard. Database RPC rechecks authorization. */
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
-const sections={home:'Home',blog:'PTA Blog',article:'Blog articles',community:'PTA Community',jobs:'Job Postings',shop:'Shop',about:'About'};
+const sections={"home":"Home","blog":"PTA Blog","article":"Blog articles","community":"PTA Community","movement":"Movement Community","club":"THE CLUB","news":"PTA News","jobs":"Job Postings","salary":"PTA Salary","shop":"Shop","about":"About","qna":"Ask a PTA","community_explore":"Community Explore","discussion":"Discussion previews","nasm":"NASM CPT Prep","account":"Log In / Register","profile":"My Profile","privacy":"Privacy Policy","terms":"Terms of Use"};
 const number=n=>Number(n||0).toLocaleString('en-US');
 let db,loading=false,pageRecords=[],reportDate='',reportDays=30;
 function renderPageSections(){
