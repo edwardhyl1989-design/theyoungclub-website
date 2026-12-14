@@ -516,6 +516,17 @@ function normalizePostSpacing(root){
   const primary=make('Save changes','Save','tyc-m-only tyc-m-primary');
   const overflow=node('div','tyc-m-overflow');overflow.hidden=true;overflow.setAttribute('role','group');overflow.setAttribute('aria-label','Story actions');
   top.prepend(settings,focus,primary);dialog.querySelector('.blog-editor-top').append(overflow);
+  // Desktop: essential fields stay visible, optional story metadata opens on demand.
+  const desktopDetails=make('Story details / 게시글 설정','Details ▾','tyc-desktop-details');
+  const setDesktopDetails=open=>{
+   dialog.classList.toggle('tyc-desktop-settings',open);
+   desktopDetails.setAttribute('aria-expanded',String(open));
+   desktopDetails.textContent=open?'Details ▴':'Details ▾';
+  };
+  desktopDetails.onclick=()=>setDesktopDetails(!dialog.classList.contains('tyc-desktop-settings'));
+  desktopDetails.setAttribute('aria-expanded','false');
+  top.prepend(desktopDetails);
+  dialog.classList.add('tyc-compact-ready');
   const closeOverflow=()=>{overflow.hidden=true;settings.setAttribute('aria-expanded','false');};
   const toggleSettings=()=>{const open=dialog.classList.toggle('tyc-m-settings');if(open){dialog.classList.remove('tyc-m-focus');focus.setAttribute('aria-pressed','false');fields.scrollTop=0;}};
   const submitStory=(id)=>{if(busy||coverUploading||bodyUploading){setMessage('Please finish saving or uploading first.',true);return;}closeOverflow();if(id==='blog-editor-save-draft'&&editingPublished&&!confirm('Save as draft and temporarily unpublish this story? / 임시저장하면 게시글이 비공개됩니다.'))return;form.requestSubmit($(id));};
@@ -575,7 +586,7 @@ function normalizePostSpacing(root){
   form.addEventListener('input',schedule);form.addEventListener('change',schedule);tools.addEventListener('click',()=>setTimeout(schedule,0));
   const heading=$('blog-editor-heading');
   new MutationObserver(()=>{if(!media.matches||!dialog.open)return;if(heading.textContent==='Edit Existing Story')heading.textContent='Edit Story';}).observe(heading,{childList:true});
-  const layoutReset=()=>{dialog.classList.remove('tyc-m-settings','tyc-m-focus');closeOverflow();focus.setAttribute('aria-pressed','false');selectTab('text');collapseTools(true);fields.scrollTop=0;refreshActions();};
+  const layoutReset=()=>{setDesktopDetails(false);dialog.classList.remove('tyc-m-settings','tyc-m-focus');closeOverflow();focus.setAttribute('aria-pressed','false');selectTab('text');collapseTools(true);fields.scrollTop=0;refreshActions();};
   const compactMessage=()=>{msg.classList.toggle('tyc-m-routine',/^(Editing a published story\.|This story is currently a draft\.)/.test(msg.textContent||''));refreshActions();};
   new MutationObserver(compactMessage).observe(msg,{childList:true,characterData:true,subtree:true});compactMessage();
   dialog.addEventListener('tyc-blog-before-exit',()=>{clearTimeout(timer);backup();});
@@ -817,7 +828,7 @@ function normalizePostSpacing(root){
    coverZone.addEventListener('keydown',e=>{if(e.target===coverZone&&(e.key==='Enter'||e.key===' ')){e.preventDefault();$('blog-editor-cover-image').click();}});
   }
   $('blog-editor-cover').addEventListener('change',showStoredCover);
-  $('blog-editor-cover').addEventListener('invalid',()=>{const details=$('blog-editor-cover').closest('details');if(details)details.open=true;if(matchMedia('(max-width:760px)').matches)dialog.classList.add('tyc-m-settings');});
+  $('blog-editor-cover').addEventListener('invalid',()=>{const details=$('blog-editor-cover').closest('details');if(details)details.open=true;if(matchMedia('(max-width:760px)').matches)dialog.classList.add('tyc-m-settings');else if(!dialog.classList.contains('tyc-desktop-settings'))dialog.querySelector('.tyc-desktop-details')?.click();});
   $('blog-preview-toggle').onclick=preview;
   sourceToggle.onclick=toggleHtml;
   // The dialog header and formatting row both remain visible while scrolling.
