@@ -13,7 +13,7 @@
   Cache-Control: public, max-age=3600, must-revalidate
 
 /header-account.js
-  Cache-Control: no-cache
+  Cache-Control: no-cache, must-revalidate
 
 /site-visits.css
   Cache-Control: no-cache
@@ -79,3 +79,63 @@ https://dev.theyoungclub.com/*
   Cache-Control: public, max-age=3600, must-revalidate
 /club-artistic-ribbon.svg
   Cache-Control: public, max-age=3600, must-revalidate
+
+# Revalidate pages that load the shared account script, including clean URLs.
+/*.html
+  Cache-Control: no-cache, must-revalidate
+/
+  Cache-Control: no-cache, must-revalidate
+/about
+  Cache-Control: no-cache, must-revalidate
+/admin-analytics
+  Cache-Control: no-cache, must-revalidate
+/admin-apparel
+  Cache-Control: no-cache, must-revalidate
+/admin-content
+  Cache-Control: no-cache, must-revalidate
+/admin-members
+  Cache-Control: no-cache, must-revalidate
+/admin-support
+  Cache-Control: no-cache, must-revalidate
+/admin-users
+  Cache-Control: no-cache, must-revalidate
+/auth
+  Cache-Control: no-cache, must-revalidate
+/blog
+  Cache-Control: no-cache, must-revalidate
+/community-en
+  Cache-Control: no-cache, must-revalidate
+/community-explore
+  Cache-Control: no-cache, must-revalidate
+/community-ko
+  Cache-Control: no-cache, must-revalidate
+/community
+  Cache-Control: no-cache, must-revalidate
+/discussion
+  Cache-Control: no-cache, must-revalidate
+/index
+  Cache-Control: no-cache, must-revalidate
+/jobs
+  Cache-Control: no-cache, must-revalidate
+/movement-professionals-en
+  Cache-Control: no-cache, must-revalidate
+/movement-professionals-ko
+  Cache-Control: no-cache, must-revalidate
+/post
+  Cache-Control: no-cache, must-revalidate
+/privacy
+  Cache-Control: no-cache, must-revalidate
+/product
+  Cache-Control: no-cache, must-revalidate
+/profile
+  Cache-Control: no-cache, must-revalidate
+/pta-news
+  Cache-Control: no-cache, must-revalidate
+/qna
+  Cache-Control: no-cache, must-revalidate
+/shop
+  Cache-Control: no-cache, must-revalidate
+/terms
+  Cache-Control: no-cache, must-revalidate
+/the-club
+  Cache-Control: no-cache, must-revalidate
