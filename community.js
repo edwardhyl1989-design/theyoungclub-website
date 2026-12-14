@@ -656,7 +656,7 @@ function renderTopics(){
     toggle.setAttribute('title',(EN?"More actions":'More actions / 설정'));
     const panel=make('div','community-board-menu');
     if(!x.is_deleted&&!x.is_hidden)panel.append(reportButton('topic',x.id));
-    if(isAdmin&&!x.is_deleted){panel.append(noticeActionButton(x));if(x.is_notice)panel.append(noticeScheduleAction(x),sirenActionButton(x));panel.append(topicVisibilityButton(x));}
+    if(isAdmin&&!x.is_deleted){panel.append(noticeActionButton(x));if(x.is_notice)panel.append(noticeScheduleAction(x),sirenActionButton(x));panel.append(publicPreviewActionButton(x),topicVisibilityButton(x));}
     if(isAdmin&&x.is_deleted)panel.append(topicRestoreButton(x),topicPermanentDeleteButton(x));
     if(!x.is_deleted&&(isAdmin||x.author_id===user?.id))panel.append(topicOwnerActions(x));
     actions.append(toggle,panel);
@@ -710,6 +710,53 @@ async function setTopicNotice(topic,makeNotice){
  topic.show_siren_badge=r.data.show_siren_badge;Object.assign(topic,{notice_duration:r.data.notice_duration,notice_published_at:r.data.notice_published_at,notice_expires_at:r.data.notice_expires_at});
  status(makeNotice?'Official notice published.':'Notice status removed.');
  if(activeTopic?.id===topic.id)openTopic(topic);else renderTopics();
+}
+// Admin-only shortcut; the author editor and existing database permissions stay intact.
+function publicPreviewActionButton(topic){
+ const enabled=!!topic.public_preview_enabled;
+ const label=enabled?(EN?'Remove Public Preview':'Remove Public Preview / 공개 취소'):(EN?'Make Public':'Make Public / 공개 전환');
+ const b=button(label,async()=>{
+  if(b.disabled)return;
+  b.disabled=true;
+  try{await setTopicPublicPreview(topic,!enabled);}
+  finally{b.disabled=false;}
+ });
+ b.className='topic-public-preview-action'+(enabled?' is-public':'');
+ b.disabled=!enabled&&(topic.is_hidden||noticeExpired(topic));
+ b.setAttribute('aria-label',topic.title+': '+label);
+ if(b.disabled)b.title=EN?'Unhide or republish the discussion first.':'숨김 또는 만료 상태를 먼저 해제해 주세요.';
+ return b;
+}
+async function setTopicPublicPreview(topic,enabled){
+ if(!isAdmin||!user||topic.is_deleted)return;
+ try{
+  const access=await db.rpc('tyc_has_staff_scope',{p_scope:'community'});
+  if(access.error||access.data!==true){status(EN?'Administrator permission required.':'관리자 권한이 필요합니다.',true);return;}
+  const current=await db.from('pta_topics').select('id,title,category,body,edited_at,is_hidden,is_deleted,is_notice,notice_expires_at,public_preview_enabled').eq('id',topic.id).maybeSingle();
+  if(current.error||!current.data||current.data.is_deleted)throw current.error||new Error(EN?'Discussion unavailable.':'게시글을 찾을 수 없습니다.');
+  const x=current.data;
+  if(enabled&&(x.is_hidden||noticeExpired(x))){status(EN?'Unhide or republish the discussion before making a public preview.':'숨김 또는 만료 상태를 먼저 해제해 주세요.',true);return;}
+  if(!!x.public_preview_enabled===enabled){await loadTopics();return;}
+  const patch=publicPreviewPayload(enabled,x.body);
+  const question=enabled
+   ? (EN?'Make this title, category and the following preview visible to non-members and search engines? Full post and comments stay members-only. Check for patient data and private information before confirming.':'제목, 카테고리와 아래 미리보기를 비회원 및 검색엔진에 공개할까요? 전체 본문과 댓글은 회원 전용입니다. 환자 정보와 개인정보가 없는지 확인해 주세요.')
+     +'\n\n'+x.title+'\n'+x.category+'\n\n'+patch.public_preview_text
+   : (EN?'Remove the public preview? The discussion will remain available to approved members. Previously indexed copies may take time to disappear.':'공개 미리보기를 취소할까요? 승인 회원은 계속 열람할 수 있습니다. 검색엔진의 기존 색인은 갱신까지 시간이 걸릴 수 있습니다.');
+  if(!confirm(question))return;
+  let query=db.from('pta_topics').update(patch).eq('id',x.id).eq('is_deleted',false);
+  query=x.public_preview_enabled==null?query.is('public_preview_enabled',null):query.eq('public_preview_enabled',x.public_preview_enabled);
+  if(enabled){
+   query=query.eq('is_hidden',false);
+   query=x.edited_at==null?query.is('edited_at',null):query.eq('edited_at',x.edited_at);
+  }
+  const result=await query.select('id,public_preview_enabled,public_preview_text').maybeSingle();
+  if(result.error||!result.data)throw result.error||new Error(EN?'The discussion changed or permission was denied. Refresh and try again.':'게시글이 변경되었거나 권한이 부족합니다. 새로고침 후 다시 시도해 주세요.');
+  const updated=topics.find(t=>t.id===x.id);
+  if(updated)Object.assign(updated,result.data);
+  Object.assign(topic,result.data);
+  renderTopics();
+  status(enabled?(EN?'Public preview enabled.':'공개 미리보기를 허용했습니다.'):(EN?'Public preview removed.':'공개 미리보기를 취소했습니다.'));
+ }catch(err){status((EN?'Public preview update failed: ':'공개 설정 변경 실패: ')+errorMessage(err),true);}
 }
 function topicVisibilityButton(topic){
   const b=button(topic.is_hidden?(EN?"Unhide":'Unhide / 다시 공개'):(EN?"Hide":'Hide / 숨기기'),()=>setTopicVisibility(topic,!topic.is_hidden));
