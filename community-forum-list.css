@@ -920,3 +920,15 @@
  }
  .community-board-row .community-board-preview-foot{margin-top:10px}
 }
+
+/* Public preview indicator: use the existing slot immediately before the topic title. */
+.community-discussions .topic-list .community-board-title-line .community-public-topic-badge{
+ display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+ flex:0 0 14px;width:14px;height:14px;min-width:14px;
+ vertical-align:middle;border-radius:3px;border:1px solid #c9a65b;
+ background:#142841;color:#f2d18a;font:800 9px/1 Arial,sans-serif;
+ letter-spacing:0;margin:0;padding:0;box-shadow:0 1px 2px #14284126;
+}
+@media(max-width:760px){
+ .community-discussions .topic-list .community-board-title-line .community-public-topic-badge{margin-right:3px}
+}
