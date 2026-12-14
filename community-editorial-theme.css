@@ -813,3 +813,34 @@ body.community-editorial .community-modern-hero .community-hero-copy .community-
 body.community-editorial .community-modern-hero .community-hero-copy .community-membership-strip::before{filter:drop-shadow(0 0 3px #d5a34488);animation:community-gold-shield-glow 3.6s ease-in-out infinite}
 @keyframes community-gold-shield-glow{0%,100%{filter:brightness(1.05) drop-shadow(0 0 2px #d5a34466)}50%{filter:brightness(1.25) drop-shadow(0 0 5px #e8b84dcc) drop-shadow(0 0 10px #e8b84d88)}}
 @media(prefers-reduced-motion:reduce){body.community-editorial .community-modern-hero .community-hero-copy .community-membership-strip::before{animation:none}}
+
+/* Discussion action dropdown: navy typography, ivory surface and fine gold edges.
+   Keep the destructive action distinguishable on interaction. */
+body.community-editorial #topics.topic-list .community-board-menu{
+ background:#fff!important;border:1px solid #d4b978!important;
+ border-radius:9px;box-shadow:0 8px 24px #14284126;
+ padding:8px;gap:4px;color:#142841;
+}
+body.community-editorial #topics.topic-list .community-board-menu :is(button,.btn){
+ display:block;width:100%;min-height:0;
+ text-align:left;margin:0;padding:7px 9px;
+ font:650 11px/1.4 Arial,'Noto Sans KR',sans-serif;
+ color:#142841!important;background:#fffdf8!important;
+ border:1px solid #dfd0aa!important;border-radius:5px!important;
+ box-shadow:none!important;text-decoration:none!important;white-space:normal;
+}
+body.community-editorial #topics.topic-list .community-board-menu .owner-actions{gap:4px;margin:0}
+body.community-editorial #topics.topic-list .community-board-menu .topic-public-preview-action{
+ background:#142841!important;color:#f2d18a!important;border-color:#bda06a!important;
+}
+body.community-editorial #topics.topic-list .community-board-menu .topic-public-preview-action.is-public{
+ background:#f9f2e2!important;color:#142841!important;border-color:#bda06a!important;
+}
+body.community-editorial #topics.topic-list .community-board-menu :is(button,.btn):not(:disabled):is(:hover,:focus-visible){
+ background:#142841!important;color:#f5dfae!important;border-color:#c5a65f!important;
+}
+body.community-editorial #topics.topic-list .community-board-menu :is(button,.btn):focus-visible{outline:2px solid #c5a65f;outline-offset:1px}
+body.community-editorial #topics.topic-list .community-board-menu :is(.topic-delete-action,.topic-permanent-delete-action):not(:disabled):is(:hover,:focus-visible){
+ background:#fff4f1!important;color:#9c3530!important;border-color:#c17c74!important;
+}
+body.community-editorial #topics.topic-list .community-board-menu button:disabled{opacity:.48;cursor:not-allowed}
