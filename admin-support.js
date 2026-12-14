@@ -142,15 +142,23 @@
   finally{sendBusy=false;send.disabled=false;}
  }
  async function toggleResolved(){
-  if(!selected||resolveBusy)return;
+  if(!selected||resolveBusy||sendBusy)return;
   const close=resolve.dataset.closed!=='true';
   if(close&&!window.confirm('Mark this conversation as resolved? / 이 대화를 처리 완료하시겠습니까?'))return;
+  const id=selected,version=openVersion;
   resolveBusy=true;resolve.disabled=true;
   try{
-   const {error}=await db.rpc('tyc_support_admin_close',{p_thread:selected,p_close:close});
+   const {error}=await db.rpc('tyc_support_admin_close',{p_thread:id,p_close:close});
    if(error)throw error;
    note(close?'✓ Conversation marked as resolved. / 처리 완료되었습니다.':'✓ Conversation reopened. / 대화를 다시 열었습니다.');
-   await readThread();void fetchThreads();tellHeader();
+   if(close&&selected===id&&openVersion===version){
+    selected=null;openVersion++;previousMessageIds='';lastThreadId=null;reply.value='';replyForm.hidden=true;resolve.hidden=true;
+    $('support-admin-visitor').textContent='Select a conversation';$('support-admin-visitor-meta').textContent='문의 목록에서 대화를 선택하세요.';
+    const online=$('support-admin-online');online.classList.remove('is-online');online.textContent='Not connected';
+    msgs.replaceChildren(div('p','tyc-support-admin-select','Choose a conversation to read messages and reply.'));
+    threads=threads.map(t=>t.id===id?{...t,closed:true,unread:0}:t);lastListSig='';paintThreads();
+   }else if(!close&&selected===id&&openVersion===version)await readThread();
+   void fetchThreads();tellHeader();
   }catch(e){note('Could not update conversation: '+(e.message||'Please retry.'),true);}
   finally{resolveBusy=false;resolve.disabled=false;}
  }
