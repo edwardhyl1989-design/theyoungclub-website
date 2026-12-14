@@ -65,6 +65,11 @@ function paint(){
  const blue=ramp(9,10)*(1-ramp(13,15));
  const warm=Math.max(ramp(5,6)*(1-ramp(8,10)),ramp(15,17)*(1-ramp(18,19)));
  const horizon=Math.max(0,1-height);
+ // The illustrated twilight is darker than the fallback gradient. Switch header
+ // lettering at 18:30 local time; retain the original artwork and Shop palette.
+ const forceWhite=!shopRoute&&(hour>=18.5||hour<6);
+ const nightInk=forceWhite||p.night;
+ const headerInk=forceWhite?'#ffffff':rgb(p.ink);
  // Original illustrated reference scenes, blended between hourly anchor points.
  const artworkStops=[[0,0],[4,0],[5,4],[6,1],[8,1],[9,1],[10,2],[13,2],[14,2],[15,1],[16,3],[18,3],[19,4],[20,4],[21,0],[24,0]];
  let artIndex=0;while(artIndex<artworkStops.length-2&&hour>artworkStops[artIndex+1][0])artIndex++;
@@ -87,16 +92,16 @@ function paint(){
  style.setProperty('--tyc-horizon-glow',(.07+.46*warm*horizon).toFixed(3));
  style.setProperty('--tyc-sky-a',rgb(p.c));
  style.setProperty('--tyc-sky-b',rgb(p.d));
- style.setProperty('--tyc-sky-ink',rgb(p.ink));
- style.setProperty('--tyc-sky-sub',rgb(p.ink));
+ style.setProperty('--tyc-sky-ink',headerInk);
+ style.setProperty('--tyc-sky-sub',headerInk);
  style.setProperty('--tyc-sky-border',p.night?'#63765b':'#ded8c9');
- style.setProperty('--tyc-sky-accent',p.night?'#e8c77c':'#98702c');
+ style.setProperty('--tyc-sky-accent',nightInk?'#e8c77c':'#98702c');
  // Same luminous cream-gold stars at every hour; no dark daylight dots.
  style.setProperty('--tyc-sky-star','#fff0cc');
  style.setProperty('--tyc-sky-halo','rgba(255,214,140,.55)');
  style.setProperty('--tyc-sky-star-opacity','1');
  style.setProperty('--tyc-sprout-brightness',String(p.glow));
- root.dataset.tycHomeSky=p.night?'night':'day';
+ root.dataset.tycHomeSky=nightInk?'night':'day';
 }
 paint();window.setInterval(paint,15000);
 window.addEventListener('pageshow',paint);
