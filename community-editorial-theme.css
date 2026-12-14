@@ -785,3 +785,17 @@ body.community-editorial .community-modern-hero{grid-template-columns:minmax(0,1
 body.community-editorial .community-modern-hero .community-membership-strip{grid-template-columns:40px minmax(0,1fr)}
 body.community-editorial .community-modern-hero .community-hero-badge-showcase{grid-column:1/-1;grid-row:auto;max-width:none;border-left:0;border-top:1px solid #dfcda9;padding:6px 0 0;margin:4px 0 0}
 }
+
+/* Minimal editorial hero: one open membership signature, no nested card. */
+body.community-editorial .community-hero-copy .eyebrow{width:auto;justify-content:flex-start;letter-spacing:.18em}
+body.community-editorial .community-hero-copy .eyebrow::after{display:none}
+body.community-editorial .community-hero-copy .eyebrow::before{flex:0 0 28px}
+body.community-editorial .community-modern-hero h1{margin:12px 0 10px}
+body.community-editorial .community-modern-hero .community-hero-description{margin:0 0 22px}
+body.community-editorial .community-modern-hero .community-membership-strip{display:grid;grid-template-columns:42px minmax(0,1fr) auto;max-width:720px;gap:4px 12px;padding:16px 0 0;border:0!important;border-top:1px solid #d9c8a5!important;border-radius:0;background:transparent!important;box-shadow:none}
+body.community-editorial .community-modern-hero .community-membership-strip::before{border:0;padding:0;min-height:36px;align-self:center}
+body.community-editorial .community-modern-hero .community-hero-access{color:#28333e;letter-spacing:.09em}
+body.community-editorial .community-modern-hero .community-membership-note{margin:0}
+body.community-editorial .community-modern-hero .community-hero-badge-showcase{grid-column:3;grid-row:1/3;align-self:center;max-width:none;border:0;padding:0;margin:0}
+body.community-editorial .community-modern-hero .community-hero-approved:not([hidden]){grid-column:2/-1;width:auto;justify-self:start;margin:4px 0 0;padding:0;background:transparent;color:#52606b;font-size:12px}
+@media(max-width:760px){body.community-editorial .community-modern-hero .community-membership-strip{grid-template-columns:34px minmax(0,1fr);gap:5px 9px;padding-top:12px}body.community-editorial .community-modern-hero .community-hero-badge-showcase{grid-column:2;grid-row:auto}body.community-editorial .community-modern-hero .community-hero-approved:not([hidden]){grid-column:2;grid-row:auto}body.community-editorial .community-modern-hero .community-hero-description{margin-bottom:14px}}
