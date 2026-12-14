@@ -56,7 +56,7 @@
       privateButton.title=options.privateThread?'Replies to a private comment stay private':'Only the blog author and comment writer can see this comment';
       privateNote.hidden=!privateSelected;
       passwordLabel.hidden=!!member||!privateSelected;guestPassword.required=!member&&privateSelected;
-      if(privateSelected)privateNote.textContent=member?'Only the blog author and the comment participant can read this. / 블로그 작성자와 비밀 댓글 작성자만 볼 수 있습니다.':'Keep your receipt code and password to read your comment and the author’s responses. / 확인 코드와 비밀번호를 보관해 주세요.';
+      if(privateSelected)privateNote.textContent=member?'Only the blog author and the comment participant can read this. / 블로그 작성자와 비밀 댓글 작성자만 볼 수 있습니다.':'Remember your password to read your comment and replies. / 비밀번호를 기억해 주세요.';
     };
     privateButton.disabled=options.privateThread===true;
     privateButton.addEventListener('click',()=>{
@@ -117,7 +117,7 @@
     // Guests prove ownership using an unguessable receipt and the password.
     // Only the receipt is stored locally; passwords and retrieved private content are never persisted.
     const receiptKey='tyc-guest-private-comment:'+post.id;
-    const guestPanel=el('details','tyc-guest-private-inbox');guestPanel.hidden=!!member;
+    const guestPanel=el('details','tyc-guest-private-inbox');guestPanel.hidden=true;
     guestPanel.append(el('summary','','🔒 View my private comment / 내 비밀 댓글 확인'));
     const unlockForm=el('form','tyc-guest-private-unlock');
     const receiptLabel=el('label','tyc-comment-field','Receipt code / 확인 코드');
@@ -134,7 +134,7 @@
     const onReceipt=code=>{
       if(!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(code))return;
       receipt.value=code;try{localStorage.setItem(receiptKey,code);}catch{}
-      guestPanel.open=true;unlocked.replaceChildren();unlockStatus.textContent='Private comment posted. Save the receipt code and password for future access. / 확인 코드와 비밀번호를 보관해 주세요.';
+      guestPanel.open=false;unlocked.replaceChildren();unlockStatus.textContent='Private comment posted. Save the receipt code and password for future access. / 확인 코드와 비밀번호를 보관해 주세요.';
     };
     unlockForm.addEventListener('submit',async e=>{
       e.preventDefault();if(!unlockForm.reportValidity())return;
@@ -178,7 +178,23 @@
       if(window.TYC_BlogReactions)window.TYC_BlogReactions.render(content,item.message);
       else content.textContent=item.message;
       row.append(header,content);
-      if(depth<5){
+      if(item.placeholder && item.guest_unlock){
+        const form=el('form','tyc-guest-private-unlock'), pw=el('input'), btn=el('button','tyc-blog-private-toggle','Unlock / 확인'), status=el('p','tyc-comments-status');
+        pw.type='password';pw.required=true;pw.minLength=8;pw.maxLength=72;pw.placeholder='Comment password / 비밀번호';btn.type='submit';
+        form.hidden=true;const open=el('button','tyc-reply-action','View private comment / 비밀댓글 확인');open.type='button';open.onclick=()=>{form.hidden=!form.hidden;if(!form.hidden)pw.focus();};
+        form.append(pw,btn,status);row.append(open,form);
+        form.onsubmit=async e=>{e.preventDefault();btn.disabled=true;try{
+          const {data,error}=await client.rpc('blog_guest_private_read',{p_post_id:post.id,p_receipt_id:item.id,p_password:pw.value});
+          if(error||!data?.ok){status.textContent='Incorrect password or too many attempts.';return;}
+          const own=data.comments.find(c=>c.id===item.id);if(!own)return;
+          content.textContent=own.message;
+          for(const c of data.comments){if(c.id===item.id)continue;const target=document.getElementById('blog-comment-'+c.id);const body=target?.querySelector('.tyc-comment-message');if(body)body.textContent=c.message;}
+          status.replaceChildren();const edit=el('button','tyc-blog-private-toggle','Edit / 수정'),del=el('button','tyc-blog-private-toggle','Delete / 삭제');edit.type=del.type='button';
+          const manage=async(action,message)=>{const result=await client.rpc('blog_guest_private_manage',{p_post_id:post.id,p_receipt_id:item.id,p_password:pw.value,p_action:action,p_message:message});if(result.error||!result.data?.ok){alert('Could not complete action. Check password.');return;}pw.value='';await refresh();};
+          edit.onclick=()=>{const value=prompt('Edit comment',own.message);if(value!==null)manage('edit',value);};del.onclick=()=>{if(confirm('Delete this comment?'))manage('delete',null);};status.append(edit,del);
+        }finally{btn.disabled=false;}};
+      }
+      if(depth<5 && !item.placeholder){
         const action=el('button','tyc-reply-action','Reply / 답글');action.type='button';
         const holder=el('div','tyc-inline-reply');holder.hidden=true;
         const nested=makeForm(post,item.id,async()=>{holder.hidden=true;await refresh();},member,{privateThread:item.is_private===true,adminGuestReply:admin&&!item.is_private&&!item.member_id,onReceipt});
@@ -197,11 +213,12 @@
       return row;
     }
     async function refresh(){
-      const [{data,error},badgeResult]=await Promise.all([
+      const [{data:visible,error},badgeResult,placeholderResult]=await Promise.all([
         client.from('blog_guest_comments').select('id,display_name,message,created_at,parent_id,member_id,is_private')
           .eq('post_id',post.id).order('created_at',{ascending:true}).limit(500),
-        client.rpc('tyc_blog_comment_badges',{p_post_id:post.id})
+        client.rpc('tyc_blog_comment_badges',{p_post_id:post.id}),client.rpc('blog_private_placeholders',{p_post_id:post.id})
       ]);
+      const data=[...(visible||[]),...(placeholderResult.data||[]).filter(x=>!(visible||[]).some(v=>v.id===x.id)).map(x=>({...x,placeholder:true,message:'비밀댓글입니다. / This is a private comment.'}))].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
       badges=new Map((badgeResult.data||[]).map(b=>[b.comment_id,b.badge]));
       list.replaceChildren();
       if(error){list.append(el('p','tyc-comments-intro','Could not load comments. Please try again.'));return;}
