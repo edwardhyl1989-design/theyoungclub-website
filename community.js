@@ -520,7 +520,7 @@ async function loadReplyCounts(){
     replyCountMap=new Map();
   }
 }
-async function loadTopics(){if(!isMember)return;const [r]=await Promise.all([db.from('pta_topics').select('id,author_id,category,title,body,created_at,is_hidden,is_deleted,edited_at,post_number,community_post_number,is_notice,is_exam_pass,show_siren_badge,public_preview_enabled,public_preview_text,community_language,notice_duration,notice_published_at,notice_expires_at,home_featured_notice,study_subject,study_type,study_files').in('community_language',[communityLanguage,'both']).order('created_at',{ascending:false}),loadMemberNames()]);if(r.error){status((EN?"Could not load discussions: ":'토론을 불러올 수 없습니다: ')+errorMessage(r.error),true);return;}topics=r.data||[];await Promise.all([loadBookmarks(),loadWeeklyStats(),loadReplyCounts()]);renderTopics();
+async function loadTopics(){if(!isMember)return;const [r]=await Promise.all([db.from('pta_topics').select('id,author_id,category,title,body,created_at,is_hidden,is_deleted,edited_at,post_number,community_post_number,is_notice,is_exam_pass,show_siren_badge,public_preview_enabled,public_preview_text,community_language,notice_duration,notice_published_at,notice_expires_at,study_subject,study_type,study_files').in('community_language',[communityLanguage,'both']).order('created_at',{ascending:false}),loadMemberNames()]);if(r.error){status((EN?"Could not load discussions: ":'토론을 불러올 수 없습니다: ')+errorMessage(r.error),true);return;}topics=r.data||[];await Promise.all([loadBookmarks(),loadWeeklyStats(),loadReplyCounts()]);renderTopics();
 if(window.TYC_Views){try{topicViewMap=await window.TYC_Views.counts('community',topics.map(t=>t.id));renderTopics()}catch(error){console.warn('Community view counts unavailable',error)}}
 const deepId=new URLSearchParams(location.search).get('topic');
 if(deepId&&/^[0-9a-f-]{36}$/i.test(deepId)){
@@ -656,7 +656,7 @@ function renderTopics(){
     toggle.setAttribute('title',(EN?"More actions":'More actions / 설정'));
     const panel=make('div','community-board-menu');
     if(!x.is_deleted&&!x.is_hidden)panel.append(reportButton('topic',x.id));
-    if(isAdmin&&!x.is_deleted){panel.append(noticeActionButton(x));if(x.is_notice)panel.append(noticeScheduleAction(x),sirenActionButton(x),homeNoticeActionButton(x));panel.append(publicPreviewActionButton(x),topicVisibilityButton(x));}
+    if(isAdmin&&!x.is_deleted){panel.append(noticeActionButton(x));if(x.is_notice)panel.append(noticeScheduleAction(x),sirenActionButton(x));panel.append(publicPreviewActionButton(x),topicVisibilityButton(x));}
     if(isAdmin&&x.is_deleted)panel.append(topicRestoreButton(x),topicPermanentDeleteButton(x));
     if(!x.is_deleted&&(isAdmin||x.author_id===user?.id))panel.append(topicOwnerActions(x));
     actions.append(toggle,panel);
@@ -693,31 +693,6 @@ async function setTopicSiren(topic,enabled){
  status(enabled?(EN?"Siren badge added.":'사이렌 배지를 적용했습니다.'):(EN?"Siren badge removed.":'사이렌 배지를 해제했습니다.'));
  if(activeTopic?.id===topic.id)openTopic(topic);else renderTopics();
 }
-function homeNoticeActionButton(topic){
- const enabled=!!topic.home_featured_notice;
- const label=enabled?(EN?'Remove from Home':'Remove from Home / 홈 노출 해제'):(EN?'Feature on Home':'Feature on Home / 홈에 공지 표시');
- const b=button(label,async()=>{
-  if(!isAdmin||!user||!topic.is_notice||topic.is_deleted)return;
-  if(!enabled&&(!topic.public_preview_enabled||topic.is_hidden||noticeExpired(topic))){
-   status(EN?'Make this notice public and active before featuring it on Home.':'먼저 공개 미리보기를 허용하고 공지를 활성화해 주세요.',true);return;
-  }
-  b.disabled=true;
-  try{
-   const access=await db.rpc('tyc_has_staff_scope',{p_scope:'community'});
-   if(access.error||access.data!==true)throw Error(EN?'Administrator permission required.':'관리자 권한이 필요합니다.');
-   let q=db.from('pta_topics').update({home_featured_notice:!enabled}).eq('id',topic.id).eq('is_notice',true).eq('is_deleted',false);
-   if(!enabled)q=q.eq('public_preview_enabled',true).eq('is_hidden',false);
-   const r=await q.select('id,home_featured_notice').maybeSingle();
-   if(r.error||!r.data||r.data.home_featured_notice!==!enabled)throw r.error||Error(EN?'Notice unavailable.':'공지를 홈에 표시할 수 없습니다.');
-   Object.assign(topic,r.data);
-   const updated=topics.find(t=>t.id===topic.id);if(updated)Object.assign(updated,r.data);
-   status(!enabled?(EN?'Featured on Home.':'홈에 공지 표시를 설정했습니다.'):(EN?'Removed from Home.':'홈 공지 표시를 해제했습니다.'));
-   if(activeTopic?.id===topic.id)openTopic(topic);else renderTopics();
-  }catch(err){status((EN?'Home notice update failed: ':'홈 공지 설정 실패: ')+errorMessage(err),true);}
-  finally{b.disabled=false;}
- });
- b.className='topic-notice-action';b.setAttribute('aria-pressed',String(enabled));return b;
-}
 function noticeActionButton(topic){
  const b=button(topic.is_notice?(EN?"Remove Notice":'Remove Notice / 공지 해제'):(EN?"Set as Notice":'Set as Notice / 공지 지정'),()=>setTopicNotice(topic,!topic.is_notice));
  b.className='topic-notice-action';
@@ -729,9 +704,9 @@ async function setTopicNotice(topic,makeNotice){
  const label=makeNotice?'Pin this post as an official notice?':'Remove notice status from this post?';
  if(!confirm(label))return;
  const patch={is_notice:makeNotice,show_siren_badge:makeNotice?!!topic.show_siren_badge:false};if(!makeNotice&&topic.community_language==='both')patch.community_language=communityLanguage;
- const r=await db.from('pta_topics').update(patch).eq('id',topic.id).select('id,is_notice,show_siren_badge,community_language,notice_duration,notice_published_at,notice_expires_at,home_featured_notice').maybeSingle();
+ const r=await db.from('pta_topics').update(patch).eq('id',topic.id).select('id,is_notice,show_siren_badge,community_language,notice_duration,notice_published_at,notice_expires_at').maybeSingle();
  if(r.error||!r.data){status('Notice update failed: '+(r.error?errorMessage(r.error):'Check administrator permissions'),true);return;}
- topic.is_notice=r.data.is_notice;topic.community_language=r.data.community_language;topic.home_featured_notice=r.data.home_featured_notice;
+ topic.is_notice=r.data.is_notice;topic.community_language=r.data.community_language;
  topic.show_siren_badge=r.data.show_siren_badge;Object.assign(topic,{notice_duration:r.data.notice_duration,notice_published_at:r.data.notice_published_at,notice_expires_at:r.data.notice_expires_at});
  status(makeNotice?'Official notice published.':'Notice status removed.');
  if(activeTopic?.id===topic.id)openTopic(topic);else renderTopics();
@@ -774,7 +749,7 @@ async function setTopicPublicPreview(topic,enabled){
    query=query.eq('is_hidden',false);
    query=x.edited_at==null?query.is('edited_at',null):query.eq('edited_at',x.edited_at);
   }
-  const result=await query.select('id,public_preview_enabled,public_preview_text,home_featured_notice').maybeSingle();
+  const result=await query.select('id,public_preview_enabled,public_preview_text').maybeSingle();
   if(result.error||!result.data)throw result.error||new Error(EN?'The discussion changed or permission was denied. Refresh and try again.':'게시글이 변경되었거나 권한이 부족합니다. 새로고침 후 다시 시도해 주세요.');
   const updated=topics.find(t=>t.id===x.id);
   if(updated)Object.assign(updated,result.data);
@@ -1069,7 +1044,7 @@ async function openTopic(x,addHistory=false){
   const detail=$('detail'),old=detail.querySelector('.topic-detail-visibility');if(old)old.remove();const oldReport=detail.querySelector('.topic-detail-report');if(oldReport)oldReport.remove();
   if(!x.is_hidden&&!x.is_deleted){const report=reportButton('topic',x.id);report.classList.add('topic-detail-report');$('detailBody').insertAdjacentElement('afterend',report);}
   if(isAdmin){const action=x.is_deleted?topicRestoreButton(x):topicVisibilityButton(x);action.classList.add('topic-detail-visibility');
-    const body=$('detailBody');body.insertAdjacentElement('afterend',action);const oldDelete=detail.querySelector('.topic-detail-permanent-delete');if(oldDelete)oldDelete.remove();if(x.is_deleted){const hardDelete=topicPermanentDeleteButton(x);hardDelete.classList.add('topic-detail-permanent-delete');body.insertAdjacentElement('afterend',hardDelete);}detail.querySelectorAll('.topic-detail-notice-action').forEach(n=>n.remove());const oldSirenAction=detail.querySelector('.topic-detail-siren-action');if(oldSirenAction)oldSirenAction.remove();if(!x.is_deleted){const notice=noticeActionButton(x);notice.classList.add('topic-detail-notice-action');body.insertAdjacentElement('afterend',notice);if(x.is_notice){const siren=sirenActionButton(x);siren.classList.add('topic-detail-siren-action');body.insertAdjacentElement('afterend',siren);const schedule=noticeScheduleAction(x);schedule.classList.add('topic-detail-notice-action');body.insertAdjacentElement('afterend',schedule);const feature=homeNoticeActionButton(x);feature.classList.add('topic-detail-notice-action');body.insertAdjacentElement('afterend',feature);}}}
+    const body=$('detailBody');body.insertAdjacentElement('afterend',action);const oldDelete=detail.querySelector('.topic-detail-permanent-delete');if(oldDelete)oldDelete.remove();if(x.is_deleted){const hardDelete=topicPermanentDeleteButton(x);hardDelete.classList.add('topic-detail-permanent-delete');body.insertAdjacentElement('afterend',hardDelete);}detail.querySelectorAll('.topic-detail-notice-action').forEach(n=>n.remove());const oldSirenAction=detail.querySelector('.topic-detail-siren-action');if(oldSirenAction)oldSirenAction.remove();if(!x.is_deleted){const notice=noticeActionButton(x);notice.classList.add('topic-detail-notice-action');body.insertAdjacentElement('afterend',notice);if(x.is_notice){const siren=sirenActionButton(x);siren.classList.add('topic-detail-siren-action');body.insertAdjacentElement('afterend',siren);const schedule=noticeScheduleAction(x);schedule.classList.add('topic-detail-notice-action');body.insertAdjacentElement('afterend',schedule);}}}
   // Both action rows use the existing ownership checks and edit/delete handlers.
   detail.querySelectorAll('.topic-detail-owner').forEach(row=>row.remove());
   if(user&&!x.is_deleted&&(isAdmin||x.author_id===user.id)){

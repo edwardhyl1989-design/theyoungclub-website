@@ -281,11 +281,11 @@ if(valid){
    const target=$('p-community-'+lang+'-items');if(!target)return;
    const english=lang==='en';
    try{
-    const {data,error}=await db.from('pta_topic_public_previews').select('topic_id,title,category,community_language,published_at,home_featured_notice').in('community_language',[lang,'both']).or('is_notice.eq.false,and(is_notice.eq.true,home_featured_notice.eq.true,or(notice_expires_at.is.null,notice_expires_at.gt.'+new Date().toISOString()+'))').order('published_at',{ascending:false}).order('topic_id',{ascending:true}).limit(30);
+    const {data,error}=await db.from('pta_topic_public_previews').select('topic_id,title,category,community_language,published_at,is_notice').in('community_language',[lang,'both']).or('is_notice.eq.false,notice_expires_at.is.null,notice_expires_at.gt.'+new Date().toISOString()).order('published_at',{ascending:false}).order('topic_id',{ascending:true}).limit(30);
     if(version!==communityVersion)return;
     if(error)throw error;
     const rows=(data||[]).map(p=>{
-     const row=line('chat',(p.home_featured_notice?'📌 ':'')+S(p.title).replace(/\*\*/g,'').trim(),[p.home_featured_notice?(english?'Notice':'공지'):null,S(p.category),fmt(p.published_at)].filter(Boolean).join(' · '),(english?'community-en.html':'community-ko.html')+'?topic='+encodeURIComponent(p.topic_id));
+     const row=line('chat',(p.is_notice?'📌 ':'')+S(p.title).replace(/\*\*/g,'').trim(),[p.is_notice?(english?'Notice':'공지'):null,S(p.category),fmt(p.published_at)].filter(Boolean).join(' · '),(english?'community-en.html':'community-ko.html')+'?topic='+encodeURIComponent(p.topic_id));
      visibleRows.push({id:p.topic_id,row});return row;
     });
     target.replaceChildren(...(rows.length?rows:[E('p','p-community-empty',english?'No public posts yet.':'아직 공개된 게시글이 없습니다.')]));
