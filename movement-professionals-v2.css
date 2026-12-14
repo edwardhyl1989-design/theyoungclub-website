@@ -323,3 +323,14 @@ body.fitness-page .mp-grid [data-family] .mp-category-new{color:#c52232}
   #post-list>.post-row>.mp-engagement .mp-engagement-button{min-height:25px;padding:3px 8px;white-space:nowrap}
  }
 }
+
+/* Compact icon-only post actions; keep accessible labels and pressed states. */
+#post-list>.post-row>.mp-engagement,#detail-content .mp-detail-meta-actions>.mp-engagement{gap:4px;flex-wrap:nowrap}
+#post-list>.post-row>.mp-engagement .mp-engagement-views,#detail-content .mp-engagement .mp-engagement-views{font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#post-list>.post-row>.mp-engagement .mp-engagement-button,#detail-content .mp-engagement .mp-engagement-button{
+ display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:26px;min-width:26px;height:26px;min-height:26px;padding:0;line-height:1;font-size:14px;border-radius:5px;
+}
+#post-list>.post-row>.mp-engagement .mp-engagement-button:focus-visible,#detail-content .mp-engagement .mp-engagement-button:focus-visible{outline:2px solid #ac9569;outline-offset:2px}
+@media(max-width:760px){
+ #post-list>.post-row>.mp-engagement .mp-engagement-button,#detail-content .mp-engagement .mp-engagement-button{width:30px;min-width:30px;height:30px;min-height:30px}
+}
