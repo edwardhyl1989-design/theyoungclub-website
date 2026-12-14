@@ -17,7 +17,8 @@
     const badge=el('span','tyc-credential-status tyc-blog-badge'+(role==='SPTA'?' is-spta':''),role);
     badge.setAttribute('aria-label','Verified '+role);target.append(badge);
   }
-  function makeForm(post, parentId, onSuccess, member){
+  const privateStyle=el('style');privateStyle.textContent='.tyc-guest-private-inbox{margin:10px 0 16px;border:1px solid #e2e3e6;border-radius:7px;padding:8px 10px}.tyc-guest-private-inbox[hidden],.tyc-guest-private-password[hidden]{display:none!important}.tyc-guest-private-inbox summary{cursor:pointer;color:#76551e;font:600 12px/1.5 Arial,sans-serif}.tyc-guest-private-unlock{display:grid;gap:6px;margin-top:8px}.tyc-guest-private-unlock input{width:100%;box-sizing:border-box;border:1px solid #d5d7da;border-radius:5px;padding:7px;font-size:14px}.tyc-guest-private-unlock button{justify-self:start}.tyc-blog-private-toggle{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;background:#fff;border:1px solid #d5d7da;border-radius:6px;color:#555d67;padding:6px 8px;min-height:32px;cursor:pointer;font:600 12px/1.2 Arial,sans-serif}.tyc-blog-private-toggle[aria-pressed=true]{background:#f5e9cf;color:#76551e;border-color:#c6a66b}.tyc-blog-private-toggle:disabled{opacity:.75;cursor:default}.tyc-blog-private-note{font:11px/1.4 Arial,sans-serif;color:#76551e;margin:4px 0 0}.tyc-blog-private-badge{display:inline-flex;align-items:center;gap:3px;margin-inline:6px;padding:3px 6px;border:1px solid #d3bd92;border-radius:5px;background:#f8f0df;color:#76551e;font:700 10px/1.2 Arial,sans-serif;white-space:nowrap}.tyc-blog-private-note[hidden]{display:none!important}@media(max-width:500px){.tyc-blog-private-toggle{font-size:11px;padding:6px 5px;min-height:36px}}';document.head.append(privateStyle);
+  function makeForm(post, parentId, onSuccess, member, options={}){
     const form=el('form','tyc-comment-form');
     const nameLabel=el('label','tyc-comment-field tyc-comment-name-field');nameLabel.append(el('span','tyc-comment-field-label','Name / 닉네임'));
     const name=el('input');name.type='text';name.maxLength=50;name.minLength=2;name.required=true;name.autocomplete='nickname';name.placeholder='Name / 닉네임';nameLabel.append(name);
@@ -43,6 +44,26 @@
     if(gif){gif.setAttribute('aria-label','Search GIF');gif.title='GIF';gif.textContent='GIF';}
     const trapLabel=el('label','tyc-honeypot','Website (leave blank)');
     const trap=el('input');trap.type='text';trap.name='website';trap.tabIndex=-1;trap.autocomplete='off';trapLabel.append(trap);
+    let privateSelected=options.privateThread===true;
+    const privateButton=el('button','tyc-blog-private-toggle');privateButton.type='button';
+    const privateNote=el('p','tyc-blog-private-note');privateNote.hidden=true;
+    const passwordLabel=el('label','tyc-comment-field tyc-guest-private-password');passwordLabel.hidden=true;
+    passwordLabel.append(el('span','tyc-comment-field-label','Private comment password / 비밀번호 (8+ characters)'));
+    const guestPassword=el('input');guestPassword.type='password';guestPassword.minLength=8;guestPassword.maxLength=72;guestPassword.autocomplete='new-password';guestPassword.placeholder='Create a comment password';passwordLabel.append(guestPassword);
+    const renderPrivate=()=>{
+      privateButton.textContent=privateSelected?'🔒 Private / 비밀':'🔓 Private / 비밀';
+      privateButton.setAttribute('aria-pressed',String(privateSelected));
+      privateButton.title=options.privateThread?'Replies to a private comment stay private':'Only the blog author and comment writer can see this comment';
+      privateNote.hidden=!privateSelected;
+      passwordLabel.hidden=!!member||!privateSelected;guestPassword.required=!member&&privateSelected;
+      if(privateSelected)privateNote.textContent=member?'Only the blog author and the comment participant can read this. / 블로그 작성자와 비밀 댓글 작성자만 볼 수 있습니다.':'Keep your receipt code and password to read your comment and the author’s responses. / 확인 코드와 비밀번호를 보관해 주세요.';
+    };
+    privateButton.disabled=options.privateThread===true;
+    privateButton.addEventListener('click',()=>{
+      if(options.adminGuestReply){privateNote.hidden=false;privateNote.textContent='A guest cannot receive a private reply. / 비회원 댓글에는 비밀 답글을 보낼 수 없어요.';return;}
+      privateSelected=!privateSelected;renderPrivate();
+    });
+    renderPrivate();actions.append(privateButton);
     const submit=el('button','tyc-comment-submit',parentId?'Reply':'Post');submit.type='submit';submit.setAttribute('aria-label',parentId?'Post reply / 답글 등록':'Post comment / 댓글 등록');actions.append(submit);
     const status=el('p','tyc-comments-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
     if(member){
@@ -51,7 +72,7 @@
       appendBadge(identity,member.badge);form.append(identity);
       name.required=false;
     }else form.append(nameLabel);
-    form.append(textLabel,trapLabel,toolbar,status);
+    form.append(textLabel,passwordLabel,trapLabel,toolbar,privateNote,status);
     form.addEventListener('submit',async e=>{
       e.preventDefault();if(!form.reportValidity())return;
       submit.disabled=true;status.textContent=parentId?'Posting reply...':'Posting comment...';
@@ -59,11 +80,14 @@
         const {data:{session:activeSession},error:sessionError}=await client.auth.getSession();
         if(sessionError)throw sessionError;
         if((activeSession?.user?.id||null)!==(member?.id||null))throw Error('Your login changed. Refresh this page and try again.');
-        const {error}=await client.rpc('blog_comment_submit',{
-          p_post_id:post.id,p_display_name:member?'Registered member':name.value,p_message:message.value,p_website:trap.value,p_parent_id:parentId
-        });
-        if(error)throw error;
-        message.value='';status.textContent=parentId?'Reply published! / 답글이 등록됐습니다.':'Comment published! / 댓글이 등록됐습니다.';
+        const args={p_post_id:post.id,p_display_name:member?'Registered member':name.value,p_message:message.value,p_website:trap.value,p_parent_id:parentId};
+        // Never fall back to public posting if private submission fails.
+        const result=privateSelected?(member?await client.rpc('blog_comment_submit_v2',{...args,p_private:true}):await client.rpc('blog_guest_private_submit',{...args,p_password:guestPassword.value})):await client.rpc('blog_comment_submit',args);
+        if(result.error)throw result.error;
+        if(privateSelected&&!member){options.onReceipt?.(String(result.data));guestPassword.value='';}
+        message.value='';status.textContent=privateSelected?'Private comment posted. / 비밀 댓글이 등록됐습니다.':parentId?'Reply published! / 답글이 등록됐습니다.':'Comment published! / 댓글이 등록됐습니다.';
+        if(!options.privateThread){privateSelected=false;renderPrivate();}
+        window.dispatchEvent(new Event('tyc-admin-queue-updated'));
         await onSuccess();
       }catch(err){status.textContent='Could not publish: '+(err.message||'Please try again.');}
       finally{submit.disabled=false;}
@@ -90,13 +114,54 @@
         intro.textContent='Share your thoughts / 의견을 남겨주세요.';
       }
     }catch(_){/* show no admin controls */}
-    const top=makeForm(post,null,refresh,member);
-    root.append(intro,top.form,count,list);
+    // Guests prove ownership using an unguessable receipt and the password.
+    // Only the receipt is stored locally; passwords and retrieved private content are never persisted.
+    const receiptKey='tyc-guest-private-comment:'+post.id;
+    const guestPanel=el('details','tyc-guest-private-inbox');guestPanel.hidden=!!member;
+    guestPanel.append(el('summary','','🔒 View my private comment / 내 비밀 댓글 확인'));
+    const unlockForm=el('form','tyc-guest-private-unlock');
+    const receiptLabel=el('label','tyc-comment-field','Receipt code / 확인 코드');
+    const receipt=el('input');receipt.required=true;receipt.placeholder='Comment receipt code';receipt.autocomplete='off';receiptLabel.append(receipt);
+    try{receipt.value=localStorage.getItem(receiptKey)||'';}catch{}
+    const unlockLabel=el('label','tyc-comment-field','Comment password / 비밀번호');
+    const unlockPassword=el('input');unlockPassword.type='password';unlockPassword.required=true;unlockPassword.minLength=8;unlockPassword.maxLength=72;unlockPassword.autocomplete='off';unlockLabel.append(unlockPassword);
+    const unlock=el('button','tyc-blog-private-toggle','View / 확인');unlock.type='submit';
+    const unlockStatus=el('p','tyc-comments-status');unlockStatus.setAttribute('role','status');
+    const unlocked=el('div','tyc-guest-private-results');
+    unlockForm.append(receiptLabel,unlockLabel,unlock,unlockStatus);guestPanel.append(unlockForm,unlocked);
+    let unlockGeneration=0;
+    guestPanel.addEventListener('toggle',()=>{if(!guestPanel.open){++unlockGeneration;unlockPassword.value='';unlocked.replaceChildren();unlock.disabled=false;}});
+    const onReceipt=code=>{
+      if(!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(code))return;
+      receipt.value=code;try{localStorage.setItem(receiptKey,code);}catch{}
+      guestPanel.open=true;unlocked.replaceChildren();unlockStatus.textContent='Private comment posted. Save the receipt code and password for future access. / 확인 코드와 비밀번호를 보관해 주세요.';
+    };
+    unlockForm.addEventListener('submit',async e=>{
+      e.preventDefault();if(!unlockForm.reportValidity())return;
+      const code=receipt.value.trim();if(!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(code)){unlockStatus.textContent='Enter a valid receipt code.';return;}
+      const generation=++unlockGeneration;unlock.disabled=true;unlocked.replaceChildren();unlockStatus.textContent='Checking…';
+      try{
+        const {data,error}=await client.rpc('blog_guest_private_read',{p_post_id:post.id,p_receipt_id:code,p_password:unlockPassword.value});
+        if(generation!==unlockGeneration)return;
+        if(error||!data?.ok)throw Error('Incorrect code/password, or too many attempts. Try again later.');
+        try{localStorage.setItem(receiptKey,code);}catch{}
+        unlockStatus.textContent='Private comment and replies / 비밀 댓글 및 답글';
+        for(const item of data.comments||[]){
+          const row=el('div','tyc-comment');const head=el('div','tyc-comment-head');
+          head.append(el('strong','tyc-comment-name',item.display_name),el('span','tyc-comment-date',dateFmt.format(new Date(item.created_at))));
+          const content=el('p','tyc-comment-message');if(window.TYC_BlogReactions)window.TYC_BlogReactions.render(content,item.message);else content.textContent=item.message;
+          row.append(head,content);unlocked.append(row);
+        }
+      }catch(error){if(generation===unlockGeneration)unlockStatus.textContent=error.message||'Could not open comment.';}
+      finally{if(generation===unlockGeneration){unlockPassword.value='';unlock.disabled=false;}}
+    });
+    const top=makeForm(post,null,refresh,member,{onReceipt});
+    root.append(intro,top.form,guestPanel,count,list);
     let badges=new Map(),scrolledToComment=false;
     function addRow(item, target, depth){
       const row=el('div','tyc-comment');row.id='blog-comment-'+String(item.id);
       const header=el('div','tyc-comment-head');
-      const nameNode=el('span','tyc-comment-name',item.display_name);if(item.member_id){nameNode.dataset.tycMember=item.member_id;nameNode.tabIndex=0;nameNode.setAttribute('role','button');}const author=el('span','tyc-comment-author');author.append(nameNode);appendBadge(author,badges.get(item.id));header.append(author,el('span','tyc-comment-date',dateFmt.format(new Date(item.created_at))));
+      const nameNode=el('span','tyc-comment-name',item.display_name);if(item.member_id){nameNode.dataset.tycMember=item.member_id;nameNode.tabIndex=0;nameNode.setAttribute('role','button');}const author=el('span','tyc-comment-author');author.append(nameNode);appendBadge(author,badges.get(item.id));header.append(author,el('span','tyc-comment-date',dateFmt.format(new Date(item.created_at))));if(item.is_private){const locked=el('span','tyc-blog-private-badge','🔒 Private / 비밀 댓글');locked.title='Visible only to the private comment participants';header.append(locked);}
       if(admin){
         const del=el('button','tyc-delete','Delete');del.type='button';
         del.addEventListener('click',async()=>{
@@ -105,7 +170,7 @@
           del.disabled=true;
           const {error}=await client.rpc('blog_comment_delete',{p_comment_id:item.id});
           if(error){alert('Could not delete comment: '+error.message);del.disabled=false;return;}
-          await refresh();
+          await refresh();window.dispatchEvent(new Event('tyc-admin-queue-updated'));
         });
         header.append(del);
       }
@@ -116,7 +181,7 @@
       if(depth<5){
         const action=el('button','tyc-reply-action','Reply / 답글');action.type='button';
         const holder=el('div','tyc-inline-reply');holder.hidden=true;
-        const nested=makeForm(post,item.id,async()=>{holder.hidden=true;await refresh();},member);
+        const nested=makeForm(post,item.id,async()=>{holder.hidden=true;await refresh();},member,{privateThread:item.is_private===true,adminGuestReply:admin&&!item.is_private&&!item.member_id,onReceipt});
         const cancel=el('button','tyc-cancel-reply','Cancel / 취소');cancel.type='button';cancel.addEventListener('click',()=>{holder.hidden=true;action.setAttribute('aria-expanded','false');});
         const actions=nested.form.querySelector('.tyc-comment-submit-actions');
         cancel.textContent='Cancel';cancel.setAttribute('aria-label','Cancel reply / 답글 취소');actions.prepend(cancel);holder.append(nested.form);
@@ -133,7 +198,7 @@
     }
     async function refresh(){
       const [{data,error},badgeResult]=await Promise.all([
-        client.from('blog_guest_comments').select('id,display_name,message,created_at,parent_id,member_id')
+        client.from('blog_guest_comments').select('id,display_name,message,created_at,parent_id,member_id,is_private')
           .eq('post_id',post.id).order('created_at',{ascending:true}).limit(500),
         client.rpc('tyc_blog_comment_badges',{p_post_id:post.id})
       ]);
