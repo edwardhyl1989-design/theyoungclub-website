@@ -92,9 +92,9 @@
     }catch(_){/* show no admin controls */}
     const top=makeForm(post,null,refresh,member);
     root.append(intro,top.form,count,list);
-    let badges=new Map();
+    let badges=new Map(),scrolledToComment=false;
     function addRow(item, target, depth){
-      const row=el('div','tyc-comment');
+      const row=el('div','tyc-comment');row.id='blog-comment-'+String(item.id);
       const header=el('div','tyc-comment-head');
       const nameNode=el('span','tyc-comment-name',item.display_name);if(item.member_id){nameNode.dataset.tycMember=item.member_id;nameNode.tabIndex=0;nameNode.setAttribute('role','button');}const author=el('span','tyc-comment-author');author.append(nameNode);appendBadge(author,badges.get(item.id));header.append(author,el('span','tyc-comment-date',dateFmt.format(new Date(item.created_at))));
       if(admin){
@@ -164,6 +164,7 @@
       for(const item of byParent.get(null)||[])draw(item,list,0);
       // Defensive fallback for legacy malformed/orphaned threads.
       for(const item of data){if(!rendered.has(item.id))draw(item,list,0);}
+      if(!scrolledToComment&&location.hash.startsWith('#blog-comment-')){try{const target=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(target&&list.contains(target)){scrolledToComment=true;target.scrollIntoView({block:'center'});}}catch{}}
 
     }
     await refresh();
