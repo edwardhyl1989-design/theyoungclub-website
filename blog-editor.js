@@ -430,6 +430,7 @@ function normalizePostSpacing(root){
    const alt=(file.name||'Pasted image').replace(/[<>"&]/g,'').slice(0,100);
    if(position.complete(url,alt)){
     $('blog-editor-preview').hidden=true;
+    (editingHtml?body:rich).dispatchEvent(new Event('input',{bubbles:true}));
     setMessage('✓ Image inserted at the cursor. Click Save / Publish to keep it. / 사진이 본문에 삽입됐습니다. 게시글을 저장해 주세요.');
    }
   }catch(error){
@@ -890,7 +891,51 @@ function normalizePostSpacing(root){
   window.TYC_ImageEditor?.attach(rich);
   setupMobileBlogEditor(data.user.id);
   rich.addEventListener('tyc-image-selection',refreshToolbarState);rich.addEventListener('input',refreshToolbarState);
-  rich.addEventListener('drop',event=>event.preventDefault());
+  // Upload native file drops through the same path as paste and file selection.
+  // Existing image moves are handled first by the image editor's capture listener.
+  const hasDroppedFiles=event=>Array.from(event.dataTransfer?.types||[]).includes('Files');
+  rich.addEventListener('dragover',event=>{
+   if(!hasDroppedFiles(event))return;
+   event.preventDefault();
+   event.dataTransfer.dropEffect='copy';
+   rich.classList.add('tyc-body-image-drop');
+  });
+  rich.addEventListener('dragleave',event=>{
+   if(!event.relatedTarget||!rich.contains(event.relatedTarget))rich.classList.remove('tyc-body-image-drop');
+  });
+  rich.addEventListener('dragend',()=>rich.classList.remove('tyc-body-image-drop'));
+  rich.addEventListener('drop',event=>{
+   event.preventDefault();
+   rich.classList.remove('tyc-body-image-drop');
+   const files=Array.from(event.dataTransfer?.files||[]);
+   if(!files.length){
+    if(hasDroppedFiles(event))setMessage('No image file was received. Try selecting or pasting the image.',true);
+    return;
+   }
+   event.stopPropagation();
+   if(busy){setMessage('Please wait until the current save finishes.',true);return;}
+   const images=files.filter(file=>validImage[file.type]&&file.size>0&&file.size<=8388608);
+   if(!images.length){setMessage('Drop JPG, PNG, WebP or AVIF images up to 8 MB. / 8MB 이하 이미지 파일을 넣어 주세요.',true);return;}
+   // Collapse the range at the drop point so existing text is never deleted.
+   let range=null;
+   try{
+    const point=document.caretPositionFromPoint?.(event.clientX,event.clientY);
+    if(point&&rich.contains(point.offsetNode)){
+     range=document.createRange();range.setStart(point.offsetNode,point.offset);
+    }else{
+     const candidate=document.caretRangeFromPoint?.(event.clientX,event.clientY);
+     if(candidate&&rich.contains(candidate.startContainer))range=candidate;
+    }
+   }catch{range=null;}
+   if(!range){range=document.createRange();range.selectNodeContents(rich);range.collapse(false);}
+   range.collapse(true);
+   rich.focus({preventScroll:true});
+   const selection=window.getSelection();
+   selection.removeAllRanges();selection.addRange(range);
+   savedFontRange=range.cloneRange();
+   for(const file of images)void uploadBodyImage(file);
+   if(images.length!==files.length)setMessage('Uploading valid images; unsupported files or files over 8 MB were skipped.',true);
+  });
   document.querySelectorAll('#blog-editor-dialog [data-wrap]').forEach(b=>b.onclick=()=>format(b.dataset.wrap));
   $('blog-insert-paragraph').onclick=()=>format('p');
   $('blog-insert-link').onclick=insertLink;
