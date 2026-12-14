@@ -118,53 +118,16 @@ function initHomeCommunityTabs(){
 for(const lang of ['en','ko']){const panel=$('p-community-panel-'+lang);if(panel){panel.hidden=lang!==siteLocale;panel.removeAttribute('aria-labelledby');panel.removeAttribute('role');}}
 document.querySelector('.p-community-language-tabs')?.remove();
 if(siteLocale==='en')document.querySelector('.p-blog')?.remove();
-/* Fit only complete public preview rows into the Community panel. The list
-   is size-contained on desktop, so its contents cannot resize the Club card. */
-function initCommunityRowFit(){
- const club=document.querySelector('.p-editorial-grid>.p-club-large');
- const panel=document.querySelector('.p-left-stack>.p-home-community-pair');
- const lists=[...['en','ko'].map(lang=>$('p-community-'+lang+'-items')),$('p-movement-items')].filter(Boolean);
- if(!club||!panel||!lists.length)return;
- const desktop=matchMedia('(min-width:561px)');let frame=0;
- function fit(){
-  frame=0;
-  for(const list of lists){
-   if(!desktop.matches){list.removeAttribute('data-fit-fill');for(const row of list.children)row.removeAttribute('data-fit-hidden');continue;}
-   if(!list.clientWidth||!list.clientHeight||list.closest('[hidden]'))continue;
-   const rows=[...list.children].filter(row=>row.classList.contains('p-row'));
-   if(!rows.length)continue;
-   // Temporarily restore the natural row sizes, without affecting panel height.
-   list.removeAttribute('data-fit-fill');
-   for(const row of rows)row.removeAttribute('data-fit-hidden');
-   const bounds=list.getBoundingClientRect(),style=getComputedStyle(list);
-   const bottom=bounds.bottom-(parseFloat(style.borderBottomWidth)||0)-(parseFloat(style.paddingBottom)||0);
-   let count=0;
-   for(const row of rows){if(row.getBoundingClientRect().bottom>bottom+.25)break;count++;}
-   for(let i=count;i<rows.length;i++)rows[i].setAttribute('data-fit-hidden','');
-   // Spread only the small leftover space when a further complete row
-   // would not fit. Do not stretch a sparse list into oversized rows.
-   if(count>0&&count<rows.length)list.setAttribute('data-fit-fill','');
-  }
- }
- function schedule(){if(!frame)frame=requestAnimationFrame(fit);}
- if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(schedule);for(const node of [club,panel,...lists])ro.observe(node);}
- if(typeof MutationObserver==='function'){
-  const content=new MutationObserver(schedule);
-  for(const list of lists)content.observe(list,{childList:true,subtree:true,characterData:true});
-  const tabs=new MutationObserver(schedule);
-  for(const list of lists){const group=list.closest('.p-community-group');if(group)tabs.observe(group,{attributes:true,attributeFilter:['hidden']});}
- }
- window.addEventListener('resize',schedule,{passive:true});document.fonts?.ready.then(schedule);
- schedule();
-}
-initCommunityRowFit();
+/* Community previews now share the public vertical scrolling controls below. */
 
 function initVerticalNewsCeu(){
  const news=$('p-news-items'),ceu=$('p-ceu-items');if(!news||!ceu)return;
  const newsPanel=news.closest('.p-news'),ceuPanel=ceu.closest('.p-ceu');
  if(!newsPanel||!ceuPanel)return;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- const lists=[news,ceu],controls=[];let queued=0;
+ const communityLists=[$('p-community-'+siteLocale+'-items'),$('p-movement-items')].filter(Boolean);
+ const lists=[news,ceu,...communityLists],controls=[];let queued=0;
+ const labels=new Map([[news,'PTA News articles'],[ceu,'Continuing education courses'],...communityLists.map(list=>[list,list.id==='p-movement-items'?'Movement Community posts':'PTA Community posts'])]);
  const rows=list=>[...list.querySelectorAll(':scope > .p-row')];
  function update(list,up,down){
   const max=Math.max(0,list.scrollHeight-list.clientHeight);
@@ -213,13 +176,16 @@ function initVerticalNewsCeu(){
   refresh();
  }
  function button(list,dir){
-  const b=document.createElement('button');b.type='button';b.className='p-vertical-list-arrow';b.setAttribute('aria-label',(dir<0?'Previous ':'Next ')+(list===news?'news':'CEU courses'));b.setAttribute('aria-controls',list.id);
+  const b=document.createElement('button');b.type='button';b.className='p-vertical-list-arrow';b.setAttribute('aria-label',(dir<0?'Scroll up: ':'Scroll down: ')+labels.get(list));b.setAttribute('aria-controls',list.id);
   b.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(dir<0?'M4 10l4-4 4 4':'M4 6l4 4 4-4')+'"/></svg>';
   b.addEventListener('click',()=>step(list,dir));return b;
  }
  for(const list of lists){
-  const up=button(list,-1),down=button(list,1);list.before(up);list.after(down);
-  list.tabIndex=0;list.setAttribute('aria-label',list===news?'PTA News articles':'Continuing education courses');
+  const up=button(list,-1),down=button(list,1);
+  if(communityLists.includes(list)){
+   const bar=E('div','p-community-scroll-controls');bar.setAttribute('role','group');bar.setAttribute('aria-label',labels.get(list)+' scroll controls');bar.append(up,down);list.after(bar);list.classList.add('p-community-scroll-list');
+  }else{list.before(up);list.after(down);}
+  list.tabIndex=0;list.setAttribute('aria-label',labels.get(list));
   list.addEventListener('scroll',()=>update(list,up,down),{passive:true});
   list.addEventListener('keydown',e=>{if(e.target===list&&['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();step(list,e.key==='ArrowUp'?-1:1);}});
   enableVerticalDrag(list);
@@ -231,8 +197,24 @@ function initVerticalNewsCeu(){
   const height=Math.ceil(last.bottom-first.top);
   if(height>0){const value=height+'px';if(list.style.getPropertyValue('--p-preview-height')!==value)list.style.setProperty('--p-preview-height',value);}
  }
+ function setCommunityHeight(list){
+  const rs=rows(list),group=list.parentElement,bar=list.nextElementSibling;if(!rs.length||!group||!bar||!list.clientWidth){list.style.removeProperty('--p-community-preview-height');return;}
+  const first=rs[0].getBoundingClientRect();
+  const rowHeight=n=>Math.ceil(rs[n-1].getBoundingClientRect().bottom-first.top);
+  const mobile=matchMedia('(max-width:560px)').matches;
+  const contentSized=mobile||list.id==='p-community-ko-items';
+  let count=Math.min(rs.length,list.id==='p-community-ko-items'?3:5);
+  if(!contentSized){
+   const style=getComputedStyle(group),available=Math.max(0,group.clientHeight-bar.offsetHeight-(parseFloat(style.paddingTop)||0)-(parseFloat(style.paddingBottom)||0));
+   count=0;while(count<rs.length&&rowHeight(count+1)<=available+.5)count++;
+   // A constrained card still allows scrolling even when its first row must fit tightly.
+   if(!count){list.style.setProperty('--p-community-preview-height',Math.max(0,available)+'px');return;}
+  }
+  const value=rowHeight(count)+'px';if(list.style.getPropertyValue('--p-community-preview-height')!==value)list.style.setProperty('--p-community-preview-height',value);
+ }
  function sync(){
   queued=0;
+  for(const list of communityLists)setCommunityHeight(list);
   setPreviewHeight(ceu);
   const n=newsPanel.getBoundingClientRect(),c=ceuPanel.getBoundingClientRect();
   const paired=c.left>=n.right-1&&Math.abs(n.top-c.top)<2&&c.height>0;
@@ -247,8 +229,8 @@ function initVerticalNewsCeu(){
   for(const {list,up,down} of controls)update(list,up,down);
  }
  function schedule(){if(!queued)queued=requestAnimationFrame(sync);}
- if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(schedule);for(const el of [ceuPanel,newsPanel,ceu,news])ro.observe(el);}
- if(typeof MutationObserver==='function')for(const list of lists)new MutationObserver(()=>{list.scrollTop=0;schedule();}).observe(list,{childList:true});
+ if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(schedule);for(const el of [ceuPanel,newsPanel,ceu,news,...communityLists,...communityLists.map(list=>list.parentElement)])ro.observe(el);}
+ if(typeof MutationObserver==='function')for(const list of lists)new MutationObserver(records=>{if(records.some(r=>r.target===list))list.scrollTop=0;schedule();}).observe(list,{childList:true,subtree:communityLists.includes(list),characterData:communityLists.includes(list)});
  window.addEventListener('resize',schedule,{passive:true});document.fonts?.ready.then(schedule);
  sync();
 }
