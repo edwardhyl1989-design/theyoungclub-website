@@ -281,7 +281,7 @@ if(valid){
    const target=$('p-community-'+lang+'-items');if(!target)return;
    const english=lang==='en';
    try{
-    const {data,error}=await db.from('pta_topic_public_previews').select('topic_id,title,category,community_language,published_at,home_featured_notice').in('community_language',[lang,'both']).or('is_notice.eq.false,and(is_notice.eq.true,home_featured_notice.eq.true,or(notice_expires_at.is.null,notice_expires_at.gt.'+new Date().toISOString()+'))').order('home_featured_notice',{ascending:false}).order('published_at',{ascending:false}).order('topic_id',{ascending:true}).limit(30);
+    const {data,error}=await db.from('pta_topic_public_previews').select('topic_id,title,category,community_language,published_at,home_featured_notice').in('community_language',[lang,'both']).or('is_notice.eq.false,and(is_notice.eq.true,home_featured_notice.eq.true,or(notice_expires_at.is.null,notice_expires_at.gt.'+new Date().toISOString()+'))').order('published_at',{ascending:false}).order('topic_id',{ascending:true}).limit(30);
     if(version!==communityVersion)return;
     if(error)throw error;
     const rows=(data||[]).map(p=>{
