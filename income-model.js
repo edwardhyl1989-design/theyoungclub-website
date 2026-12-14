@@ -7,7 +7,7 @@ const day=(d)=>new Date(d+'T12:00:00Z');
 const iso=d=>d.toISOString().slice(0,10);
 const add=(d,n)=>{let x=day(d);x.setUTCDate(x.getUTCDate()+n);return iso(x)};
 const monday=d=>add(d,-((day(d).getUTCDay()+6)%7));
-const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replace(/^(\d{2})\/(\d{2})\/(\d{4})$/,'$3-$1-$2');
+const today=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day};
 const period=(d,p)=>{const m=d.slice(0,7),y=d.slice(0,4);return p==='day'?[d,d]:p==='week'?[monday(d),add(monday(d),6)]:p==='month'?[m+'-01',iso(new Date(Date.UTC(+y,+m.slice(5),0,12)))]:p==='year'?[y+'-01-01',y+'-12-31']:['1900-01-01','9999-12-31']};
 const blank=()=>({booked:0,seen:0,matchedBooked:0,matchedSeen:0,cancelled:0,opHours:0,opWage:0,ot:0,productivity:0,opExtra:0,hhExtra:0,hhGross:0,hhVisits:0,hhBookings:0,hhCanceled:0,businessMiles:0,otherMiles:0,driveMin:0,careMin:0,notesMin:0,cash:0,vehicle:0,mileageDeduction:0,expenseCash:0,expenseDeduction:0,review:0,taxPayments:0});
 const merge=(a,b)=>{for(const k of Object.keys(blank()))a[k]+=num(b[k]);return a};
@@ -46,17 +46,17 @@ function create(records,asOf=today()){
   }
  }
  function finish(a){const opGross=a.opWage+a.ot+a.productivity+a.opExtra,hhGross=a.hhGross+a.hhExtra,hhTax=Math.max(0,hhGross-a.mileageDeduction-a.expenseDeduction)*settings.hh_tax_reserve,opTax=opGross*settings.op_tax_reserve,hhHours=(a.driveMin+a.careMin+a.notesMin)/60,net=opGross+hhGross-opTax-hhTax-a.vehicle-a.expenseCash;
- return {...a,opGross,hhGross,hhHours,opTax,hhTax,gross:opGross+hhGross,tax:opTax+hhTax,afterTax:opGross+hhGross-opTax-hhTax,hhNet:hhGross-hhTax-a.vehicle-a.expenseCash,net,hours:a.opHours+hhHours,netHourly:a.opHours+hhHours?net/(a.opHours+hhHours):null,opHourly:a.opHours?opGross/a.opHours:null,hhNetHourly:hhHours?(hhGross-hhTax-a.vehicle-a.expenseCash)/hhHours:null,hhNetPerVisit:a.hhVisits?(hhGross-hhTax-a.vehicle-a.expenseCash)/a.hhVisits:null,cancelRate:a.matchedBooked?a.cancelled/a.matchedBooked:null,estimatedTaxSavings:(a.mileageDeduction+a.expenseDeduction)*settings.hh_tax_reserve};}
+ return {...a,opGross,hhGross,hhHours,opTax,hhTax,gross:opGross+hhGross,tax:opTax+hhTax,afterTax:opGross+hhGross-opTax-hhTax,hhNet:hhGross-hhTax-a.vehicle-a.expenseCash,net,hours:a.opHours+hhHours,netHourly:a.opHours+hhHours?net/(a.opHours+hhHours):null,opHourly:a.opHours?opGross/a.opHours:null,hhNetHourly:hhHours?(hhGross-hhTax-a.vehicle-a.expenseCash)/hhHours:null,hhNetPerVisit:a.hhVisits?(hhGross-hhTax-a.vehicle-a.expenseCash)/a.hhVisits:null,cancelRate:a.matchedBooked?a.cancelled/a.matchedBooked:null,estimatedTaxSavings:Math.min(Math.max(0,hhGross),a.mileageDeduction+a.expenseDeduction)*settings.hh_tax_reserve};}
  function sum(start,end){let a=blank();for(const [d,x] of days)if(d>=start&&d<=end)merge(a,x);return finish(a)}
  const lifetime=sum('1900-01-01','9999-12-31'),cancelRate=lifetime.cancelRate??0;
  function forecastWeek(d){
-  const w=monday(d);let booked=0,seen=0,expected=0,expectedHours=0;
+  const w=monday(d);let booked=0,seen=0,expected=0,expectedHours=0,expectedWage=0;
   for(let i=0;i<7;i++){const date=add(w,i),p=op.get(date)?.payload||{},a=days.get(date)||blank(),scheduled=[0,1,2,4].includes(i),off=['Paid holiday','Unpaid off'].includes(p.status);
-   const actual=has(p.completed),b=has(p.booked)?num(p.booked):date>=asOf&&scheduled&&!off?num(settings.daily_bookings):0;
+   const actual=has(p.completed),pt=p.status==='PT clinic',working=scheduled||['PT clinic','FT clinic','Extra shift'].includes(p.status)||has(p.booked),b=has(p.booked)?num(p.booked):date>=asOf&&working&&!off?num(settings.daily_bookings)*(pt?.5:1):0;
    booked+=b;seen+=a.seen;expected+=actual?num(p.completed):date>=asOf&&!off?b*(1-cancelRate):0;
-   expectedHours+=a.opHours||((date>=asOf&&(scheduled||has(p.booked))&&p.status!=='Unpaid off')?p.status==='Paid holiday'?num(settings.holiday_hours):num(settings.daily_hours):0);
+   const h=has(p.paid_hours_override)||actual||a.opHours?num(a.opHours):date>=asOf&&p.status==='Paid holiday'?num(settings.holiday_hours):date>=asOf&&working&&!off?num(settings.daily_hours)*(pt?.5:1):0; expectedHours+=h;expectedWage+=h*opRate(date);
   }
-  return {booked,seen,expected,cancelRate,expectedHours,toBonus:Math.max(0,settings.threshold+1-seen),projectedToBonus:Math.max(0,settings.threshold+1-Math.round(expected)),bonus:Math.max(0,Math.round(expected)-settings.threshold)*settings.bonus_per_visit,actual:sum(w,add(w,6))};
+  return {booked,seen,expected,cancelRate,expectedHours,expectedWage,toBonus:Math.max(0,settings.threshold+1-seen),projectedToBonus:Math.max(0,settings.threshold+1-Math.round(expected)),bonus:Math.max(0,Math.round(expected)-settings.threshold)*settings.bonus_per_visit,actual:sum(w,add(w,6))};
  }
  return {settings,opRate,hhRate,days,op,all,hhDetails,sum,period,lifetime,forecastWeek,cancelRate};
 }
