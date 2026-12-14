@@ -158,6 +158,7 @@ document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]:not([d
   ['admin-members.html','Member Management'],
   ...(!isShopContext?[[reportsHref,'Reports']]:[]),
   ['admin-support.html','Message Inbox'],
+  ['#tyc-admin-blog-comments',englishUI?'Blog Comments':'Blog Comments / 블로그 댓글'],
   ['admin-analytics.html','Visitor Analysis'],
   ...(isShopPage?[['admin-apparel.html','Shop Manager']]:[])
  ];
@@ -186,7 +187,7 @@ document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]:not([d
  function setAdminLinks(permissions){
   const full=permissions?.full===true,community=full||permissions?.community===true,shop=full||permissions?.shop===true;
   for(const [href,link] of adminItemLinks){
-   const allowed=href==='admin-users.html'?full:href==='admin-apparel.html'?shop:community;
+   const allowed=(href==='admin-users.html'||href==='#tyc-admin-blog-comments')?full:href==='admin-apparel.html'?shop:community;
    link.hidden=!allowed;
   }
  }
@@ -199,14 +200,76 @@ document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]:not([d
   {href:'admin-members.html',key:'members',name:'New member applications',table:'pta_members',status:'membership_status',column:'user_id'},
   {href:'admin-members.html#admin-nickname-requests',key:'nicknames',name:'Nickname change requests',table:'tyc_nickname_change_requests',status:'status',column:'id'},
   ...(isShopContext?[]:isClubPage?[{href:reportsHref,key:'clubReports',name:'Pending Club reports',table:'club_reports',column:'id'}]:[{href:reportsHref,key:'reports',name:'Pending PTA reports',table:'pta_content_reports',status:'status',column:'id'}]),
-  {href:'admin-support.html',key:'support',name:'Unread support conversations',rpc:'tyc_support_admin_unread_count'}
+  {href:'admin-support.html',key:'support',name:'Unread support conversations',rpc:'tyc_support_admin_unread_count'},
+  {href:'#tyc-admin-blog-comments',key:'blogComments',name:'Unread blog comments'}
  ];
  const triggerLabelBefore=trigger.getAttribute('aria-label');
  const triggerTitleBefore=trigger.getAttribute('title');
  const originalLabels=new Map([...adminItemLinks].map(([href,link])=>[href,link.getAttribute('aria-label')]));
  const originalTitles=new Map([...adminItemLinks].map(([href,link])=>[href,link.getAttribute('title')]));
  let alertClient=null,alertUid=null,alertRunning=null,lastAlertCheck=0;
- let alertCounts={members:0,nicknames:0,reports:0,clubReports:0,support:0};
+ let alertCounts={members:0,nicknames:0,reports:0,clubReports:0,support:0,blogComments:0};
+ let blogAlertFull=false,blogCommentDialog=null,blogInboxRequest=0;
+ const blogSeenKey=uid=>'tyc-blog-comments-seen-v1:'+uid;
+ function blogSeenAt(uid){
+  try{const stamp=localStorage.getItem(blogSeenKey(uid));if(stamp&&Number.isFinite(Date.parse(stamp)))return new Date(stamp).toISOString();}catch{}
+  return '1970-01-01T00:00:00.000Z';
+ }
+ function blogCommentQuery(client,uid,fields,options){
+  return client.from('blog_guest_comments').select(fields,options).or('member_id.is.null,member_id.neq.'+uid);
+ }
+ function markBlogCommentsSeen(uid,stamp){
+  if(uid!==alertUid||!blogAlertFull||!Number.isFinite(Date.parse(stamp)))return false;
+  try{const newest=new Date(Math.max(Date.parse(stamp),Date.parse(blogSeenAt(uid)))).toISOString();localStorage.setItem(blogSeenKey(uid),newest);return true;}catch{return false;}
+ }
+ const blogLink=adminItemLinks.get('#tyc-admin-blog-comments');
+ if(blogLink)blogLink.addEventListener('click',e=>{e.preventDefault();if(blogAlertFull&&alertUid){hideMenu();void openBlogCommentInbox();}});
+ window.addEventListener('storage',e=>{if(alertUid&&e.key===blogSeenKey(alertUid))void refreshAdminAlerts(true);});
+ function blogInboxNode(tag,cls,value){
+  const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;
+ }
+ async function openBlogCommentInbox(){
+  if(!blogAlertFull||!alertUid||!alertClient)return;
+  const uid=alertUid,client=alertClient,request=++blogInboxRequest;
+  if(!blogCommentDialog){
+   const d=blogInboxNode('dialog','tyc-blog-comment-inbox');d.id='tyc-admin-blog-comments';d.setAttribute('aria-labelledby','tyc-blog-inbox-title');
+   const head=blogInboxNode('div','tyc-blog-inbox-head');
+   const title=blogInboxNode('h2','',englishUI?'Blog Comments':'Blog Comments / 블로그 댓글');title.id='tyc-blog-inbox-title';
+   const close=blogInboxNode('button','','×');close.type='button';close.setAttribute('aria-label','Close');close.onclick=()=>d.close();head.append(title,close);
+   const state=blogInboxNode('p','tyc-blog-inbox-state');state.setAttribute('role','status');
+   const list=blogInboxNode('div','tyc-blog-inbox-list');
+   const footer=blogInboxNode('div','tyc-blog-inbox-footer');const mark=blogInboxNode('button','tyc-blog-inbox-mark','Mark all as read');mark.type='button';footer.append(mark);
+   d.append(head,state,list,footer);document.body.append(d);blogCommentDialog=d;
+   const style=blogInboxNode('style');style.textContent='.tyc-blog-comment-inbox{box-sizing:border-box;width:min(580px,calc(100% - 24px));max-height:85vh;padding:0;border:1px solid #dce0e4;border-radius:12px;background:#fff;color:#252a34;box-shadow:0 18px 60px #17233140;font:14px/1.45 Arial,sans-serif;overflow:auto}.tyc-blog-comment-inbox::backdrop{background:#15202a77}.tyc-blog-inbox-head{display:flex;justify-content:space-between;gap:10px;align-items:center;position:sticky;top:0;background:white;border-bottom:1px solid #e1e3e6;padding:12px 16px;z-index:1}.tyc-blog-inbox-head h2{font-size:18px;margin:0}.tyc-blog-inbox-head button{font-size:24px;min-width:34px;border:0;background:transparent;cursor:pointer}.tyc-blog-inbox-state{margin:12px 16px;color:#66717d;font-size:12px}.tyc-blog-inbox-list{padding:0 16px}.tyc-blog-inbox-list a{display:grid;gap:4px;padding:12px 3px;border-bottom:1px solid #eceef0;color:#28323f;text-decoration:none;overflow-wrap:anywhere}.tyc-blog-inbox-list a:hover{background:#faf5e9}.tyc-blog-inbox-list a[data-unread=true]{border-left:3px solid #c6a66b;padding-left:10px}.tyc-blog-inbox-list strong{font-size:13px}.tyc-blog-inbox-list small{color:#737984;font-size:11px}.tyc-blog-inbox-list span{font-size:13px}.tyc-blog-inbox-footer{position:sticky;bottom:0;background:#fff;padding:12px 16px;display:flex;justify-content:flex-end}.tyc-blog-inbox-mark{border:1px solid #d4bb89;background:#f5e9cf;color:#76551e;border-radius:6px;padding:8px 12px;font-weight:700;cursor:pointer}.tyc-blog-inbox-mark:disabled{opacity:.5;cursor:default}';document.head.append(style);
+  }
+  const d=blogCommentDialog,state=d.querySelector('.tyc-blog-inbox-state'),list=d.querySelector('.tyc-blog-inbox-list'),mark=d.querySelector('.tyc-blog-inbox-mark');
+  if(!d.open)d.showModal();state.textContent='Loading comments…';list.replaceChildren();mark.disabled=true;mark.onclick=null;
+  try{
+   const seen=blogSeenAt(uid);
+   const {data,error}=await blogCommentQuery(client,uid,'id,post_id,display_name,message,created_at').order('created_at',{ascending:false}).limit(100);
+   if(request!==blogInboxRequest||uid!==alertUid||!blogAlertFull||!d.open)return;
+   if(error)throw error;
+   const rows=Array.isArray(data)?data:[];
+   const ids=[...new Set(rows.map(c=>c.post_id).filter(Boolean))];
+   const titles=new Map();
+   if(ids.length){const posts=await client.from('tyc_blog_posts').select('id,title').in('id',ids);for(const post of posts.data||[])titles.set(post.id,post.title);}
+   if(request!==blogInboxRequest||uid!==alertUid||!blogAlertFull||!d.open)return;
+   const unread=rows.filter(c=>Date.parse(c.created_at)>Date.parse(seen)).length;
+   state.textContent=rows.length?(unread+' unread in latest '+rows.length+' comments'):'No blog comments yet.';
+   for(const c of rows){
+    const link=blogInboxNode('a');const url=new URL('post.html',location.href);url.searchParams.set('id',c.post_id);url.searchParams.set('site','ko');url.hash='blog-comment-'+String(c.id);link.href=url.href;
+    link.dataset.unread=String(Date.parse(c.created_at)>Date.parse(seen));
+    const title=blogInboxNode('strong','',titles.get(c.post_id)||'Blog article');
+    const info=blogInboxNode('small','',String(c.display_name||'Guest')+' · '+new Date(c.created_at).toLocaleString());
+    const preview=blogInboxNode('span','',String(c.message||'').slice(0,180));link.append(title,info,preview);list.append(link);
+   }
+   mark.disabled=!unread;
+   mark.onclick=()=>{
+    if(!rows.length||!markBlogCommentsSeen(uid,rows[0].created_at)){state.textContent='Unable to save read status in this browser.';return;}
+    ++blogInboxRequest;alertCounts.blogComments=0;paintAdminAlerts();void refreshAdminAlerts(true);void openBlogCommentInbox();
+   };
+  }catch(error){if(request===blogInboxRequest&&uid===alertUid)state.textContent='Could not load blog comments. Please try again.';}
+ }
  function restoreAttribute(node,key,value){
   if(value===null)node.removeAttribute(key);else node.setAttribute(key,value);
  }
@@ -242,6 +305,7 @@ function paintAdminAlerts(){
    const link=adminItemLinks.get(href);if(!link)continue;
    const show=details.length>0;
    setIndicator(link,show);
+   if(href==='#tyc-admin-blog-comments'&&show){const badge=link.querySelector('.tyc-admin-alert-indicator');if(badge){badge.textContent=String(Math.min(alertCounts.blogComments,99))+(alertCounts.blogComments>99?'+':'');badge.style.width='auto';badge.style.padding='0 4px';}}
    link.classList.toggle('tyc-admin-alert-link',show);
    if(show){
     const detail=link.textContent.replace(/!$/,'').trim()+' — '+details.join('; ');
@@ -261,8 +325,9 @@ function paintAdminAlerts(){
   }
  }
  function clearAdminAlerts(){
-  alertClient=null;alertUid=null;alertRunning=null;lastAlertCheck=0;
-  alertCounts={members:0,nicknames:0,reports:0,clubReports:0,support:0};
+  alertClient=null;alertUid=null;alertRunning=null;lastAlertCheck=0;blogAlertFull=false;++blogInboxRequest;
+  if(blogCommentDialog){blogCommentDialog.close();blogCommentDialog.querySelector('.tyc-blog-inbox-list').replaceChildren();}
+  alertCounts={members:0,nicknames:0,reports:0,clubReports:0,support:0,blogComments:0};
   paintAdminAlerts();
  }
  async function refreshAdminAlerts(force=false){
@@ -273,6 +338,12 @@ function paintAdminAlerts(){
   lastAlertCheck=Date.now();
   const promise=Promise.all(alertQueues.map(async q=>{
    try{
+    if(q.key==='blogComments'){
+     if(!blogAlertFull)return {key:q.key,count:0};
+     const seen=blogSeenAt(uid);
+     const result=await blogCommentQuery(client,uid,'id',{count:'exact',head:true}).gt('created_at',seen);
+     return {key:q.key,count:result.error||!Number.isFinite(result.count)||seen!==blogSeenAt(uid)?null:result.count};
+    }
     if(q.rpc){
      const result=await client.rpc(q.rpc);
      return {key:q.key,count:result.error||!Number.isFinite(result.data)?null:result.data};
@@ -388,7 +459,7 @@ function paintAdminAlerts(){
   }catch{}
   if(version!==checkVersion||currentUserId!==uid)return;
   if(permissions.full||permissions.community){
-   alertClient=client;alertUid=uid;
+   alertClient=client;alertUid=uid;blogAlertFull=permissions.full===true;
    // Prepare the badges before showing the menu. A slow connection must not
    // prevent My Account from opening, and late responses are version-guarded.
    await Promise.race([
