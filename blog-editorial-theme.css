@@ -194,3 +194,10 @@ body.blog-list-page.blog-theme .journal-category.active{
 body.blog-list-page.blog-theme .journal-category.active .category-count{color:inherit;opacity:1}
 body.blog-list-page.blog-theme .journal-category:not(.active):hover{background:#faf5e9!important;border-color:#d4bb89!important;color:#76551e!important}
 body.blog-list-page.blog-theme .journal-category:focus-visible{outline:2px solid #a18040;outline-offset:2px}
+
+/* Keep the raised category border and hover shadow inside the scroll strip. */
+body.blog-list-page.blog-theme .journal-filterbar{padding-block:6px}
+body.blog-list-page.blog-theme #sidebarCategories{padding:5px 4px 8px;box-sizing:border-box;scroll-padding-inline:4px}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ body.blog-list-page.blog-theme #sidebarCategories .journal-category:not(:disabled):not([aria-disabled="true"]):hover{transform:translateY(-2px);box-shadow:0 3px 5px #80652b24;position:relative;z-index:1}
+}
