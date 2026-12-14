@@ -1530,7 +1530,7 @@ body.club-editorial-theme main .layout:has(>nav.rail>button:is([data-tab="feed"]
 body.club-editorial-theme main .layout:has(>nav.rail>button:is([data-tab="feed"],[data-tab="discussions"],[data-tab="challenges"]).active) .center>.club-home-featured-pair{display:none!important}
 body.club-editorial-theme main .layout:has(>nav.rail>button:is([data-tab="feed"],[data-tab="discussions"],[data-tab="challenges"]).active) #clubHomeTabs{margin-top:0!important}
 </style><style id="club-search-below-header">body.club-editorial-theme main .center>.club-searchbar{position:relative;inset:auto!important;display:flex;grid-column:auto;grid-row:auto;width:100%;max-width:680px;min-width:0;margin:12px 0 16px;padding:0;z-index:2;transform:none}body.club-editorial-theme main .center>.club-searchbar .club-searchfield{box-sizing:border-box;width:100%;min-height:40px}body.club-editorial-theme main .center>.club-searchbar #search{min-width:0;width:100%}@media(max-width:720px){body.club-editorial-theme main .center>.club-searchbar{margin:8px 0 12px;max-width:none}}</style><link rel="stylesheet" href="site-header-geometry.css?v=20261210-shared-nav6">
-<link rel="stylesheet" href="the-club-artistic-neutral.css?v=20261213-navygold-2">
+<link rel="stylesheet" href="the-club-artistic-neutral.css?v=20261214-thin-online-edge">
 <style id="club-signature-active-nav">@media(min-width:721px){
 
 /* Club signature: a fine champagne frame; no change to navigation geometry. */
@@ -1637,12 +1637,15 @@ body.club-editorial-theme .center .section-head:has(~ #feed.is-space-gallery) #h
 body.club-editorial-theme .center .section-head:has(~ #feed.is-space-gallery) #heading::before{filter:brightness(0) saturate(100%) invert(82%) sepia(35%) saturate(470%) hue-rotate(350deg)}
 </style>
 <style id="club-rail-original-colors">body.club-editorial-theme main .layout>nav.rail>button:not(.rail-create){color:#19252b}body.club-editorial-theme main .layout>nav.rail>button.active:not(.rail-create){background:#f0edf2;color:#504957;border-color:#e4dfe8;box-shadow:inset 2px 0 #756a85}body.club-editorial-theme main .layout>nav.rail>button:not(.rail-create):is(:hover,:focus-visible){background:#f5f3f6;color:#504957;border-color:#e4dfe8;box-shadow:none}</style><style id="tyc-highlight-solar-portal">
-#highlightMembers .highlight-member.is-online .highlight-avatar{position:relative;isolation:isolate;overflow:visible!important;border:2px solid #ffe16a!important;background:#ffd54a!important;box-shadow:0 0 3px #fff6bf,0 0 8px #ffd43b,0 0 13px #eeb800!important;animation:tycNeonGoldPulse 2.4s ease-in-out infinite}
-#highlightMembers .highlight-member.is-online .highlight-avatar::before{content:none!important}
-#highlightMembers .highlight-member.is-online .highlight-avatar::after{content:"";position:absolute;inset:-3px;border:1px solid #ffe783;border-radius:50%;pointer-events:none;box-shadow:0 0 5px #ffd54a;animation:tycNeonGoldHalo 2.4s ease-in-out infinite}
-@keyframes tycNeonGoldPulse{0%,100%{box-shadow:0 0 3px #fff6bf,0 0 7px #ffd43b,0 0 10px #eeb800}50%{box-shadow:0 0 5px 1px #fff8d0,0 0 11px 2px #ffd43b,0 0 17px #eeb800}}
-@keyframes tycNeonGoldHalo{0%,100%{opacity:.55}50%{opacity:1}}
-@media(prefers-reduced-motion:reduce){#highlightMembers .highlight-member.is-online .highlight-avatar,#highlightMembers .highlight-member.is-online .highlight-avatar::after{animation:none}}
+/* A single gold edge, with no second ring or expanding halo. */
+#highlightMembers .highlight-member.is-online .highlight-avatar{
+ position:relative;isolation:isolate;overflow:hidden!important;
+ border:1px solid #c99a42!important;padding:0!important;background:#fff!important;
+ box-shadow:0 0 2px #d6ae5855!important;animation:none!important;
+}
+#highlightMembers .highlight-member.is-online .highlight-avatar>.avatar{border:0!important;border-radius:50%;box-shadow:none!important}
+#highlightMembers .highlight-member.is-online .highlight-avatar::before,
+#highlightMembers .highlight-member.is-online .highlight-avatar::after{content:none!important;animation:none!important}
 </style><style id="club-pay-signature-banner">
 /* Only the Club home title: mirror the Pay Insights animated navy/gold banner. */
 @property --club-title-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
