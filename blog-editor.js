@@ -787,7 +787,9 @@ function normalizePostSpacing(root){
    if(storyId)window.location.replace('post.html?id='+encodeURIComponent(storyId));
   };
   $('blog-editor-close').onclick=exitEditor;
-  dialog.addEventListener('cancel',e=>{if(e.defaultPrevented)return;e.preventDefault();exitEditor();});
+  // File inputs emit a bubbling cancel event when the native picker is dismissed.
+  // Only a cancel targeted at the editor dialog itself (e.g. Escape) should close it.
+  dialog.addEventListener('cancel',e=>{if(e.target!==dialog||e.defaultPrevented)return;e.preventDefault();exitEditor();});
   if(topSave)topSave.onclick=()=>{if(!editing||busy)return;form.requestSubmit($(editingPublished?'blog-editor-publish':'blog-editor-save-draft'));};
   $('blog-editor-new').onclick=reset;
   $('blog-editor-delete').onclick=remove;
