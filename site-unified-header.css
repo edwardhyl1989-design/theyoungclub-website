@@ -333,3 +333,40 @@ html body.club-editorial-theme:not(:has(>header.shop-header))>header.club-top .c
  font-weight:500!important;
  letter-spacing:-.015em!important;
 }
+
+/* Keep floating NEW/UPDATED labels inside the clipped horizontal navigation.
+   Reserve space above the text without increasing the existing 44px menu row. */
+@keyframes tyc-nav-float-contained{
+ 0%,100%{transform:translateY(2px)}
+ 50%{transform:translateY(0)}
+}
+@media(max-width:999px){
+ html:root body.tyc-unified-header>header.p-header .p-header-inner>nav.p-nav.tyc-header-nav:not(#tyc-unused-nav){
+  min-height:44px!important;
+ }
+ html:root body.tyc-unified-header>header.p-header .p-header-inner>nav.p-nav.tyc-header-nav:not(#tyc-unused-nav)>a{
+  padding-block:17px 6px!important;
+ }
+ html:root body.tyc-unified-header>header.p-header .p-header-inner>nav.p-nav.tyc-header-nav:not(#tyc-unused-nav)>a>.tyc-nav-bubble{
+  position:absolute!important;top:2px!important;bottom:auto!important;left:auto!important;right:0!important;margin:0!important;
+  animation:tyc-nav-float-contained 2.8s ease-in-out infinite!important;
+ }
+}
+@media(max-width:1250px){
+ html:root body.club-editorial-theme>header.club-top:not(.tyc-mobile-open)>nav.club-site-links:not(#tyc-unused-nav){
+  min-height:44px!important;
+ }
+ html:root body.club-editorial-theme>header.club-top:not(.tyc-mobile-open)>nav.club-site-links:not(#tyc-unused-nav)>a{
+  padding-block:17px 6px!important;
+ }
+ html:root body.club-editorial-theme>header.club-top:not(.tyc-mobile-open)>nav.club-site-links:not(#tyc-unused-nav)>a>.tyc-nav-bubble{
+  position:absolute!important;top:2px!important;bottom:auto!important;left:auto!important;right:0!important;margin:0!important;
+  animation:tyc-nav-float-contained 2.8s ease-in-out infinite!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ html:root body.tyc-unified-header>header.p-header .p-header-inner>nav.p-nav.tyc-header-nav:not(#tyc-unused-nav)>a>.tyc-nav-bubble,
+ html:root body.club-editorial-theme>header.club-top:not(.tyc-mobile-open)>nav.club-site-links:not(#tyc-unused-nav)>a>.tyc-nav-bubble{
+  animation:none!important;
+ }
+}
