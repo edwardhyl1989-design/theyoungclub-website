@@ -292,10 +292,27 @@ button.action,button.secondary{padding:6px 10px;font-size:12px}
 .preview-row>strong.preview-changed{color:#806226;background:#f8f0dd;border-radius:4px;padding:2px 4px}
 .preview-warning{color:#9b3328;font-size:12px}
 @media(max-width:650px){.preview-heading{flex-wrap:wrap;gap:3px}.preview-colhead,.preview-row{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);padding:5px 6px;font-size:11px}}
-.bonus-pace{margin:4px 0 8px}.bonus-pace .stat-list>div{padding:5px 0}.bonus-pace .stat-list>div:last-child dd{color:#876327;font-size:16px;font-weight:750}</style></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><a href="profile.html">My Profile</a></header><main id="workspace" hidden>
+.bonus-pace{margin:4px 0 8px}.bonus-pace .stat-list>div{padding:5px 0}.bonus-pace .stat-list>div:last-child dd{color:#876327;font-size:16px;font-weight:750}
+#calendarPanel .calc-card{padding:12px;border-radius:11px;margin-top:8px}
+.calc-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:6px}
+#calendarPanel .calc-title h3{font-size:15px;margin:0}.calc-title small{font-size:10px;color:var(--muted)}
+.calc-screen{background:var(--navy);color:white;border:1px solid #ab905c;border-radius:8px;padding:8px 9px;margin-bottom:7px}
+.calc-screen small{display:block;min-height:15px;text-align:right;color:var(--gold2);font-size:11px;overflow-wrap:anywhere}
+#calcDisplay{color:white;background:transparent;border:0;padding:1px 0;text-align:right;max-width:100%;width:100%;font-size:24px;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums;border-radius:0;min-height:31px}
+#calcDisplay:focus-visible{outline:1px solid var(--gold);outline-offset:2px}
+.calc-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.calc-key{font-size:16px;min-height:34px;border:1px solid #e0dcd3;border-radius:7px;background:#fff;color:var(--navy);font-weight:650;padding:3px}
+.calc-key:hover{background:#f2ead8;border-color:var(--gold)}
+.calc-key.clear{background:#f1efea;font-size:13px}
+.calc-key.op{background:#f5edda;color:#795c22;border-color:#e3d3ad}
+.calc-key.equals{background:var(--navy);color:white;border-color:var(--navy)}
+.calc-key.zero{grid-column:span 2}
+@media(max-width:650px){.calc-key{min-height:42px}}
+@media(min-width:1050px) and (max-height:850px){#calendarPanel{position:static}}
+</style></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><a href="profile.html">My Profile</a></header><main id="workspace" hidden>
 <div class="page-title"><div><h1>Income &amp; Productivity</h1><p class="muted">Outpatient + Home Health</p></div></div>
 <nav class="tabs primary-tabs" id="tabs" aria-label="Workspace navigation"><button type="button" data-group="overview">Overview</button><button type="button" data-group="entry">Daily Entry</button><button type="button" data-group="performance">Performance</button><button type="button" data-group="finance">Financial Analysis</button><button type="button" data-group="settings">Settings</button></nav>
 <nav id="subtabs" aria-label="Section navigation" hidden></nav>
 <div class="context-bar"><div class="context-date"><span id="scopeText"></span><div class="date-control"><label for="reportDate">Date</label><input id="reportDate" type="date" min="2026-10-26"></div></div><div id="periodControls" class="period-controls" aria-label="Report period"><button type="button" data-period="day">Day</button><button type="button" data-period="week">Week</button><button type="button" data-period="month">Month</button><button type="button" data-period="year">Year</button><button type="button" data-period="all">All</button></div><select id="period" hidden aria-hidden="true" tabindex="-1"><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option><option value="year">Year</option><option value="all">All</option></select><button type="button" id="calendarToggle" class="secondary" aria-controls="calendarPanel" aria-expanded="false">Calendar</button></div>
-<div class="workspace-body" id="workspaceBody"><div id="content"></div><aside id="calendarPanel" aria-label="Shared calendar" hidden></aside></div><div class="save" id="saveStatus" role="status"></div></main><p id="access" role="status">Checking administrator access…</p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="income-model.js?v=6"></script><script src="income-workspace-v13.js?v=13"></script></body></html>
+<div class="workspace-body" id="workspaceBody"><div id="content"></div><aside id="calendarPanel" aria-label="Calendar and calculator" hidden></aside></div><div class="save" id="saveStatus" role="status"></div></main><p id="access" role="status">Checking administrator access…</p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="income-model.js?v=6"></script><script src="income-workspace-v14.js?v=14"></script></body></html>
 
