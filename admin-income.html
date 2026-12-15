@@ -115,10 +115,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .visual-ring.navy strong{font-size:clamp(13px,1.8vw,23px)}
 @supports(font-size:1cqi){.visual-ring strong{font-size:min(35px,32cqi)}.visual-ring.navy strong{font-size:min(29px,13cqi)}}
 @media(max-width:600px){.ring-layout:has(.visual-ring.navy){grid-template-columns:minmax(0,1fr);gap:12px}.ring-layout:has(.visual-ring.navy) .visual-ring{max-width:210px}.ring-layout:has(.visual-ring.navy) .visual-legend{width:100%}}
+
+/* Exact monthly values: directly above bars when space permits, below month on compact screens. */
+.visual-trend{grid-template-columns:repeat(var(--desktop-cols),minmax(0,1fr));row-gap:18px}
+.visual-trend .trend-item{container-type:inline-size;align-self:start;min-width:0}
+.visual-trend .trend-amount{position:absolute;font-size:12px;font-weight:700;white-space:nowrap;line-height:1.3;z-index:2;display:none;padding-bottom:3px;font-variant-numeric:tabular-nums}
+.visual-trend .trend-amount.gross{right:52%;color:var(--navy)}
+.visual-trend .trend-amount.net{left:52%;color:#8c6c2d}
+.trend-values{display:grid;gap:2px;margin-top:7px;text-align:center;line-height:1.35;font-variant-numeric:tabular-nums;font-weight:650;font-size:clamp(9px,1.3vw,13px)}
+.trend-values .gross{color:var(--navy)}.trend-values .net{color:#8c6c2d}
+@container(min-width:166px){.visual-trend .trend-amount{display:block}div.trend-values{display:none}}
+@media(max-width:650px){.visual-trend{grid-template-columns:repeat(var(--mobile-cols),minmax(0,1fr));row-gap:12px}.trend-values{font-size:clamp(10px,2.8vw,13px)}}
 </style></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><a href="profile.html">My Profile</a></header><main id="workspace" hidden>
 <div class="page-title"><div><h1>Income &amp; Productivity</h1><p class="muted">Outpatient + Home Health</p></div></div>
 <nav class="tabs primary-tabs" id="tabs" aria-label="Workspace navigation"><button type="button" data-group="overview">Overview</button><button type="button" data-group="entry">Daily Entry</button><button type="button" data-group="performance">Performance</button><button type="button" data-group="finance">Financial Analysis</button><button type="button" data-group="settings">Settings</button></nav>
 <nav id="subtabs" aria-label="Section navigation" hidden></nav>
 <div class="context-bar"><div class="context-date"><span id="scopeText"></span><div class="date-control"><label for="reportDate">Date</label><input id="reportDate" type="date" min="2026-10-26"></div></div><div id="periodControls" class="period-controls" aria-label="Report period"><button type="button" data-period="day">Day</button><button type="button" data-period="week">Week</button><button type="button" data-period="month">Month</button><button type="button" data-period="year">Year</button><button type="button" data-period="all">All</button></div><select id="period" hidden aria-hidden="true" tabindex="-1"><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option><option value="year">Year</option><option value="all">All</option></select><button type="button" id="calendarToggle" class="secondary" aria-controls="calendarPanel" aria-expanded="false">Calendar</button></div>
-<div class="workspace-body" id="workspaceBody"><div id="content"></div><aside id="calendarPanel" aria-label="Shared calendar" hidden></aside></div><div class="save" id="saveStatus" role="status"></div></main><p id="access" role="status">Checking administrator access…</p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="income-model.js?v=6"></script><script src="income-workspace-v8.js?v=8"></script></body></html>
+<div class="workspace-body" id="workspaceBody"><div id="content"></div><aside id="calendarPanel" aria-label="Shared calendar" hidden></aside></div><div class="save" id="saveStatus" role="status"></div></main><p id="access" role="status">Checking administrator access…</p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="income-model.js?v=6"></script><script src="income-workspace-v9.js?v=9"></script></body></html>
 
