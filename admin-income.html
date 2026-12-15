@@ -126,6 +126,142 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .trend-values .gross{color:var(--navy)}.trend-values .net{color:#8c6c2d}
 @container(min-width:166px){.visual-trend .trend-amount{display:block}div.trend-values{display:none}}
 @media(max-width:650px){.visual-trend{grid-template-columns:repeat(var(--mobile-cols),minmax(0,1fr));row-gap:12px}.trend-values{font-size:clamp(10px,2.8vw,13px)}}
+
+/* Compact analytics: retain the full dataset and controls while reducing vertical spacing. */
+body{font-size:14px;line-height:1.4}
+header{padding-block:10px}
+main{padding-top:16px;padding-bottom:40px}
+.page-title{margin-bottom:10px;gap:10px}
+.page-title h1{font-size:clamp(25px,3vw,34px)}
+.page-title p{font-size:12px;margin-top:2px}
+.tabs.primary-tabs{padding:4px;gap:3px;border-radius:10px}
+.tabs.primary-tabs button{padding:8px 5px;font-size:13px}
+#subtabs{margin-block:7px;gap:5px}
+#subtabs button{padding:6px 10px;font-size:12px}
+.context-bar{margin:9px 0;padding:7px 10px;gap:7px}
+.context-bar input{padding:5px 7px}
+.period-controls button{padding:6px 9px}
+.workspace-body{gap:12px}
+#content{container-type:inline-size}
+.card,.visual-card{padding:14px 16px;margin-bottom:10px;border-radius:12px}
+.card h2,.visual-card h2{font-size:17px;line-height:1.3;margin:0 0 10px}
+.section-head{margin-bottom:8px;gap:6px}
+.section-head h2,.section-head h3{margin:0}
+.card h3{font-size:14px;margin-bottom:7px}
+.card p{margin:5px 0 8px}
+.card p:last-child{margin-bottom:0}
+.card .muted{font-size:12px}
+.grid,.grid.key-grid,.visual-kpis{gap:8px;margin-bottom:10px}
+.metric,.visual-kpis .metric{padding:12px 14px;min-height:0;border-radius:10px}
+.metric small,.visual-kpis .metric small{font-size:12px;line-height:1.3}
+.metric strong,.visual-kpis .metric strong{font-size:clamp(22px,2.6vw,30px);line-height:1.15;margin:5px 0 2px}
+.visual-kpis.hourly-kpis{margin-bottom:9px}
+.hourly-kpis .metric strong{font-size:clamp(20px,2.1vw,27px)}
+.bonus-control{margin-bottom:7px}
+.overview-pair{gap:10px}
+.ring-layout{grid-template-columns:minmax(120px,155px) minmax(0,1fr);gap:20px}
+.visual-ring{max-width:155px}
+.visual-ring small{margin-top:3px}
+.visual-separator{margin:10px 0 3px}
+.visual-legend{gap:7px;margin:6px 0}
+.visual-legend>div{font-size:13px;gap:8px}
+.visual-stack{height:16px;margin:10px 0;border-radius:7px}
+.visual-trend{padding-top:5px;gap:6px;row-gap:10px}
+.visual-trend .trend-pair{height:150px}
+.visual-trend .trend-item{padding:4px 3px 5px}
+.visual-trend .trend-item>span{margin-top:5px;font-size:12px}
+.trend-values{margin-top:4px}
+.chart-selection{margin-top:8px;padding:7px 10px;font-size:12px}
+.legend{gap:9px;margin-top:6px;font-size:11px}
+.stat-list>div{padding:6px 0;gap:8px}
+.stat-list dt{font-size:12px}.stat-list dd{font-size:13px}
+th,td{font-size:12px;padding:6px 9px;line-height:1.35}
+th{font-size:11px}
+.disclosure.card{padding:0}
+.disclosure summary{padding:11px 14px;font-size:14px}
+.disclosure-body{padding:11px 14px}
+.weekly-number{margin-bottom:5px}
+.weekly-number strong{font-size:28px}
+.weekly-stats{margin:10px 0;gap:6px}
+.weekly-stats b{font-size:17px}
+.weekly-card .progress-rail,.progress-rail{height:12px;margin:7px 0}
+.weekly-message{padding:7px 9px;font-size:12px}
+.week-row{margin-bottom:9px;padding-bottom:9px}
+.volume-row{margin:8px 0;gap:8px}
+.viz-track{height:11px}
+.net-compare{margin:11px 0}
+.net-compare>div:first-child{margin-bottom:5px}
+.net-compare .viz-track{height:13px}
+.compare-chart{gap:9px;margin:8px 0}
+.compare-pair{gap:4px}.analysis-meter{height:9px}
+.weekday-row{margin:6px 0}
+.line{margin:6px 0}
+.goal-result{margin-top:12px}
+.goal-tracks{gap:10px;margin:10px 0}
+.goal-callout{padding:10px;margin:10px 0;gap:8px}
+.goal-callout>div{padding:4px;gap:3px}
+.goal-callout strong{font-size:25px}
+.entry-day{margin:3px 0 9px}
+.entry-day h2{font-size:19px}
+.forms,.entry-forms{gap:9px 12px}
+.forms label{font-size:12px}
+.forms input,.forms select{height:36px;padding:6px 8px;font-size:14px}
+.inline-results{margin-top:10px;padding-top:4px}
+.visit{margin:7px 0;padding:9px 11px}
+.visithead{margin-bottom:6px}
+.bonus-form{margin-top:8px}
+.toolbar{margin-bottom:9px}
+button.action,button.secondary{padding:6px 10px;font-size:12px}
+.sim-sliders{gap:9px 16px;margin-top:10px}
+.sim-field{padding-bottom:6px;gap:3px 8px;grid-template-columns:minmax(0,1fr) 82px}
+.sim-field label{font-size:13px}
+.sim-field input[type=number]{height:32px;font-size:14px;padding:4px 6px}
+.sim-field input[type=range]{height:24px}
+.sim-projection{margin:14px 0 10px;padding:12px 15px}
+.sim-projection>strong{font-size:clamp(27px,3vw,36px);margin:4px 0}
+.sim-projection>small{font-size:13px}
+.empty-state{padding:10px;margin:5px 0;font-size:13px}
+#calendarPanel .card{padding:10px}
+#calendarPanel .toolbar{margin-bottom:7px}
+#calendarPanel .date{min-height:43px;gap:2px;padding:3px}
+#calendarPanel .cal{gap:3px}
+#calendarPanel .cal .weekday{padding:3px 0}
+.save{padding:7px 11px;font-size:12px}
+@container(min-width:720px){
+  .visual-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .visual-kpis.hourly-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .visual-kpis .metric strong{font-size:clamp(20px,2.1vw,30px)}
+  .sim-sliders{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1050px){.workspace-body.calendar-open{grid-template-columns:minmax(0,1fr) 285px}}
+@media(max-width:650px){
+ main{padding:10px 9px 36px}header{padding:9px 12px}
+ .tabs.primary-tabs button{font-size:11px;padding:7px 3px}
+ .context-bar{padding:6px 8px;gap:6px;margin:7px 0}
+ .period-controls button{padding:6px 8px}
+ .card,.visual-card{padding:11px 12px;margin-bottom:8px}
+ .card h2,.visual-card h2{font-size:16px;margin-bottom:8px}
+ .section-head h2{margin:0}
+ .visual-kpis,.grid.key-grid{gap:7px;margin-bottom:8px}
+ .visual-kpis .metric,.metric{padding:10px 10px;min-height:0}
+ .visual-kpis .metric strong,.metric strong{font-size:clamp(20px,5.3vw,26px)}
+ .visual-kpis .metric small{font-size:11px}
+ .ring-layout,.ring-layout:has(.visual-ring.navy){grid-template-columns:minmax(105px,130px) minmax(0,1fr);gap:10px}
+ .visual-ring,.ring-layout:has(.visual-ring.navy) .visual-ring{max-width:130px}
+ .visual-ring small{font-size:10px}
+ .visual-legend>div{font-size:11px;gap:4px}
+ .visual-legend>div>span{gap:5px}
+ .visual-trend .trend-pair{height:112px}
+ .trend-values{font-size:11px}
+ .volume-row{gap:7px;margin:7px 0}
+ .forms input,.forms select{height:38px;font-size:16px}
+ .forms{gap:8px 10px}
+ .sim-field input[type=range]{height:30px}
+ .disclosure.card{padding:0}
+ .disclosure summary{padding:10px 12px}
+ .disclosure-body{padding:10px 12px}
+}
+@media(max-width:360px){.ring-layout,.ring-layout:has(.visual-ring.navy){grid-template-columns:minmax(0,1fr);gap:7px}.visual-ring,.ring-layout:has(.visual-ring.navy) .visual-ring{max-width:135px}.visual-kpis .metric strong{font-size:20px}}
 </style></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><a href="profile.html">My Profile</a></header><main id="workspace" hidden>
 <div class="page-title"><div><h1>Income &amp; Productivity</h1><p class="muted">Outpatient + Home Health</p></div></div>
 <nav class="tabs primary-tabs" id="tabs" aria-label="Workspace navigation"><button type="button" data-group="overview">Overview</button><button type="button" data-group="entry">Daily Entry</button><button type="button" data-group="performance">Performance</button><button type="button" data-group="finance">Financial Analysis</button><button type="button" data-group="settings">Settings</button></nav>
