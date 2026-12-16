@@ -247,15 +247,22 @@ function scopedPatientVolume(){
 function opDisclosure(title,html){const body=html.replace(/<h2>[^<]*<\/h2>/,'');return '<div class="op-fold">'+details(title,body)+'</div>';}
 function opPage(){const perf=scopedOPPerformance(model,date,period),r=perf.r,f=model.forecastWeek(date),target=perf.target,rate=period==='day'?(r.matchedBooked>0?r.matchedSeen/r.matchedBooked:null):perf.rate,longRange=['month','year','all'].includes(period);
  const goalLabel=perf.weekly?'Weekly completed / first bonus':'Weeks reaching first bonus / logged weeks';
- const scopeMetrics=period==='day'?[]:[[goalLabel,qty(perf.completed)+' / '+qty(target)]];
- if(period!=='week')scopeMetrics.push(['Completed visits',qty(r.seen)]);
+ const scopeMetrics=period==='day'||period==='week'?[]:[[goalLabel,qty(perf.completed)+' / '+qty(target)]];
+ scopeMetrics.push(['Completed visits',qty(r.seen)]);
  scopeMetrics.push(['Booked visits (saved)',qty(r.booked)],['Cancelled visits',qty(r.cancelled)],['Cancellation rate',pct(r.cancelRate)]);
- if(period!=='week')scopeMetrics.push(['Earned productivity bonus',money(r.productivity)],['Completed log days',qty(perf.loggedDays)]);
+ if(longRange)scopeMetrics.push(['Earned productivity bonus',money(r.productivity)],['Completed log days',qty(perf.loggedDays)]);
  const caption=period==='day'?'100% = all booked visits completed on the selected day. Unfinished logs are excluded.':perf.weekly?'100% = first weekly bonus at '+qty(perf.first)+' completed visits. '+(period==='day'?'Ring shows the selected week; other visit counts show the selected day. ':'')+'Cancellation uses completed logs only.':'100% = every week with completed logs reaches the first bonus ('+qty(perf.first)+' visits). Each Monday–Sunday week is evaluated separately, including boundary days. Cancellation uses completed logs only.';
  const summary='<div class="scope-summary"><h2>'+esc(scopeLabel())+' · Outpatient</h2></div><section class="card visual-card"><h2>Outpatient performance · '+esc(periodTitle().toLowerCase())+'</h2><div class="ring-layout">'+ring(rate==null?null:rate*100,rate==null?'—':(period==='day'?(rate*100).toFixed(1):Math.round(rate*100))+'%',period==='day'?'Daily completion rate':perf.weekly?'Weekly bonus goal':'Weeks achieving bonus')+dataRows(scopeMetrics)+'</div><p class="muted">'+esc(caption)+'</p></section>';
- const bonus=longRange?opDisclosure('Weekly bonus · '+M.monday(date)+' – '+M.add(M.monday(date),6),weeklyHero(f)):weeklyHero(f),volume=longRange?'':scopedPatientVolume(),cancel=longRange?weekdayAnalysis():'';
- const history=details('Cancellation history by period',table(['Period','Booked (completed logs)','Seen','Cancelled','Rate'],['day','week','month','year','all'].map(p=>{let x=model.sum(...M.period(date,p));return [p,qty(x.matchedBooked),qty(x.matchedSeen),qty(x.cancelled),pct(x.cancelRate)]})));
- return summary+(period==='month'?volume+outlook(true)+cancel+bonus:longRange?volume+cancel+bonus+outlook():bonus+volume+outlook()+cancel)+history;
+ if(period==='day')return summary;
+ if(period==='week'){
+ const hero=weeklyHero(f).replace(/<h2>[^<]*<\/h2>/,'').replace(/<p class="muted weekly-date">[^<]*<\/p>/,'');
+ const body=hero.replace(/^<section[^>]*>/,'').replace(/<\/section>$/,'');
+ return summary.replace(/<\/section>$/,body+'</section>')+dailyVolume(false);
+ }
+ if(period==='month')return summary+outlook(true)+weekdayAnalysis();
+ const [start,end]=M.period(date,period),keys=[...new Set([...model.op.keys()].filter(d=>d>=start&&d<=end).map(d=>d.slice(0,period==='year'?7:4)))].sort();
+ const rows=keys.map(k=>{const [a,b]=M.period(k+(period==='year'?'-01':'-01-01'),period==='year'?'month':'year'),x=model.sum(a,b);return [k,qty(x.seen),qty(x.booked),pct(x.cancelRate),money(x.productivity)];});
+ return summary+'<section class="card"><h2>'+ (period==='year'?'Monthly performance trend':'Annual performance trend')+'</h2>'+table(['Period','Completed','Booked','Cancel rate','Bonus'],rows)+'</section>'+weekdayAnalysis();
 }
 function hhTypeAnalysis(){const rows=M.analytics(model,date,period).groups.filter(x=>x.bookings||x.visits);return '<section class="card"><h2>Profitability by visit type</h2>'+(rows.length?compareBars(rows.map(x=>({label:x.label,gross:x.grossPerVisit,net:x.netPerVisit})))+table(['Type','Visits','Avg miles','Avg work min','Net / visit'],rows.map(x=>[x.label,qty(x.visits),qty(x.milesPerVisit),qty(x.minutesPerVisit),money(x.netPerVisit)])):'<div class="empty-state">No HH visits in the selected period.</div>')+'<p class="muted">Visit-type net includes estimated visit-level tax and vehicle cost, excluding shared equipment and general bonuses.</p></section>';}
 function hourlyComparison(r){const op=r.opHours?(r.opGross-r.opTax)/r.opHours:null,hh=r.hhNetHourly,max=Math.max(1,op??0,hh??0);return '<section class="card visual-card"><h2>OP vs. HH · effective hourly</h2>'+[['Outpatient',op,r.opHourly,'navy'],['Home Health',hh,r.hhHours?r.hhGross/r.hhHours:null,'hh']].map(([l,v,g,c])=>'<div class="net-compare source-'+(c==='navy'?'op':'hh')+'"><div><span>'+l+'</span><strong>'+money(v)+(v==null?'':'/hr net')+'</strong></div><div class="viz-track"><span class="'+c+'" style="width:'+Math.max(0,v??0)/max*100+'%"></span></div><small class="muted">Gross / hour: '+money(g)+'</small></div>').join('')+'<p class="muted">OP: paid hours. HH: driving, care and notes. Net includes estimated taxes and tracked HH costs.</p></section>';}
