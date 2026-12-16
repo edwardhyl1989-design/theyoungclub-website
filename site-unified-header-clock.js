@@ -155,7 +155,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  const cloudMotionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
  const canFloat=()=>!shopRoute&&!cloudMotionPreference.matches;
  const cloudEpoch=performance.now();
- const cloudFrameRate=()=>window.matchMedia('(max-width:760px)').matches?6:8;
+ const cloudMobile=window.matchMedia('(max-width:760px)');
+ const cloudFrameRate=()=>cloudMobile.matches?3:4;
  // Five hand-composed, resolution-independent landscapes. No stretched raster,
  // sinusoidal mountain bands, blurred cloud blobs or duplicate scenery.
  const palettes=[
@@ -438,8 +439,8 @@ function volumetricCloud(colors,variant=0){
  window.addEventListener('focus',queue);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)queue();});
  setInterval(()=>{if(!document.hidden)queue();},15000);
- // Smooth, slow cloud drift at up to 8 fps (6 on mobile) with adaptive rendering in every sky phase; pause when hidden or reduced-motion.
- if(!shopRoute)setInterval(()=>{if(!document.hidden&&canFloat()&&headers.length&&performance.now()-lastDrawAt>=Math.max(1000/cloudFrameRate(),drawCost*3))queue();},1000/8);
+ // Smooth, slow cloud drift at up to 4 fps (3 on mobile) with adaptive rendering in every sky phase; pause when hidden or reduced-motion.
+ if(!shopRoute)setInterval(()=>{if(!document.hidden&&canFloat()&&headers.length&&performance.now()-lastDrawAt>=Math.max(1000/cloudFrameRate(),drawCost*5))queue();},250);
  cloudMotionPreference.addEventListener?.('change',queue);
 })();
 
