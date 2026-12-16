@@ -220,16 +220,16 @@ function volumeRows(vm,selected){
  });
 }
 function dailyVolume(single=false){
- const w=M.monday(date),rows=volumeRows(model,date).filter(x=>!single||x.d===date),max=Math.max(1,...rows.map(x=>Math.max(x.target,x.actual??0,x.booked??0))),width=n=>Math.max(0,n)/max*100;
+ const w=M.monday(date),rows=volumeRows(model,date).filter(x=>!single||x.d===date),max=Math.max(1,...rows.map(x=>Math.max(x.actual??0,x.booked??0))),width=n=>Math.max(0,n)/max*100;
  return '<section class="card visual-card patient-volume"><h2>Daily patient volume · '+(single?'selected day':'selected week')+'</h2><p class="muted">'+(single?date:w+' – '+M.add(w,6))+' · Completed / booked (saved)</p>'+rows.map(x=>{
   const day=new Intl.DateTimeFormat('en',{weekday:'short',timeZone:'UTC'}).format(M.day(x.d)),empty=x.booked===null&&x.actual===null,hasActual=x.actual!==null,hasBooked=x.booked!==null;
-  const detail='Standard: '+qty(x.target||null)+' · Cancel: '+(x.cancelled===null?'—':qty(x.cancelled)+(x.cancelRate===null?'':' ('+pct(x.cancelRate)+')'));
+  const detail='Cancel: '+(x.cancelled===null?'—':qty(x.cancelled)+(x.cancelRate===null?'':' ('+pct(x.cancelRate)+')'));
   const label=empty&&x.off?x.p.status:empty&&!x.work?'Off / no log':qty(x.actual)+' / '+qty(x.booked);
   const bookedBar=hasBooked&&!hasActual?'<span class="forecast" style="width:'+width(x.booked)+'%"></span>':'';
   const actualBar=hasActual?'<span class="navy" style="width:'+width(x.actual)+'%"></span>':'';
   const cancelBar=x.cancelled>0?'<span class="gold" style="left:'+width(x.actual)+'%;width:'+width(x.cancelled)+'%"></span>':'';
-  return '<div class="volume-row patient-volume-row"><span class="volume-day">'+day+'</span><div class="viz-track" role="img" aria-label="'+esc(day+': completed '+qty(x.actual)+', booked '+qty(x.booked)+', '+detail)+'">'+bookedBar+actualBar+cancelBar+(x.target?'<i style="left:'+Math.min(99.5,width(x.target))+'%"></i>':'')+'</div><b>'+esc(label)+'</b><small class="volume-detail">'+esc(detail)+'</small></div>';
- }).join('')+'<div class="legend"><span><i class="dot"></i> Completed</span><span><i class="dot gold"></i> Cancelled</span><span><i class="outline-dot"></i> Booked only</span><span>│ Daily standard</span></div></section>';
+  return '<div class="volume-row patient-volume-row"><span class="volume-day">'+day+'</span><div class="viz-track" role="img" aria-label="'+esc(day+': completed '+qty(x.actual)+', booked '+qty(x.booked)+', '+detail)+'">'+bookedBar+actualBar+cancelBar+'</div><b>'+esc(label)+'</b><small class="volume-detail">'+esc(detail)+'</small></div>';
+ }).join('')+'<div class="legend"><span><i class="dot"></i> Completed</span><span><i class="dot gold"></i> Cancelled</span><span><i class="outline-dot"></i> Booked only</span></div></section>';
 }
 function scopedPatientVolume(){
  if(period==='day'||period==='week')return dailyVolume(period==='day');
