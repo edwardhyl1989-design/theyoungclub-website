@@ -440,6 +440,20 @@ button.action,button.secondary{padding:6px 10px;font-size:12px}
 .overview-income-group .visual-kpis .metric.work-hours-metric small:first-child{color:#b9e4f5}
 .overview-income-group.source-hh .visual-kpis .metric.work-hours-metric strong,.overview-income-group.source-hh .visual-kpis .metric.work-hours-metric small:first-child{color:#245a82}
 @media(min-width:1050px){.overview-income-group .visual-kpis{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* Desktop workspace typography: improve card readability without changing mobile */
+@media(min-width:1050px){
+#content .metric small,#content .visual-kpis .metric small{font-size:14px;line-height:1.4}
+#content .metric strong,#content .visual-kpis .metric strong{font-size:clamp(25px,2.5vw,34px);line-height:1.2}
+#content .metric,#content .visual-kpis .metric{padding:15px 16px}
+#content .card h2,#content .visual-card h2{font-size:20px}
+#content .stat-list dt,#content .stat-list dd{font-size:15px;line-height:1.45}
+#content .stat-list>div{padding-block:8px}
+#content .visual-legend>div{font-size:15px}
+#content .card table{font-size:14px}
+#content .card .muted{font-size:13px}
+#content[data-page="overview"] .visual-card:has(.ring-layout) .stat-list dt,#content[data-page="overview"] .visual-card:has(.ring-layout) .stat-list dd{font-size:17px}
+}
 </style></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><a href="profile.html">My Profile</a></header><main id="workspace" hidden>
 <div class="page-title"><div><h1>Income &amp; Productivity</h1><p class="muted">Outpatient + Home Health</p></div></div>
 <nav class="tabs primary-tabs" id="tabs" aria-label="Workspace navigation"><button type="button" data-group="overview">Overview</button><button type="button" data-group="entry">Daily Entry</button><button type="button" data-group="performance">Performance</button><button type="button" data-group="finance">Financial Analysis</button><button type="button" data-group="settings">Settings</button></nav>
