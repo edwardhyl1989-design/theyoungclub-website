@@ -16,6 +16,12 @@ const names={overview:'Overview',entry:'Daily Entry',op:'Outpatient',hh:'Home He
 const primary=()=>Object.keys(groups).find(k=>groups[k].includes(page))||'overview';
 let includeExtra=true, trendSelection=null;
 let remembered={performance:'op',finance:'analytics'},calendarOpen=window.matchMedia('(min-width: 1050px)').matches;
+let viewReady=false,scrollTimer;
+const viewKey=()=> 'tyc-income-view-v1:'+user.id;
+function persistView(){if(!viewReady||locked||!user)return;try{localStorage.setItem(viewKey(),JSON.stringify({page,period,date,calMonth,remembered,calendarOpen,includeExtra,scrollY:window.scrollY}));}catch(e){}}
+function restoreView(){try{const v=JSON.parse(localStorage.getItem(viewKey())||'null');if(!v)return 0;if(Object.values(groups).flat().includes(v.page))page=v.page;if(['day','week','month','year','all'].includes(v.period))period=v.period;if(typeof v.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v.date)&&v.date>='2026-10-26'&&Number.isFinite(Date.parse(v.date)))date=v.date;calMonth=date.slice(0,7);if(typeof v.calMonth==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(v.calMonth))calMonth=v.calMonth;for(const k of ['performance','finance'])if(groups[k].includes(v.remembered?.[k]))remembered[k]=v.remembered[k];if(typeof v.calendarOpen==='boolean')calendarOpen=v.calendarOpen;if(typeof v.includeExtra==='boolean')includeExtra=v.includeExtra;return Math.max(0,Number(v.scrollY)||0);}catch(e){return 0;}}
+window.addEventListener('scroll',()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(persistView,100)},{passive:true});
+window.addEventListener('pagehide',persistView);
 function openPage(next){if(!Object.values(groups).flat().includes(next))return;page=next;if(['performance','finance'].includes(primary()))remembered[primary()]=page;render();}
 function dateLabel(d){return new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(M.day(d));}
 function scopeLabel(){const [a,b]=M.period(date,period);return period==='all'?'All records':periodTitle()+' · '+(a===b?dateLabel(a):a+' – '+b);}
@@ -306,11 +312,12 @@ function bindCalculator(panel){const card=panel.querySelector('#localCalculator'
 function renderCalendar(){
  const panel=$('#calendarPanel');if(!panel)return;panel.innerHTML=calendar()+calculator();bindCalculator(panel);
  panel.querySelectorAll('[data-date]').forEach(x=>x.onclick=()=>{date=x.dataset.date;trendSelection=null;calMonth=date.slice(0,7);if(window.matchMedia('(max-width: 1049px)').matches)calendarOpen=false;render()});
- panel.querySelectorAll('[data-month]').forEach(x=>x.onclick=()=>{let d=M.day(calMonth+'-01');d.setUTCMonth(d.getUTCMonth()+Number(x.dataset.month));calMonth=M.iso(d).slice(0,7);renderCalendar();if(page==='op')render()});
+ panel.querySelectorAll('[data-month]').forEach(x=>x.onclick=()=>{let d=M.day(calMonth+'-01');d.setUTCMonth(d.getUTCMonth()+Number(x.dataset.month));calMonth=M.iso(d).slice(0,7);renderCalendar();persistView();if(page==='op')render()});
  panel.querySelector('[data-today]')?.addEventListener('click',()=>{date=M.today();trendSelection=null;calMonth=date.slice(0,7);render()});
 }
 function render(){
  if(!model||locked)return;
+ persistView();
  const group=primary(),secondary=$('#subtabs');
  document.querySelectorAll('[data-group]').forEach(x=>{const active=x.dataset.group===group;x.classList.toggle('active',active);x.setAttribute('aria-current',active?'page':'false')});
  secondary.hidden=groups[group].length===1;secondary.innerHTML=groups[group].length>1?groups[group].map(p=>'<button type="button" data-subpage="'+p+'" class="'+(p===page?'active':'')+'" aria-pressed="'+(p===page)+'">'+esc(names[p])+'</button>').join(''):'';
@@ -336,7 +343,7 @@ function render(){
 }
 try{db=window.supabase.createClient(window.TYC_SUPABASE_URL,window.TYC_SUPABASE_PUBLISHABLE_KEY);const auth=await db.auth.getUser();if(auth.error||!auth.data.user)throw Error('access');user=auth.data.user;const admin=await db.from('job_admins').select('user_id').eq('user_id',user.id).maybeSingle();if(admin.error||!admin.data)throw Error('access');db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(session?.user&&session.user.id!==user.id)){locked=true;pending.clear();failed.clear();drafts.clear();manualBusy.clear();records=[];model=null;content.textContent='';$('#calendarPanel').textContent='';workspace.hidden=true;access.hidden=false;access.textContent='Administrator access required.';}});
  for(let from=0;;from+=500){const {data,error}=await db.from('tyc_income_records').select('id,user_id,work_date,kind,payload').eq('user_id',user.id).order('work_date').order('id').range(from,from+499);if(error)throw error;records.push(...data);if(data.length<500)break;}
- $('#reportDate').onchange=e=>{if(e.target.value&&e.target.validity.valid){date=e.target.value;trendSelection=null;calMonth=date.slice(0,7);render()}};$('#period').onchange=e=>{period=e.target.value;trendSelection=null;render()};$('#tabs').onclick=e=>{const k=e.target.closest('[data-group]')?.dataset.group;if(k)openPage(remembered[k]||groups[k][0])};$('#periodControls').onclick=e=>{const p=e.target.closest('[data-period]')?.dataset.period;if(p){period=p;trendSelection=null;render()}};$('#calendarToggle').onclick=()=>{calendarOpen=!calendarOpen;$('#workspaceBody').classList.toggle('calendar-open',calendarOpen);$('#calendarPanel').hidden=!calendarOpen;$('#calendarToggle').setAttribute('aria-expanded',calendarOpen);$('#calendarToggle').textContent=calendarOpen?'Hide calendar':'Calendar'};rebuild();access.hidden=true;workspace.hidden=false;
+ $('#reportDate').onchange=e=>{if(e.target.value&&e.target.validity.valid){date=e.target.value;trendSelection=null;calMonth=date.slice(0,7);render()}};$('#period').onchange=e=>{period=e.target.value;trendSelection=null;render()};$('#tabs').onclick=e=>{const k=e.target.closest('[data-group]')?.dataset.group;if(k)openPage(remembered[k]||groups[k][0])};$('#periodControls').onclick=e=>{const p=e.target.closest('[data-period]')?.dataset.period;if(p){period=p;trendSelection=null;render()}};$('#calendarToggle').onclick=()=>{calendarOpen=!calendarOpen;$('#workspaceBody').classList.toggle('calendar-open',calendarOpen);$('#calendarPanel').hidden=!calendarOpen;$('#calendarToggle').setAttribute('aria-expanded',calendarOpen);$('#calendarToggle').textContent=calendarOpen?'Hide calendar':'Calendar';persistView()};const restoredScroll=restoreView();rebuild();access.hidden=true;workspace.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{window.scrollTo(0,restoredScroll);viewReady=true;persistView();}));
 }catch(e){access.textContent=e.message==='access'?'Administrator access required.':'Unable to load private records. Please reload and try again.';console.error('Private workspace load failed',e.code||e.message);}
 })();
 
