@@ -398,10 +398,20 @@ button.action,button.secondary{padding:6px 10px;font-size:12px}
 #defaults label:not(:has(input:is([data-field="hh_tax_reserve"],[data-field="vehicle_per_mile"]))),#rateForm label:has(input[data-field="hourly"]){color:var(--op-source)}
 #defaults label:has(input[data-field="hh_tax_reserve"]) input,#defaults label:has(input[data-field="vehicle_per_mile"]) input,#rateForm input:is([data-field="facility"],[data-field="home"],[data-field="mileage"]),#goalForm input[data-field^="goal_visit_"]{background:var(--hh-tint);border-color:var(--hh-border)}
 #defaults label:not(:has(input:is([data-field="hh_tax_reserve"],[data-field="vehicle_per_mile"]))) input,#rateForm input[data-field="hourly"]{background:var(--op-tint);border-color:var(--op-border)}
+/* HH source uses muted teal; gold remains net income and bonus. */
+:root{--hh-source:#245b60;--hh-gold:#43878a;--hh-tint:#edf6f5;--hh-border:#91b7b8;--hh-card:#c8e0df}
+.dot.hh,.swatch.hh,.visual-stack .hh,.viz-track .hh{background:var(--hh-gold)}
+.dot.gold{background:var(--gold)}
+.visual-ring.navy{background:conic-gradient(var(--navy) var(--arc),var(--hh-gold) 0)}
+.sourcebar span:last-child{background:var(--hh-gold)}
+.entry-card.source-hh button.action,#content[data-page="expenses"] button.action{background:var(--hh-card);color:var(--hh-source);border-color:var(--hh-border)}
+#subtabs button[data-subpage="hh"].active,#subtabs button[data-subpage="expenses"].active{color:var(--hh-source)}
+.hh-state-booked,.hh-completion,.new-visit{background:var(--hh-tint);border-color:var(--hh-border);color:var(--hh-source)}
+.hh-scheduled-time{color:var(--hh-source)}
 </style></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><a href="profile.html">My Profile</a></header><main id="workspace" hidden>
 <div class="page-title"><div><h1>Income &amp; Productivity</h1><p class="muted">Outpatient + Home Health</p></div></div>
 <nav class="tabs primary-tabs" id="tabs" aria-label="Workspace navigation"><button type="button" data-group="overview">Overview</button><button type="button" data-group="entry">Daily Entry</button><button type="button" data-group="performance">Performance</button><button type="button" data-group="finance">Financial Analysis</button><button type="button" data-group="settings">Settings</button></nav>
 <nav id="subtabs" aria-label="Section navigation" hidden></nav>
 <div class="context-bar"><div class="context-date"><span id="scopeText"></span><div class="date-control"><label for="reportDate">Date</label><input id="reportDate" type="date" min="2026-10-26"></div></div><div id="periodControls" class="period-controls" aria-label="Report period"><button type="button" data-period="day">Day</button><button type="button" data-period="week">Week</button><button type="button" data-period="month">Month</button><button type="button" data-period="year">Year</button><button type="button" data-period="all">All</button></div><select id="period" hidden aria-hidden="true" tabindex="-1"><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option><option value="year">Year</option><option value="all">All</option></select><button type="button" id="calendarToggle" class="secondary" aria-controls="calendarPanel" aria-expanded="false">Calendar</button></div>
-<div class="workspace-body" id="workspaceBody"><div id="content"></div><aside id="calendarPanel" aria-label="Calendar and calculator" hidden></aside></div><div class="save" id="saveStatus" role="status"></div></main><p id="access" role="status">Checking administrator access…</p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="income-model-v9.js?v=9"></script><script src="income-workspace-v36.js?v=36"></script></body></html>
+<div class="workspace-body" id="workspaceBody"><div id="content"></div><aside id="calendarPanel" aria-label="Calendar and calculator" hidden></aside></div><div class="save" id="saveStatus" role="status"></div></main><p id="access" role="status">Checking administrator access…</p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="income-model-v9.js?v=9"></script><script src="income-workspace-v36.js?v=37"></script></body></html>
 
