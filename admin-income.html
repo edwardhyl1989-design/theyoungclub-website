@@ -422,6 +422,19 @@ button.action,button.secondary{padding:6px 10px;font-size:12px}
 #content[data-page="overview"] .visual-card:has(.ring-layout) .muted{font-size:14px}
 #content[data-page="overview"] .visual-card:has(.ring-layout) .data-row{font-size:15px;padding-block:10px}
 }
+
+/* Income breakdown: gross and net semantic colors, matching legend segments */
+#content[data-page="overview"] .visual-card:has(.ring-layout) .ring-layout:nth-of-type(2){--income-tone:#27845a;--income-secondary:#a6d6b8}
+#content[data-page="overview"] .visual-card:has(.ring-layout) .ring-layout:nth-of-type(4){--income-tone:#c46b20;--income-secondary:#f4c68e}
+#content[data-page="overview"] .ring-layout .visual-ring:not(.empty){background:conic-gradient(var(--income-tone,var(--navy)) var(--arc),var(--income-secondary,var(--hh-gold)) 0)}
+#content[data-page="overview"] .ring-layout .visual-ring strong{color:var(--income-tone,var(--navy))}
+#content[data-page="overview"] .ring-layout .visual-legend .swatch.navy{background:var(--income-tone,var(--navy))}
+#content[data-page="overview"] .ring-layout .visual-legend .swatch.hh{background:var(--income-secondary,var(--hh-gold))}
+@media(min-width:1050px){
+#content[data-page="overview"] .visual-card:has(.ring-layout) .stat-list>div{font-size:17px;padding:12px 0;line-height:1.5}
+#content[data-page="overview"] .visual-card:has(.ring-layout) .stat-list dt,#content[data-page="overview"] .visual-card:has(.ring-layout) .stat-list dd{font-size:17px}
+#content[data-page="overview"] .visual-card:has(.ring-layout) .stat-list dd{font-weight:700}
+}
 </style></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><a href="profile.html">My Profile</a></header><main id="workspace" hidden>
 <div class="page-title"><div><h1>Income &amp; Productivity</h1><p class="muted">Outpatient + Home Health</p></div></div>
 <nav class="tabs primary-tabs" id="tabs" aria-label="Workspace navigation"><button type="button" data-group="overview">Overview</button><button type="button" data-group="entry">Daily Entry</button><button type="button" data-group="performance">Performance</button><button type="button" data-group="finance">Financial Analysis</button><button type="button" data-group="settings">Settings</button></nav>
