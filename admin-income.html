@@ -355,10 +355,53 @@ button.action,button.secondary{padding:6px 10px;font-size:12px}
 .op-week-detail[open]>summary{border-bottom:1px solid var(--line)}
 .op-week-body{padding:8px 2px}
 .op-outlook-caption{font-size:11px;margin:0 0 5px}
+
+/* OP / HH source palette: navy for clinic, champagne for visits. */
+:root{--op-source:#172c44;--op-tint:#eaf0f6;--op-border:#9cacc0;--hh-source:#79571e;--hh-gold:#c5a15b;--hh-tint:#fbf5e7;--hh-border:#c6a66c;--hh-card:#eadab4}
+.source-op{--source-ink:var(--op-source);--source-tint:var(--op-tint);--source-border:var(--op-border)}
+.source-hh{--source-ink:var(--hh-source);--source-tint:var(--hh-tint);--source-border:var(--hh-border)}
+.overview-income-group.source-op h2,.overview-income-group.source-hh h2{color:var(--source-ink);border-left:4px solid var(--source-border);padding-left:8px}
+.overview-income-group.source-op .metric.dark{background:var(--op-source);border:1px solid var(--op-source)}
+.overview-income-group.source-hh .metric.dark,.hh-kpis .metric.dark{background:var(--hh-card);border:1px solid var(--hh-border);color:var(--navy)}
+.overview-income-group.source-hh .metric.dark small,.overview-income-group.source-hh .metric.dark small:first-child,.overview-income-group.source-hh .metric.dark small:last-child,.hh-kpis .metric.dark small,.hh-kpis .metric.dark small:first-child,.hh-kpis .metric.dark small:last-child{color:var(--hh-source)}
+.overview-income-group.source-op .metric.dark small:first-child{color:#d6e2ee}
+.card.source-op,.card.source-hh{border-top:3px solid var(--source-border)}
+.card.source-op>.section-head>h2,.card.source-hh>.section-head>h2,.card.source-op>h2,.card.source-hh>h2,.card.source-hh>summary{color:var(--source-ink)}
+.entry-card.source-op{border-top-color:var(--op-source)}
+.entry-card.source-hh{border-top-color:var(--hh-gold)}
+.entry-card.source-op .pill,.entry-card.source-op button.secondary:not(.danger){background:var(--op-tint);border-color:var(--op-border);color:var(--op-source)}
+.entry-card.source-hh .pill,.entry-card.source-hh .hh-day-summary{background:var(--hh-tint);border-color:var(--hh-border);color:var(--hh-source)}
+.entry-card.source-hh .visit{background:var(--hh-tint);border-color:var(--hh-border)}
+.entry-card.source-hh button.action,#content[data-page="expenses"] button.action{background:#e8d5a7;color:#34270f;border-color:#a78442}
+.entry-card.source-hh button.secondary:not(.danger){border-color:var(--hh-border);color:var(--hh-source)}
+.entry-card.source-hh .hh-state-completed{background:var(--hh-source);border-color:var(--hh-source);color:white}
+#subtabs button[data-subpage="op"]{color:var(--op-source);border-color:var(--op-border)}
+#subtabs button[data-subpage="op"].active{background:var(--op-source);color:white;border-color:var(--op-source)}
+#subtabs button[data-subpage="hh"],#subtabs button[data-subpage="expenses"]{color:var(--hh-source);border-color:var(--hh-border)}
+#subtabs button[data-subpage="hh"].active,#subtabs button[data-subpage="expenses"].active{background:var(--hh-card);color:#48330f;border-color:var(--hh-border)}
+#content[data-page="op"]>.scope-summary h2{color:var(--op-source)}
+#content[data-page="op"]>.card{border-top:3px solid var(--op-border)}
+#content[data-page="op"] .visual-ring:not(.empty){background:conic-gradient(var(--op-source) var(--arc),#e5ebf0 0)}
+#content[data-page="hh"]>.scope-summary h2,#content[data-page="hh"]>.card>h2,#content[data-page="hh"]>.card>summary,#content[data-page="expenses"] .card h2{color:var(--hh-source)}
+#content[data-page="hh"]>.card,#content[data-page="expenses"] .card{border-top:3px solid var(--hh-border)}
+#content[data-page="hh"] .hh-kpis .metric:not(.dark),#content[data-page="expenses"] .key-grid .metric{background:var(--hh-tint);border:1px solid var(--hh-border);color:var(--navy)}
+#content[data-page="hh"] .hh-kpis .metric:not(.dark) small,#content[data-page="expenses"] .key-grid .metric small{color:var(--hh-source)}
+#content[data-page="expenses"] .key-grid .metric.dark{background:var(--hh-card)}
+#calendarPanel .date.hh-recorded:not(.recorded):not(.planned):not(.selected):not(.out){background:var(--hh-tint);border-color:var(--hh-border)}
+.net-compare.source-op,.net-compare.source-hh{background:var(--source-tint);padding:9px 10px;border-radius:8px;border:1px solid var(--source-border)}
+.net-compare.source-op>div:first-child,.net-compare.source-hh>div:first-child{color:var(--source-ink)}
+.sim-field.source-op,.sim-field.source-hh{border-left:3px solid var(--source-border);padding-left:8px}
+.sim-field.source-op label,.sim-field.source-hh label{color:var(--source-ink)}
+.sim-field.source-op input[type=range]{accent-color:var(--op-source)}
+.sim-field.source-hh input[type=range]{accent-color:var(--hh-source)}
+#defaults label:has(input[data-field="hh_tax_reserve"]),#defaults label:has(input[data-field="vehicle_per_mile"]),#rateForm label:has(input:is([data-field="facility"],[data-field="home"],[data-field="mileage"])),#goalForm label:has(input[data-field^="goal_visit_"]){color:var(--hh-source)}
+#defaults label:not(:has(input:is([data-field="hh_tax_reserve"],[data-field="vehicle_per_mile"]))),#rateForm label:has(input[data-field="hourly"]){color:var(--op-source)}
+#defaults label:has(input[data-field="hh_tax_reserve"]) input,#defaults label:has(input[data-field="vehicle_per_mile"]) input,#rateForm input:is([data-field="facility"],[data-field="home"],[data-field="mileage"]),#goalForm input[data-field^="goal_visit_"]{background:var(--hh-tint);border-color:var(--hh-border)}
+#defaults label:not(:has(input:is([data-field="hh_tax_reserve"],[data-field="vehicle_per_mile"]))) input,#rateForm input[data-field="hourly"]{background:var(--op-tint);border-color:var(--op-border)}
 </style></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><a href="profile.html">My Profile</a></header><main id="workspace" hidden>
 <div class="page-title"><div><h1>Income &amp; Productivity</h1><p class="muted">Outpatient + Home Health</p></div></div>
 <nav class="tabs primary-tabs" id="tabs" aria-label="Workspace navigation"><button type="button" data-group="overview">Overview</button><button type="button" data-group="entry">Daily Entry</button><button type="button" data-group="performance">Performance</button><button type="button" data-group="finance">Financial Analysis</button><button type="button" data-group="settings">Settings</button></nav>
 <nav id="subtabs" aria-label="Section navigation" hidden></nav>
 <div class="context-bar"><div class="context-date"><span id="scopeText"></span><div class="date-control"><label for="reportDate">Date</label><input id="reportDate" type="date" min="2026-10-26"></div></div><div id="periodControls" class="period-controls" aria-label="Report period"><button type="button" data-period="day">Day</button><button type="button" data-period="week">Week</button><button type="button" data-period="month">Month</button><button type="button" data-period="year">Year</button><button type="button" data-period="all">All</button></div><select id="period" hidden aria-hidden="true" tabindex="-1"><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option><option value="year">Year</option><option value="all">All</option></select><button type="button" id="calendarToggle" class="secondary" aria-controls="calendarPanel" aria-expanded="false">Calendar</button></div>
-<div class="workspace-body" id="workspaceBody"><div id="content"></div><aside id="calendarPanel" aria-label="Calendar and calculator" hidden></aside></div><div class="save" id="saveStatus" role="status"></div></main><p id="access" role="status">Checking administrator access…</p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="income-model-v9.js?v=9"></script><script src="income-workspace-v34.js?v=34"></script></body></html>
+<div class="workspace-body" id="workspaceBody"><div id="content"></div><aside id="calendarPanel" aria-label="Calendar and calculator" hidden></aside></div><div class="save" id="saveStatus" role="status"></div></main><p id="access" role="status">Checking administrator access…</p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="income-model-v9.js?v=9"></script><script src="income-workspace-v35.js?v=35"></script></body></html>
 
