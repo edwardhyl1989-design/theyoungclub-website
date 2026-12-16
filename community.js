@@ -1389,6 +1389,6 @@ document.addEventListener('visibilitychange',()=>{
   });
  }
 });setInterval(()=>{if(!document.hidden)refreshWeekIfNeeded();},120000);
-await refresh();db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_IN'||event==='SIGNED_OUT')setTimeout(refresh,0)});}
+await refresh();let lastAuthUid=user?.id||null;db.auth.onAuthStateChange((event,session)=>{const next=session?.user?.id||null;if(!['INITIAL_SESSION','SIGNED_IN','SIGNED_OUT','USER_UPDATED'].includes(event))return;if(next===lastAuthUid&&event!=='USER_UPDATED')return;lastAuthUid=next;setTimeout(refresh,0)});}
 init().catch(e=>status((EN?"Error: ":'오류: ')+errorMessage(e),true));
 })();
