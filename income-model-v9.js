@@ -50,7 +50,7 @@ function create(records,asOf=today()){
  function sum(start,end){let a=blank();for(const [d,x] of days)if(d>=start&&d<=end)merge(a,x);return finish(a)}
  const lifetime=sum('1900-01-01','9999-12-31'),cancelRate=lifetime.cancelRate??0;
  function forecastWeek(d){
-  const w=monday(d);let booked=0,seen=0,expected=0,expectedHours=0,expectedWage=0;
+  const w=monday(d),weeklyActual=sum(w,add(w,6)),cancelRate=weeklyActual.cancelRate??lifetime.cancelRate??0;let booked=0,seen=0,expected=0,expectedHours=0,expectedWage=0;
   for(let i=0;i<7;i++){const date=add(w,i),p=op.get(date)?.payload||{},a=days.get(date)||blank(),scheduled=[0,1,2,4].includes(i),off=['Paid holiday','Unpaid off'].includes(p.status);
    const actual=has(p.completed),pt=p.status==='PT clinic',working=scheduled||['PT clinic','FT clinic','Extra shift'].includes(p.status)||has(p.booked),b=has(p.booked)?num(p.booked):date>=asOf&&working&&!off?num(settings.daily_bookings)*(pt?.5:1):0;
    booked+=b;seen+=a.seen;expected+=actual?num(p.completed):date>=asOf&&!off?b*(1-cancelRate):0;
