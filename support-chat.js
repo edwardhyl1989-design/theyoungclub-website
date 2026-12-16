@@ -250,10 +250,10 @@
  });
  // Update the collapsed button on first load and when returning to the page.
  setTimeout(async()=>{try{await syncRole();state.db.auth.onAuthStateChange(()=>setTimeout(()=>{void syncRole().then(pollAlert).catch(()=>{});},0));await pollAlert();void checkLauncherAvailability();}catch{}},0);
- // Preserve five-second inbox updates for admins and open chats; closed member inboxes need only 15 seconds.
+ // Preserve five-second inbox updates for admins and open chats; closed member inboxes need only 30 seconds.
  let alertTick=0;
- const alertTimer=setInterval(()=>{if(document.hidden)return;if(state.admin||state.open||++alertTick%3===0)void pollAlert();},5000);
- const availabilityTimer=setInterval(()=>{void checkLauncherAvailability();},20000);
+ const alertTimer=setInterval(()=>{if(document.hidden)return;if(state.admin||state.open||++alertTick%6===0)void pollAlert();},5000);
+ const availabilityTimer=setInterval(()=>{if(!document.hidden&&!state.open)void checkLauncherAvailability();},60000);
  window.addEventListener('pagehide',()=>{clearInterval(availabilityTimer);clearInterval(alertTimer)});
  launch.addEventListener('click',()=>state.open?shut():void open());
  close.addEventListener('click',shut);
