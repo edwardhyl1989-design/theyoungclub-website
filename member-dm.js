@@ -169,5 +169,6 @@ window.TYC_MemberDM={profile,openInbox(){if(!me){signIn();return;}showInbox();},
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tyc-member]');if(!t){if(!menu.contains(e.target)&&!profileCard.contains(e.target))closeMenu();return;}e.preventDefault();e.stopPropagation();showMenu(t);},true);
 document.addEventListener('keydown',e=>{const t=e.target.closest('[data-tyc-member]');if(e.key==='Escape')closeMenu();if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showMenu(t);}});
 db.auth.getSession().then(r=>userChanged(r.data?.session?.user));db.auth.onAuthStateChange((_,s)=>setTimeout(()=>userChanged(s?.user),0));
-setInterval(()=>void refresh(),5000);window.addEventListener('focus',()=>void refresh());document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh();});
+setInterval(()=>{if(!panel.hidden)void refresh();},5000);
+setInterval(()=>{if(panel.hidden)void refresh();},20000);window.addEventListener('focus',()=>void refresh());document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh();});
 })();
