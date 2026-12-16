@@ -408,6 +408,20 @@ button.action,button.secondary{padding:6px 10px;font-size:12px}
 #subtabs button[data-subpage="hh"].active,#subtabs button[data-subpage="expenses"].active{color:var(--hh-source)}
 .hh-state-booked,.hh-completion,.new-visit{background:var(--hh-tint);border-color:var(--hh-border);color:var(--hh-source)}
 .hh-scheduled-time{color:var(--hh-source)}
+
+/* Desktop overview income breakdown readability */
+@media (min-width:1050px){
+#content[data-page="overview"] .visual-card:has(.ring-layout){padding:24px 28px}
+#content[data-page="overview"] .visual-card:has(.ring-layout) h2{font-size:22px}
+#content[data-page="overview"] .ring-layout{grid-template-columns:220px minmax(0,560px);gap:32px;justify-content:center;padding:12px 0}
+#content[data-page="overview"] .ring-layout .visual-ring{width:220px;max-width:220px}
+#content[data-page="overview"] .ring-layout .visual-ring strong{font-size:23px}
+#content[data-page="overview"] .ring-layout .visual-ring small{font-size:15px}
+#content[data-page="overview"] .ring-layout .visual-legend{gap:20px}
+#content[data-page="overview"] .ring-layout .visual-legend>div{font-size:17px;gap:16px}
+#content[data-page="overview"] .visual-card:has(.ring-layout) .muted{font-size:14px}
+#content[data-page="overview"] .visual-card:has(.ring-layout) .data-row{font-size:15px;padding-block:10px}
+}
 </style></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><a href="profile.html">My Profile</a></header><main id="workspace" hidden>
 <div class="page-title"><div><h1>Income &amp; Productivity</h1><p class="muted">Outpatient + Home Health</p></div></div>
 <nav class="tabs primary-tabs" id="tabs" aria-label="Workspace navigation"><button type="button" data-group="overview">Overview</button><button type="button" data-group="entry">Daily Entry</button><button type="button" data-group="performance">Performance</button><button type="button" data-group="finance">Financial Analysis</button><button type="button" data-group="settings">Settings</button></nav>
