@@ -205,15 +205,11 @@ function opDayStandard(vm,d){
 }
 function scopedOPPerformance(vm,selected,scope){
  const [start,end]=M.period(selected,scope),r=vm.sum(start,end),logged=[...vm.op.entries()].filter(([d,x])=>d>=start&&d<=end&&M.has(x.payload.completed)),first=M.num(vm.settings.threshold)+1;
- const weekly=scope==='day'||scope==='week';
- if(weekly){
-  const week=M.monday(selected),completed=vm.sum(week,M.add(week,6)).seen;
-  return {r,first,completed,target:first,rate:first>0?completed/first:null,loggedDays:logged.length,weekly};
- }
- // Bonuses are earned in individual Mon–Sun weeks, not pooled across weeks.
- // Count only weeks with saved completed logs within the selected date range.
- const weeks=[...new Set(logged.map(([d])=>M.monday(d)))],reached=weeks.filter(w=>vm.sum(w,M.add(w,6)).seen>=first).length;
- return {r,first,completed:reached,target:weeks.length,rate:weeks.length?reached/weeks.length:null,loggedDays:logged.length,weekly};
+ const weekly=scope==='week',working=logged.filter(([d])=>opDayStandard(vm,d)>0);
+ const weeks=[...new Set(working.map(([d])=>M.monday(d)))],reached=weeks.filter(w=>vm.sum(w,M.add(w,6)).seen>=first).length;
+ const target=weekly?first:scope==='day'?opDayStandard(vm,selected):working.reduce((n,[d])=>n+opDayStandard(vm,d),0);
+ const completed=weekly?r.seen:working.reduce((n,[,x])=>n+M.num(x.payload.completed),0);
+ return {r,first,completed,target,rate:target>0&&(weekly||working.length)?completed/target:null,loggedDays:logged.length,weekly,weeks:weeks.length,reached};
 }
 function volumeRows(vm,selected){
  const w=M.monday(selected);
@@ -250,14 +246,13 @@ function scopedPatientVolume(){
  }).join('')+'<div class="legend"><span><i class="dot"></i> Completed</span><span><i class="outline-dot"></i> Booked</span><span>│ Logged standard</span></div></section>';
 }
 function opDisclosure(title,html){const body=html.replace(/<h2>[^<]*<\/h2>/,'');return '<div class="op-fold">'+details(title,body)+'</div>';}
-function opPage(){const perf=scopedOPPerformance(model,date,period),r=perf.r,f=model.forecastWeek(date),target=perf.target,rate=period==='day'?(r.matchedBooked>0?r.matchedSeen/r.matchedBooked:null):perf.rate,longRange=['month','year','all'].includes(period);
- const goalLabel=perf.weekly?'Weekly completed / first bonus':'Weeks reaching first bonus / logged weeks';
- const scopeMetrics=period==='day'||period==='week'?[]:[[goalLabel,qty(perf.completed)+' / '+qty(target)]];
- scopeMetrics.push(['Completed visits',qty(r.seen)]);
- scopeMetrics.push(['Booked visits (saved)',qty(r.booked)],['Cancelled visits',qty(r.cancelled)],['Cancellation rate',pct(r.cancelRate)]);
- if(longRange)scopeMetrics.push(['Earned productivity bonus',money(r.productivity)],['Completed log days',qty(perf.loggedDays)]);
- const caption=period==='day'?'100% = all booked visits completed on the selected day. Unfinished logs are excluded.':perf.weekly?'100% = first weekly bonus at '+qty(perf.first)+' completed visits. '+(period==='day'?'Ring shows the selected week; other visit counts show the selected day. ':'')+'Cancellation uses completed logs only.':'100% = every week with completed logs reaches the first bonus ('+qty(perf.first)+' visits). Each Monday–Sunday week is evaluated separately, including boundary days. Cancellation uses completed logs only.';
- const summary='<div class="scope-summary"><h2>'+esc(scopeLabel())+' · Outpatient</h2></div><section class="card visual-card"><h2>Outpatient performance · '+esc(periodTitle().toLowerCase())+'</h2><div class="ring-layout">'+ring(rate==null?null:rate*100,rate==null?'—':(period==='day'?(rate*100).toFixed(1):Math.round(rate*100))+'%',period==='day'?'Daily completion rate':perf.weekly?'Weekly bonus goal':'Weeks achieving bonus')+dataRows(scopeMetrics)+'</div><p class="muted">'+esc(caption)+'</p></section>';
+function opPage(){const perf=scopedOPPerformance(model,date,period),r=perf.r,f=model.forecastWeek(date),target=perf.target,rate=perf.rate,longRange=['month','year','all'].includes(period);
+ const goalLabel=perf.weekly?'Weekly completed / first bonus':'Completed / productivity standard';
+ const scopeMetrics=[[goalLabel,qty(perf.completed)+' / '+qty(target)]];
+ scopeMetrics.push(['Completed visits',qty(r.seen)],['Booked visits (saved)',qty(r.booked)],['Cancelled visits',qty(r.cancelled)],['Cancellation rate',pct(r.cancelRate)]);
+ if(longRange)scopeMetrics.push(['Weeks reaching first bonus / logged weeks',qty(perf.reached)+' / '+qty(perf.weeks)],['Earned productivity bonus',money(r.productivity)],['Completed log days',qty(perf.loggedDays)]);
+ const caption=perf.weekly?'100% = first weekly bonus at '+qty(perf.first)+' completed visits. Cancellation uses completed logs only.':'100% = productivity standard for completed workday logs (FT daily standard, PT half standard; holidays and off days excluded). Unfinished logs are excluded. Cancellation is calculated separately.';
+ const summary='<div class="scope-summary"><h2>'+esc(scopeLabel())+' · Outpatient</h2></div><section class="card visual-card"><h2>Outpatient performance · '+esc(periodTitle().toLowerCase())+'</h2><div class="ring-layout">'+ring(rate==null?null:rate*100,rate==null?'—':(rate*100).toFixed(1)+'%',perf.weekly?'Weekly bonus goal':'Productivity rate')+dataRows(scopeMetrics)+'</div><p class="muted">'+esc(caption)+'</p></section>';
  if(period==='day')return summary+workTimeCard(r,'op');
  if(period==='week'){
  const hero=weeklyHero(f).replace(/<h2>[^<]*<\/h2>/,'').replace(/<p class="muted weekly-date">[^<]*<\/p>/,'');
