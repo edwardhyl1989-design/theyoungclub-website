@@ -68,7 +68,7 @@ function refreshDerived(){
  old.forEach((el,i)=>{if(next[i])el.innerHTML=next[i].innerHTML});
  renderCalendar();
 }
-window.addEventListener('beforeunload',e=>{if(pending.size||drafts.size||manualBusy.size){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',e=>{if(pending.size||[...drafts.keys()].some(key=>!key.startsWith('op:'))||manualBusy.size){e.preventDefault();e.returnValue='';}});
 function remove(r){if(!r||locked)return;const key=r.kind==='op'?opKey(r.work_date):r.kind==='import'?bonusKey(r.work_date):'hh:'+r.id;if(pending.has(r.id)||manualBusy.has(key)){status('Wait until this record is saved before deleting it.');return;}if(!confirm('Delete this entry? This will remove it from the calendar and statistics.'))return;manualBusy.add(key);status('Deleting…');queue=queue.catch(()=>{}).then(async()=>{if(locked)return;const {data,error}=await db.from('tyc_income_records').delete().eq('id',r.id).eq('user_id',user.id).select('id').single();if(error||data?.id!==r.id)throw error||Error('Delete not confirmed');if(locked)return;records=records.filter(x=>x.id!==r.id);drafts.delete(key);manualBusy.delete(key);rebuild();status('Deleted ✓');}).catch(()=>{manualBusy.delete(key);if(!locked)status('Delete failed. Record retained.');});}
 function readForm(el){const p={};for(const x of el.querySelectorAll('[data-field]'))p[x.dataset.field]=x.value===''?null:x.type==='number'?Number(x.value):x.value;return p;}
 function auto(el,r){el.addEventListener('submit',e=>{e.preventDefault();document.activeElement?.blur()});el.addEventListener('change',()=>{if(el.tagName==='FORM'&&!el.checkValidity()){el.reportValidity();status('Correct the highlighted field before saving.');return;}const p=readForm(el);if(r.kind==='op'&&M.has(p.booked)&&M.has(p.completed)&&p.completed>p.booked){status('Completed cannot exceed booked. Correct booked or completed before saving.');return;}if(r.kind==='op'&&M.has(p.overtime_hours)&&M.has(p.paid_hours_override)&&p.overtime_hours>p.paid_hours_override){status('Overtime cannot exceed paid hours.');return;}if(r.kind==='settings'&&['op_tax_reserve','hh_tax_reserve'].some(k=>M.has(p[k])&&p[k]>1)){status('Enter tax reserve as a decimal from 0 to 1.');return;}if(r.kind==='expense'&&M.has(p.business_use)){if(p.business_use>100){status('Business use must be 0–100%.');return;}p.business_use=p.business_use/100;}save({...r,payload:{...r.payload,...p}});});}
@@ -330,9 +330,15 @@ function renderCalendar(){
  panel.querySelectorAll('[data-month]').forEach(x=>x.onclick=()=>{let d=M.day(calMonth+'-01');d.setUTCMonth(d.getUTCMonth()+Number(x.dataset.month));calMonth=M.iso(d).slice(0,7);renderCalendar();persistView();if(page==='op')render()});
  panel.querySelector('[data-today]')?.addEventListener('click',()=>{date=M.today();trendSelection=null;calMonth=date.slice(0,7);render()});
 }
+let lastRenderedEntryDate=null;
 function render(){
  document.onclickForecastYear ||= document.addEventListener('click',e=>{const y=e.target.closest('[data-forecast-year]')?.dataset.forecastYear;if(y){date=y===M.today().slice(0,4)?M.today():y+'-12-31';calMonth=date.slice(0,7);render();}}) || true;
  if(!model||locked)return;
+ if(lastRenderedEntryDate!==null&&(page!=='entry'||date!==lastRenderedEntryDate)){
+  const key=opKey(lastRenderedEntryDate);
+  if(!manualBusy.has(key))drafts.delete(key);
+ }
+ lastRenderedEntryDate=page==='entry'?date:null;
  persistView();
  const group=primary(),secondary=$('#subtabs');
  document.querySelectorAll('[data-group]').forEach(x=>{const active=x.dataset.group===group;x.classList.toggle('active',active);x.setAttribute('aria-current',active?'page':'false')});
