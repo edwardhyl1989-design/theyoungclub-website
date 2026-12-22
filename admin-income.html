@@ -510,6 +510,36 @@ main:has(#sim) #calendarToggle{display:none}
 #simResult .sim-period-grid .sim-pair strong{font-size:clamp(15px,1.4vw,24px)}
 }
 @media(max-width:650px){main:has(#sim){padding-inline:6px}#sim{grid-template-columns:1fr}#simResult .eff-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Simulator desktop: keep controls and key results in one viewport. */
+@media(min-width:1150px){
+main:has(#sim){padding-block:8px 0}
+main:has(#sim) .page-title{margin-bottom:4px}
+main:has(#sim) .tabs{margin-block:4px}
+main:has(#sim) .context-bar{margin-block:4px;padding:5px}
+#content:has(#sim)>.card{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-areas:"heading heading" "intro intro" "controls results" "live results" "note results";gap:4px 12px;padding:8px;margin:0}
+#sim{gap:3px 10px}
+#sim .sim-field{padding:0;gap:0 5px;grid-template-columns:minmax(0,1fr) 76px}
+#sim .sim-field label{font-size:12px}
+#sim .sim-field input[type=number]{height:27px;font-size:13px;padding:2px 5px}
+#sim .sim-field input[type=range]{height:16px}
+#simTimeLive .eff-grid{margin:3px 0;gap:4px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#simTimeLive .eff-tile,#simResult .eff-tile{padding:4px;gap:2px}
+#simTimeLive .eff-tile small,#simResult .eff-tile small{font-size:10px}
+#simResult .sim-projection{padding:8px;margin:0}
+#simResult .sim-pair>div{padding:6px}
+#simResult .sim-annual .sim-pair strong{font-size:clamp(20px,2vw,34px)}
+#simResult .eff-grid{grid-template-columns:repeat(5,minmax(0,1fr));margin:4px 0;gap:4px}
+#simResult .visual-stack{height:12px;margin:4px 0}
+#simResult .visual-legend{gap:2px;margin:4px 0}
+#simResult .visual-legend>div,#simResult .sim-retention{font-size:11px;margin:3px 0}
+#simResult h3{font-size:13px;margin:4px 0}
+#simResult .sim-period-grid{margin:4px 0;gap:5px}
+#simResult .sim-period-grid .sim-period{padding:5px}
+#simResult .sim-period-grid .sim-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+#simResult .sim-period-grid .sim-pair strong{font-size:clamp(12px,1vw,18px)}
+#simResult .sim-period-grid .sim-pair small{font-size:11px}
+#simResult .muted{font-size:11px;margin:3px 0}
+}
 </style></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><a href="profile.html">My Profile</a></header><main id="workspace" hidden>
 <div class="page-title"><div><h1>Income &amp; Productivity</h1><p class="muted">Outpatient + Home Health</p></div></div>
 <nav class="tabs primary-tabs" id="tabs" aria-label="Workspace navigation"><button type="button" data-group="overview">Overview</button><button type="button" data-group="entry">Daily Entry</button><button type="button" data-group="performance">Performance</button><button type="button" data-group="finance">Financial Analysis</button><button type="button" data-group="settings">Settings</button></nav>
