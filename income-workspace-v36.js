@@ -354,41 +354,87 @@ function calcPress(key){const st=calcState;if(key==='AC'){st.expr='';st.history=
 function calcPretty(v){return String(v).replaceAll('*','×').replaceAll('/','÷').replaceAll('-','−')}
 function calculator(){const keys=[['AC','AC','clear'],['Backspace','⌫','clear'],['%','%','op'],['/','÷','op'],['7','7',''],['8','8',''],['9','9',''],['*','×','op'],['4','4',''],['5','5',''],['6','6',''],['-','−','op'],['1','1',''],['2','2',''],['3','3',''],['+','+','op'],['0','0','zero'],['.', '.',''],['=','=','equals']];return '<section class="card calc-card" id="localCalculator" aria-label="Calculator"><div class="calc-title"><h3>Calculator</h3><small>Local only</small></div><div class="calc-screen"><small id="calcHistory" aria-live="polite">'+esc(calcPretty(calcState.history))+'</small><input id="calcDisplay" type="text" inputmode="none" readonly aria-label="Calculator display" value="'+esc(calcPretty(calcState.expr)||'0')+'"></div><div class="calc-keys">'+keys.map(([key,label,cls])=>'<button type="button" class="calc-key '+cls+'" data-calc-key="'+key+'"'+(key==='Backspace'?' aria-label="Backspace"':key==='AC'?' aria-label="Clear all"':'')+'>'+label+'</button>').join('')+'</div></section>'}
 function bindCalculator(panel){const card=panel.querySelector('#localCalculator');if(!card)return;const display=card.querySelector('#calcDisplay'),history=card.querySelector('#calcHistory');const update=()=>{display.value=calcPretty(calcState.expr)||'0';history.textContent=calcPretty(calcState.history);display.scrollLeft=display.scrollWidth;};card.addEventListener('click',e=>{const k=e.target.closest('[data-calc-key]');if(!k)return;calcPress(k.dataset.calcKey);update();display.focus({preventScroll:true});});card.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key==='Enter'?'=':e.key==='Escape'||e.key==='Delete'?'AC':e.key;if(!/^[0-9.+\-*/%()=]$/.test(k)&&!['Backspace','AC'].includes(k))return;e.preventDefault();calcPress(k);update();});}
-let earningsUnit='week', earningsPage=0, earningsDate='';
+let earningsUnit='week', earningsPage=0, earningsDate='', earningsAnchor='';
+const earningsUnits={day:'Daily',week:'Weekly',month:'Monthly',year:'Yearly'};
+function historyLabel(a,b,unit){
+ const md=d=>d.slice(5).replace('-','/');
+ if(unit==='year')return a.slice(0,4);
+ if(unit==='month')return M.day(a).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
+ if(unit==='day')return md(a)+'/'+a.slice(0,4);
+ return md(a)+(a.slice(0,4)!==b.slice(0,4)?'/'+a.slice(0,4):'')+' – '+md(b)+'/'+b.slice(0,4);
+}
+function historyPeriod(vm,a,b,unit){
+ const today=M.today();
+ const {gross,net}=vm.sum(a,b>today?today:b);
+ return {a,b,label:historyLabel(a,b,unit),gross,net};
+}
 function earningsRows(vm,anchor,unit,pageIndex){
- const rows=[],count=6;
- let end=M.period(anchor,unit)[1];
+ const rows=[],count=unit==='day'?7:6;
+ let end=anchor;
  for(let i=0;i<(pageIndex+1)*count;i++){
   const [a,b]=M.period(end,unit);
-  if(i>=pageIndex*count){
-   const {gross,net}=vm.sum(a,b);
-   const label=unit==='year'?a.slice(0,4):unit==='month'?M.day(a).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'}):a.slice(5).replace('-','/')+' – '+b.slice(5).replace('-','/')+' · '+b.slice(0,4);
-   rows.push({a,b,label,gross,net});
-  }
+  if(i>=pageIndex*count)rows.unshift(historyPeriod(vm,a,b,unit));
   end=M.add(a,-1);
  }
  return rows;
 }
+function historyRecords(vm,unit,today){
+ const periods=new Map();
+ for(const [d,x] of vm.days){
+  if(d>today||!(x.opHours||x.opWage||x.ot||x.productivity||x.opExtra||x.hhExtra||x.hhGross||x.hhVisits||x.vehicle||x.expenseCash))continue;
+  const [a,b]=M.period(d,unit);
+  periods.set(a,b);
+ }
+ const best={gross:{},net:{}};
+ for(const [a,b] of periods){
+  const row=historyPeriod(vm,a,b,unit);
+  for(const key of ['gross','net']){
+   const rec=best[key],cents=r=>Math.round(r[key]*100);
+   if(!rec.high||cents(row)>cents(rec.high)||(cents(row)===cents(rec.high)&&a>rec.high.a))rec.high=row;
+   if(!rec.low||cents(row)<cents(rec.low)||(cents(row)===cents(rec.low)&&a>rec.low.a))rec.low=row;
+  }
+ }
+ return best;
+}
 function bindEarnings(panel){
  const el=panel.querySelector('#earningsHistory');
- if(earningsDate!==date){earningsDate=date;earningsPage=0}
- const vm=visualModel();
+ if(earningsDate!==date){earningsDate=date;earningsAnchor=date;earningsPage=0}
+ const vm=visualModel(),cache={};
  function draw(){
-  const rows=earningsRows(vm,date,earningsUnit,earningsPage);
+  const rows=earningsRows(vm,earningsAnchor,earningsUnit,earningsPage);
   const values=rows.flatMap(r=>[r.gross,r.net]);
   const low=Math.min(0,...values),high=Math.max(0,...values),span=high-low||1;
-  const bar=(name,value)=>`<div class="eh-line eh-${name}"><span>${name==='gross'?'Gross':'Net'}</span><i aria-hidden="true" style="--zero:${-100*low/span}%"><em style="left:${100*(Math.min(0,value)-low)/span}%;width:${100*Math.abs(value)/span}%"></em></i><b>${money(value)}</b></div>`;
-  el.innerHTML=`<div class="eh-title"><h3>OP + HH earnings</h3><small>Gross / Estimated net</small></div>
-   <div class="eh-switch" role="group" aria-label="Earnings interval">${[['week','Weekly'],['month','Monthly'],['year','Yearly']].map(([u,l])=>`<button type="button" data-interval="${u}" aria-pressed="${u===earningsUnit}">${l}</button>`).join('')}</div>
-   <div aria-live="polite">${rows.map(r=>`<div class="eh-row"><strong title="${r.a} – ${r.b}">${r.label}</strong>${bar('gross',r.gross)}${bar('net',r.net)}</div>`).join('')}</div>
-   <div class="eh-nav"><button type="button" data-shift="1" ${rows.at(-1).a.slice(0,4)<='1906'?'disabled':''}>‹ Earlier</button><small>${includeExtra?'Extra bonuses included':'Extra bonuses excluded'}</small><button type="button" data-shift="-1" ${earningsPage===0?'disabled':''}>Later ›</button></div>`;
+  const bar=(key,value)=>`<i class="eh-${key}" style="bottom:${100*(Math.min(0,value)-low)/span}%;height:${100*Math.abs(value)/span}%"></i>`;
+  const today=M.today();
+  const best=cache[earningsUnit]??=historyRecords(vm,earningsUnit,today);
+  const mark=(key,kind)=>{
+   const r=best[key][kind];
+   return `<div class="eh-${key}"><span>${key==='gross'?'Gross':'Net'}</span><b>${r?money(r[key]):'—'}</b><small>${r?r.label:'No records'}</small></div>`;
+  };
+  el.innerHTML=`<div class="eh-title"><h3>OP + HH earnings</h3><button type="button" data-eh-today>Today</button></div>
+   <div class="eh-switch" role="group" aria-label="Earnings interval">${Object.entries(earningsUnits).map(([u,l])=>`<button type="button" data-interval="${u}" aria-pressed="${u===earningsUnit}">${l}</button>`).join('')}</div>
+   <div class="eh-key"><b class="eh-gross">Gross</b><b class="eh-net">Estimated net</b></div>
+   <div aria-live="polite" class="eh-scroll" tabindex="0" role="region" aria-label="Earnings by period">
+    <div class="eh-columns" style="--base:${-100*low/span}%;--count:${rows.length}">${rows.map(r=>`<div class="eh-column" title="${r.label} · Gross ${money(r.gross)} · Net ${money(r.net)}">
+     <div class="eh-plot" aria-hidden="true">${bar('gross',r.gross)}${bar('net',r.net)}</div>
+     <strong>${r.label}</strong><b class="eh-gross" aria-label="Gross ${money(r.gross)}">${money(r.gross)}</b><b class="eh-net" aria-label="Net ${money(r.net)}">${money(r.net)}</b>
+    </div>`).join('')}</div>
+   </div>
+   <div class="eh-nav"><button type="button" data-shift="1" ${rows[0].a.slice(0,4)<='1906'?'disabled':''}>‹ Earlier</button><small>${includeExtra?'Extra bonuses included':'Extra bonuses excluded'}</small><button type="button" data-shift="-1" ${earningsPage===0?'disabled':''}>Later ›</button></div>
+   <h4>${earningsUnits[earningsUnit]} records · All time</h4>
+   <div class="eh-records">${['high','low'].map(k=>`<section><strong>${k==='high'?'↑ Highest':'↓ Lowest'}</strong>${mark('gross',k)}${mark('net',k)}</section>`).join('')}</div>
+   <small>Recorded periods only · Includes the current period</small>`;
+  const scroller=el.querySelector('.eh-scroll');
+  scroller.scrollLeft=scroller.scrollWidth;
  }
  el.onclick=e=>{
   const btn=e.target.closest('button');if(!btn||btn.disabled)return;
-  if(btn.dataset.interval){earningsUnit=btn.dataset.interval;earningsPage=0}
-  else earningsPage=Math.max(0,earningsPage+Number(btn.dataset.shift));
+  let focus;
+  if(btn.hasAttribute('data-eh-today')){earningsAnchor=M.today();earningsPage=0;focus='[data-eh-today]'}
+  else if(btn.dataset.interval){earningsUnit=btn.dataset.interval;earningsPage=0;focus='[aria-pressed="true"]'}
+  else{earningsPage=Math.max(0,earningsPage+Number(btn.dataset.shift));focus='[data-shift="'+btn.dataset.shift+'"]'}
   draw();
-  el.querySelector(btn.dataset.interval?'[aria-pressed="true"]':'[data-shift="'+btn.dataset.shift+'"]')?.focus({preventScroll:true});
+  el.querySelector(focus)?.focus({preventScroll:true});
  };
  draw();
 }
