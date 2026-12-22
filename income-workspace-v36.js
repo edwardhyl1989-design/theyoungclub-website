@@ -354,8 +354,46 @@ function calcPress(key){const st=calcState;if(key==='AC'){st.expr='';st.history=
 function calcPretty(v){return String(v).replaceAll('*','×').replaceAll('/','÷').replaceAll('-','−')}
 function calculator(){const keys=[['AC','AC','clear'],['Backspace','⌫','clear'],['%','%','op'],['/','÷','op'],['7','7',''],['8','8',''],['9','9',''],['*','×','op'],['4','4',''],['5','5',''],['6','6',''],['-','−','op'],['1','1',''],['2','2',''],['3','3',''],['+','+','op'],['0','0','zero'],['.', '.',''],['=','=','equals']];return '<section class="card calc-card" id="localCalculator" aria-label="Calculator"><div class="calc-title"><h3>Calculator</h3><small>Local only</small></div><div class="calc-screen"><small id="calcHistory" aria-live="polite">'+esc(calcPretty(calcState.history))+'</small><input id="calcDisplay" type="text" inputmode="none" readonly aria-label="Calculator display" value="'+esc(calcPretty(calcState.expr)||'0')+'"></div><div class="calc-keys">'+keys.map(([key,label,cls])=>'<button type="button" class="calc-key '+cls+'" data-calc-key="'+key+'"'+(key==='Backspace'?' aria-label="Backspace"':key==='AC'?' aria-label="Clear all"':'')+'>'+label+'</button>').join('')+'</div></section>'}
 function bindCalculator(panel){const card=panel.querySelector('#localCalculator');if(!card)return;const display=card.querySelector('#calcDisplay'),history=card.querySelector('#calcHistory');const update=()=>{display.value=calcPretty(calcState.expr)||'0';history.textContent=calcPretty(calcState.history);display.scrollLeft=display.scrollWidth;};card.addEventListener('click',e=>{const k=e.target.closest('[data-calc-key]');if(!k)return;calcPress(k.dataset.calcKey);update();display.focus({preventScroll:true});});card.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key==='Enter'?'=':e.key==='Escape'||e.key==='Delete'?'AC':e.key;if(!/^[0-9.+\-*/%()=]$/.test(k)&&!['Backspace','AC'].includes(k))return;e.preventDefault();calcPress(k);update();});}
+let earningsUnit='week', earningsPage=0, earningsDate='';
+function earningsRows(vm,anchor,unit,pageIndex){
+ const rows=[],count=6;
+ let end=M.period(anchor,unit)[1];
+ for(let i=0;i<(pageIndex+1)*count;i++){
+  const [a,b]=M.period(end,unit);
+  if(i>=pageIndex*count){
+   const {gross,net}=vm.sum(a,b);
+   const label=unit==='year'?a.slice(0,4):unit==='month'?M.day(a).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'}):a.slice(5).replace('-','/')+' – '+b.slice(5).replace('-','/')+' · '+b.slice(0,4);
+   rows.push({a,b,label,gross,net});
+  }
+  end=M.add(a,-1);
+ }
+ return rows;
+}
+function bindEarnings(panel){
+ const el=panel.querySelector('#earningsHistory');
+ if(earningsDate!==date){earningsDate=date;earningsPage=0}
+ const vm=visualModel();
+ function draw(){
+  const rows=earningsRows(vm,date,earningsUnit,earningsPage);
+  const values=rows.flatMap(r=>[r.gross,r.net]);
+  const low=Math.min(0,...values),high=Math.max(0,...values),span=high-low||1;
+  const bar=(name,value)=>`<div class="eh-line eh-${name}"><span>${name==='gross'?'Gross':'Net'}</span><i aria-hidden="true" style="--zero:${-100*low/span}%"><em style="left:${100*(Math.min(0,value)-low)/span}%;width:${100*Math.abs(value)/span}%"></em></i><b>${money(value)}</b></div>`;
+  el.innerHTML=`<div class="eh-title"><h3>OP + HH earnings</h3><small>Gross / Estimated net</small></div>
+   <div class="eh-switch" role="group" aria-label="Earnings interval">${[['week','Weekly'],['month','Monthly'],['year','Yearly']].map(([u,l])=>`<button type="button" data-interval="${u}" aria-pressed="${u===earningsUnit}">${l}</button>`).join('')}</div>
+   <div aria-live="polite">${rows.map(r=>`<div class="eh-row"><strong title="${r.a} – ${r.b}">${r.label}</strong>${bar('gross',r.gross)}${bar('net',r.net)}</div>`).join('')}</div>
+   <div class="eh-nav"><button type="button" data-shift="1" ${rows.at(-1).a.slice(0,4)<='1906'?'disabled':''}>‹ Earlier</button><small>${includeExtra?'Extra bonuses included':'Extra bonuses excluded'}</small><button type="button" data-shift="-1" ${earningsPage===0?'disabled':''}>Later ›</button></div>`;
+ }
+ el.onclick=e=>{
+  const btn=e.target.closest('button');if(!btn||btn.disabled)return;
+  if(btn.dataset.interval){earningsUnit=btn.dataset.interval;earningsPage=0}
+  else earningsPage=Math.max(0,earningsPage+Number(btn.dataset.shift));
+  draw();
+  el.querySelector(btn.dataset.interval?'[aria-pressed="true"]':'[data-shift="'+btn.dataset.shift+'"]')?.focus({preventScroll:true});
+ };
+ draw();
+}
 function renderCalendar(){
- const panel=$('#calendarPanel');if(!panel)return;panel.innerHTML=calendar()+calculator();bindCalculator(panel);
+ const panel=$('#calendarPanel');if(!panel)return;panel.innerHTML=calendar()+calculator()+'<section class="card" id="earningsHistory" aria-label="Earnings history"></section>';bindCalculator(panel);bindEarnings(panel);
  panel.querySelectorAll('[data-date]').forEach(x=>x.onclick=()=>{date=x.dataset.date;trendSelection=null;calMonth=date.slice(0,7);if(window.matchMedia('(max-width: 1049px)').matches)calendarOpen=false;render()});
  panel.querySelectorAll('[data-month]').forEach(x=>x.onclick=()=>{let d=M.day(calMonth+'-01');d.setUTCMonth(d.getUTCMonth()+Number(x.dataset.month));calMonth=M.iso(d).slice(0,7);renderCalendar();persistView();if(page==='op')render()});
  panel.querySelector('[data-today]')?.addEventListener('click',()=>{date=M.today();trendSelection=null;calMonth=date.slice(0,7);render()});
