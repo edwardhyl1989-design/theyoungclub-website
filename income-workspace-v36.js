@@ -87,15 +87,28 @@ function workTimeCard(r,source){
  const [a,b]=M.period(date,period),logged=[...model.days.keys()].filter(d=>d>=a&&d<=b).map(d=>model.sum(d,d)).filter(x=>(hh?x.hhHours:x.opHours)>0).length;
  return '<section class="card visual-card source-'+source+'"><h2>Work time &amp; visit efficiency</h2><div class="eff-grid">'+effTile('Recorded work hours',qty(hours)+' hrs')+effTile('Days with recorded hours',qty(logged))+effTile('Average hours / workday',logged?qty(hours/logged)+' hrs':'—')+effTile('Completed visits / hour',hours>0?qty(visits/hours):'—')+'</div><div class="eff-highlight">'+effTile('Average work time per completed visit',visits>0?qty(hours*60/visits)+' min':'—')+'</div><p class="muted">'+(hh?'Includes care, driving and documentation.':'Uses paid hours, including paid holidays where recorded. Minutes per visit is not treatment duration.')+'</p></section>';
 }
+function grossComparison(r){
+ const total=r.opGross+r.hhGross, valid=total>0&&r.opGross>=0&&r.hhGross>=0;
+ const bonus=r.productivity+r.opExtra+r.hhExtra;
+ const sources=[['op','Outpatient (OP)',r.opGross],['hh','Home Health (HH)',r.hhGross]];
+ const rows=[['combined','Combined',total],...sources];
+ const peak=Math.max(1,...rows.map(row=>Math.abs(row[2])));
+ const legend=sources.map(([key,name,value])=>`<div class="inc-${key}"><span>${name}</span><b>${money(value)} ${valid?'('+pct(value/total)+')':''}</b></div>`).join('');
+ const bars=rows.map(([key,name,value])=>`<div class="inc-bar inc-${key}"><span>${name}</span><i aria-hidden="true"><em style="width:${100*Math.abs(value)/peak}%"></em></i><b>${money(value)}</b></div>`).join('');
+ return `<section class="inc-compare" aria-label="Gross income comparison">
+ <div class="inc-share"><div class="inc-ring" style="--fill:${valid?'conic-gradient(var(--inc-blue) '+100*r.opGross/total+'%,var(--inc-mint) 0)':'#354860'}"><div>Gross income<b>${money(total)}</b></div></div>
+ <div class="inc-key">${legend}<div class="inc-combined"><span>Total bonuses · included</span><b>${money(bonus)}</b></div></div></div>
+ <div class="inc-bars"><h2>Gross Income Comparison</h2>${bars}</div></section>`;
+}
 function overviewMetrics(title,gross,net,hourly,bonus,labels,source='combined',hours=0){
  return '<section class="overview-income-group source-'+source+'"><h2>'+esc(title)+'</h2><div class="visual-kpis">'+card('Gross income',money(gross),true,labels[0])+card('Estimated net',money(net),true,labels[1])+card('Effective net hourly',money(hourly),true,labels[2])+card('Total bonuses',money(bonus),true,labels[3])+card('Recorded work hours',qty(hours)+' hrs',true,source==='hh'?'Care + drive + notes':source==='op'?'Paid hours':'OP paid + HH total hours').replace('class="metric dark"','class="metric dark work-hours-metric"')+'</div></section>';
 }
 function overview(){const vm=visualModel(),r=vm.sum(...M.period(date,period)),opNet=r.opGross-r.opTax;
  return '<div class="scope-summary" aria-live="polite"><h2>'+esc(scopeLabel())+'</h2></div>'+bonusToggle()+
- overviewMetrics('Combined · OP + HH',r.gross,r.net,r.netHourly,r.productivity+r.opExtra+r.hhExtra,['OP + Home Health','After estimated tax & tracked costs','OP paid hours + HH total time',includeExtra?'Productivity + additional':'Productivity only'],'combined',r.opHours+r.hhHours)+
- incomeBreakdown(r)+
+ '<div class="inc-board">'+overviewMetrics('Combined · OP + HH',r.gross,r.net,r.netHourly,r.productivity+r.opExtra+r.hhExtra,['OP + Home Health','After estimated tax & tracked costs','OP paid hours + HH total time',includeExtra?'Productivity + additional':'Productivity only'],'combined',r.opHours+r.hhHours)+
+ grossComparison(r)+'<div class="inc-details">'+incomeBreakdown(r)+'</div>'+
  overviewMetrics('Outpatient (OP)',r.opGross,opNet,r.opHours?opNet/r.opHours:null,r.productivity+r.opExtra,['Outpatient gross','After estimated tax','Per paid hour',includeExtra?'Productivity + additional':'Productivity only'],'op',r.opHours)+
- overviewMetrics('Home Health (HH)',r.hhGross,r.hhNet,r.hhNetHourly,r.hhExtra,['Home Health gross','After estimated tax & tracked costs','Care, drive & notes time',includeExtra?'Additional HH bonuses':'Additional bonuses excluded'],'hh',r.hhHours);
+ overviewMetrics('Home Health (HH)',r.hhGross,r.hhNet,r.hhNetHourly,r.hhExtra,['Home Health gross','After estimated tax & tracked costs','Care, drive & notes time',includeExtra?'Additional HH bonuses':'Additional bonuses excluded'],'hh',r.hhHours)+'</div>';
 }
 
 function periodTitle(){return ({day:'Daily',week:'Weekly',month:'Monthly',year:'Yearly',all:'All-time'})[period]}
