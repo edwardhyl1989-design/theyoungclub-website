@@ -605,10 +605,134 @@ main:has(#sim) .context-bar{margin-block:4px;padding:5px}
 @media(max-width:650px){#calendarPanel .cal{overflow-x:auto;grid-template-columns:repeat(7,minmax(34px,1fr)) repeat(2,minmax(58px,1.35fr)) minmax(105px,2fr)}}
  .sim-tax-charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}.sim-donut-card{border:1px solid #dce3e9;border-radius:9px;padding:12px;min-width:0}.sim-donut-card h3{margin:0 0 8px;font-size:15px}.sim-donut{width:160px;max-width:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;margin:10px auto 14px}.sim-donut>div{width:72%;aspect-ratio:1;border-radius:50%;background:white;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}.sim-donut strong{font-size:17px}.sim-donut small{font-size:11px}.sim-donut-line{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:7px;align-items:center;font-size:12px;margin:6px 0}.sim-donut-line i{width:9px;height:9px;border-radius:3px}.sim-donut-line b{font-variant-numeric:tabular-nums}@media(max-width:850px){.sim-tax-charts{grid-template-columns:1fr}}
 #calendarPanel .cal-month-earnings{margin:8px 0 0 auto;width:min(100%,285px);border:1px solid #d4b66b;background:linear-gradient(120deg,#fffaf0,#f5e8c7);border-radius:8px;padding:8px 10px;color:#795414;font-size:12px;font-variant-numeric:tabular-nums}#calendarPanel .cal-month-earnings>div:not(.cal-month-heading){display:flex;justify-content:space-between;gap:12px;align-items:center;margin:3px 0}#calendarPanel .cal-month-heading{font-weight:700;border-bottom:1px solid #dfca94;padding-bottom:4px}#calendarPanel .cal-month-earnings strong{font-size:19px}#calendarPanel .cal-month-earnings small{font-size:10px}
-</style></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><a href="profile.html">My Profile</a></header><main id="workspace" hidden>
+
+/* Income workspace night theme */
+html[data-income-theme="dark"] .tabs button.active{background:#202a35}
+html[data-income-theme="dark"] button.secondary{background:#202a35}
+html[data-income-theme="dark"] button.danger{background:#202a35;border:1px solid #3c4958;color:#e5b28e}
+html[data-income-theme="dark"] .card{background:#202a35}
+html[data-income-theme="dark"] .metric{background:#202a35}
+html[data-income-theme="dark"] input,html[data-income-theme="dark"] select{background:#202a35;border:1px solid #3c4958}
+html[data-income-theme="dark"] .date{border:1px solid #3c4958;background:#202a35}
+html[data-income-theme="dark"] .date.selected{background:#393125}
+html[data-income-theme="dark"] .date:not(.selected):hover{background:#202a35}
+html[data-income-theme="dark"] th,html[data-income-theme="dark"] td{border-bottom:1px solid #3c4958}
+html[data-income-theme="dark"] tbody tr:nth-child(even){background:#202a35}
+html[data-income-theme="dark"] .bar{background:#202a35}
+html[data-income-theme="dark"] .pill{background:#202a35}
+html[data-income-theme="dark"] .notice{background:#202a35}
+html[data-income-theme="dark"] .visit{background:#202a35}
+html[data-income-theme="dark"] .analysis-meter{background:#202a35}
+html[data-income-theme="dark"] .analysis-meter .outline{background:#202a35}
+html[data-income-theme="dark"] .tabs.primary-tabs{background:#202a35}
+html[data-income-theme="dark"] .tabs.primary-tabs button:hover:not(.active){background:#202a35}
+html[data-income-theme="dark"] #subtabs button.active{border-color:#3c4958;background:#393125}
+html[data-income-theme="dark"] .context-bar{background:#202a35}
+html[data-income-theme="dark"] .period-controls{background:#202a35}
+html[data-income-theme="dark"] .period-controls button.active{background:#202a35}
+html[data-income-theme="dark"] #calendarPanel .card{border:1px solid #3c4958}
+html[data-income-theme="dark"] #calendarPanel .date{border:1px solid #3c4958}
+html[data-income-theme="dark"] #calendarPanel .date.recorded{background:#202a35;border-color:#3c4958}
+html[data-income-theme="dark"] #calendarPanel .date.planned{background:#202a35;border-color:#3c4958}
+html[data-income-theme="dark"] #calendarPanel .date.selected{background:#393125}
+html[data-income-theme="dark"] .sourcebar{background:#202a35}
+html[data-income-theme="dark"] .stat-list>div{border-bottom:1px solid #3c4958}
+html[data-income-theme="dark"] .progress-rail{background:#202a35}
+html[data-income-theme="dark"] .progress-rail i{border-left:1px solid #3c4958}
+html[data-income-theme="dark"] .weekly-message{background:#202a35}
+html[data-income-theme="dark"] .forms input,html[data-income-theme="dark"] .forms select{border-color:#3c4958}
+html[data-income-theme="dark"] .visit{background:#202a35}
+html[data-income-theme="dark"] .empty-state{background:#202a35;border:1px dashed #3c4958}
+html[data-income-theme="dark"] .trend-item.current{background:#393125}
+html[data-income-theme="dark"] .trend-pair{border-bottom:1px solid #3c4958;background:linear-gradient(to top,transparent 24%,#202a35 25%,transparent 26%,transparent 49%,#202a35 50%,transparent 51%,transparent 74%,#202a35 75%,transparent 76%)}
+html[data-income-theme="dark"] .visual-kpis .metric{background:#202a35}
+html[data-income-theme="dark"] .bonus-control button[aria-pressed=true]{background:#202a35}
+html[data-income-theme="dark"] .visual-ring{background:conic-gradient(var(--gold) var(--arc),#202a35 0)}
+html[data-income-theme="dark"] .visual-ring.empty{background:#202a35}
+html[data-income-theme="dark"] .visual-ring>div{background:#202a35}
+html[data-income-theme="dark"] .visual-stack{background:#202a35}
+html[data-income-theme="dark"] .visual-stack .pale,html[data-income-theme="dark"] .swatch.pale{background:#393125}
+html[data-income-theme="dark"] .chart-selection{background:#202a35}
+html[data-income-theme="dark"] .visual-trend .trend-item.current{background:#202a35;border-color:#3c4958}
+html[data-income-theme="dark"] .visual-trend .trend-pair{background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#202a35 calc(25% - 1px),#202a35 25%)}
+html[data-income-theme="dark"] .zero-line{background:#202a35}
+html[data-income-theme="dark"] .viz-track{background:#202a35}
+html[data-income-theme="dark"] .viz-track .forecast{background:repeating-linear-gradient(135deg,#393125 0,#393125 5px,#393125 5px,#393125 10px)}
+html[data-income-theme="dark"] .weekly-card .progress-rail .projected{background:repeating-linear-gradient(135deg,#393125 0,#393125 7px,#393125 7px,#393125 14px)}
+html[data-income-theme="dark"] .sim-field{border-bottom:1px solid #3c4958}
+html[data-income-theme="dark"] .sim-projection{background:#202a35}
+html[data-income-theme="dark"] .visual-trend .trend-amount.net{color:#e5b28e}
+html[data-income-theme="dark"] .trend-values .net{color:#e5b28e}
+html[data-income-theme="dark"] .new-visit{border-color:#3c4958;background:#202a35}
+html[data-income-theme="dark"] .bonus-actual>div{background:#202a35}
+html[data-income-theme="dark"] .bonus-actual .bonus-remaining{background:#393125;border:1px solid #3c4958}
+html[data-income-theme="dark"] .preview-heading b{background:#393125;color:#e5b28e}
+html[data-income-theme="dark"] .preview-colhead{background:#202a35}
+html[data-income-theme="dark"] .preview-row>strong.preview-changed{color:#e5b28e;background:#393125}
+html[data-income-theme="dark"] .preview-warning{color:#e5b28e}
+html[data-income-theme="dark"] .bonus-pace .stat-list>div:last-child dd{color:#e5b28e}
+html[data-income-theme="dark"] .calc-key{border:1px solid #3c4958;background:#202a35}
+html[data-income-theme="dark"] .calc-key:hover{background:#393125}
+html[data-income-theme="dark"] .calc-key.clear{background:#202a35}
+html[data-income-theme="dark"] .calc-key.op{background:#393125;color:#e5b28e;border-color:#3c4958}
+html[data-income-theme="dark"] .hh-day-summary{background:#202a35;border:1px solid #3c4958}
+html[data-income-theme="dark"] .hh-form-error{background:#202a35;color:#e5b28e}
+html[data-income-theme="dark"] .hh-state{border:1px solid #3c4958;background:#202a35}
+html[data-income-theme="dark"] .hh-state-booked{background:#393125;border-color:#3c4958;color:#e5b28e}
+html[data-income-theme="dark"] .hh-state-cancelled,html[data-income-theme="dark"] .hh-state-no-show{background:#202a35;border-color:#3c4958;color:#e5b28e}
+html[data-income-theme="dark"] .hh-completion{border:1px solid #3c4958;background:#202a35}
+html[data-income-theme="dark"] .hh-scheduled-time{color:#e5b28e}
+html[data-income-theme="dark"] .entry-card.source-hh button.action,html[data-income-theme="dark"] #content[data-page="expenses"] button.action{background:#393125;color:#e5b28e}
+html[data-income-theme="dark"] #subtabs button[data-subpage="hh"].active,html[data-income-theme="dark"] #subtabs button[data-subpage="expenses"].active{color:#e5b28e}
+html[data-income-theme="dark"] #content[data-page="op"] .visual-ring:not(.empty){background:conic-gradient(var(--op-source) var(--arc),#202a35 0)}
+html[data-income-theme="dark"] .overview-income-group.source-hh .visual-kpis .metric.work-hours-metric strong,html[data-income-theme="dark"] .overview-income-group.source-hh .visual-kpis .metric.work-hours-metric small:first-child{color:#8fd0c8}
+html[data-income-theme="dark"] /* Simulator results: paired gross/net and source allocation */
+.sim-visual .sim-projection{background:#202a35}
+html[data-income-theme="dark"] .sim-visual h3{color:#8fd0c8}
+html[data-income-theme="dark"] .sim-visual .sim-pair>div{background:#202a35}
+html[data-income-theme="dark"] .sim-visual .sim-gross{color:#8fd0c8}
+html[data-income-theme="dark"] .sim-visual .sim-net{color:#e5b28e}
+html[data-income-theme="dark"] .sim-visual .sim-period-grid .sim-period{border:1px solid #3c4958;background:#202a35}
+html[data-income-theme="dark"] .tabs.primary-tabs{border-color:#3c4958}
+html[data-income-theme="dark"] .context-bar{border-color:#3c4958}
+html[data-income-theme="dark"] .period-controls{background:#202a35}
+html[data-income-theme="dark"] .card,html[data-income-theme="dark"] .visual-card{border-color:#3c4958}
+html[data-income-theme="dark"] .forms input,html[data-income-theme="dark"] .forms select{border-color:#3c4958;background:#202a35}
+html[data-income-theme="dark"] tbody tr:nth-child(even){background:#202a35}
+html[data-income-theme="dark"] .disclosure summary:hover{background:#202a35}
+html[data-income-theme="dark"] button.secondary:hover{background:#202a35}
+html[data-income-theme="dark"] .sim-visual .sim-period-grid .sim-period,html[data-income-theme="dark"] .sim-visual .sim-projection{background:#202a35;border-color:#3c4958}
+html[data-income-theme="dark"] .sim-visual .sim-pair>div{border:1px solid #3c4958}
+html[data-income-theme="dark"] #calendarPanel .week-total{background:#202a35;border:1px solid #3c4958}
+html[data-income-theme="dark"] .eff-tile{background:#202a35;border:1px solid #3c4958}
+html[data-income-theme="dark"] .eff-highlight .eff-tile{background:#202a35;border-color:#3c4958}
+html[data-income-theme="dark"] .cancel-track{background:#202a35}
+html[data-income-theme="dark"] .volume-column-track{background:#202a35}
+html[data-income-theme="dark"] .vc-planned{background:#393125}
+html[data-income-theme="dark"] .hh-history-dialog{border:1px solid #3c4958;color:#8fd0c8;background:#202a35}
+html[data-income-theme="dark"] .hh-history-row{border-bottom:1px solid #3c4958}
+html[data-income-theme="dark"] .hh-history-row:hover{background:#202a35}
+html[data-income-theme="dark"] #calendarPanel .week-hours{background:#202a35;border-color:#3c4958}
+html[data-income-theme="dark"] #calendarPanel .week-visits{background:#202a35;border-color:#3c4958}
+html[data-income-theme="dark"] #simHero>div{background:#202a35}
+html[data-income-theme="dark"] #simHero>div:last-child{background:#202a35}
+html[data-income-theme="dark"] #simHero strong{color:#8fd0c8}
+html[data-income-theme="dark"] .sim-group{border:1px solid #3c4958}
+html[data-income-theme="dark"] .sim-group-results>div{background:#202a35}
+html[data-income-theme="dark"] .sim-advanced{border:1px solid #3c4958}
+html[data-income-theme="dark"] .sim-summary>section{border:1px solid #3c4958}
+html[data-income-theme="dark"] #calendarPanel .week-earnings{background:linear-gradient(120deg,#393125,#202a35 48%,#393125);color:#e5b28e}
+html[data-income-theme="dark"] #calendarPanel .week-earnings strong{color:#e5b28e}
+html[data-income-theme="dark"] #calendarPanel .week-earnings small{color:#e5b28e}
+html[data-income-theme="dark"] .sim-donut-card{border:1px solid #3c4958}
+html[data-income-theme="dark"] .sim-donut>div{background:#202a35}
+html[data-income-theme="dark"] #calendarPanel .cal-month-earnings{border:1px solid #3c4958;background:linear-gradient(120deg,#202a35,#393125);color:#e5b28e}
+html[data-income-theme="dark"] #calendarPanel .cal-month-heading{border-bottom:1px solid #3c4958}
+html[data-income-theme="dark"]{color-scheme:dark;--paper:#10151c;--navy:#a9c2dc;--muted:#aab8c7;--line:#384655;--gold:#c5a45e;--gold2:#e6cf97;background:#10151c}html[data-income-theme="dark"] body{color:#dbe5ef}html[data-income-theme="dark"] :is(header,.income-hero,.metric.dark,.goal-callout,.save,button.action,.tabs.primary-tabs button.active,th){background:#18283b;color:#e6cf97}html[data-income-theme="dark"] :is(input,select,textarea,dialog){background:#18212b;color:#e1e8ef;border-color:#435365}html[data-income-theme="dark"] #calendarPanel .week-earnings,html[data-income-theme="dark"] #calendarPanel .cal-month-earnings{background:linear-gradient(120deg,#302719,#46371e,#302719);color:#f1d28b;border-color:#94743d}html[data-income-theme="dark"] #calendarPanel .week-earnings :is(strong,small){color:#f1d28b}html[data-income-theme="dark"] #calendarPanel .week-earnings:after{opacity:.25}html[data-income-theme="dark"] #calendarPanel .date.selected{background:#4a3b24}html[data-income-theme="dark"] .sim-donut>div{background:#202a35}html[data-income-theme="dark"] .sim-donut{box-shadow:0 0 0 1px #536171}#incomeTheme{border:1px solid #a89068;border-radius:7px;padding:7px 12px;background:transparent;color:inherit;font-size:13px;white-space:nowrap}header .header-actions{display:flex;gap:8px;align-items:center}
+</style><script>(function(){let t;try{t=localStorage.getItem('income-workspace-theme')}catch(e){}document.documentElement.dataset.incomeTheme=t==='dark'?'dark':'light'})()</script></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><div class="header-actions"><button id="incomeTheme" type="button" aria-pressed="false">☾ Night mode</button><a href="profile.html">My Profile</a></div></header><main id="workspace" hidden>
 <div class="page-title"><div><h1>Income &amp; Productivity</h1><p class="muted">Outpatient + Home Health</p></div></div>
 <nav class="tabs primary-tabs" id="tabs" aria-label="Workspace navigation"><button type="button" data-group="overview">Overview</button><button type="button" data-group="entry">Daily Entry</button><button type="button" data-group="performance">Performance</button><button type="button" data-group="finance">Financial Analysis</button><button type="button" data-group="settings">Settings</button></nav>
 <nav id="subtabs" aria-label="Section navigation" hidden></nav>
 <div class="context-bar"><div class="context-date"><span id="scopeText"></span><div class="date-control"><label for="reportDate">Date</label><input id="reportDate" type="date" min="2026-10-26"><button type="button" class="secondary" id="reportToday">Today</button></div></div><div id="periodControls" class="period-controls" aria-label="Report period"><button type="button" data-period="day">Day</button><button type="button" data-period="week">Week</button><button type="button" data-period="month">Month</button><button type="button" data-period="year">Year</button><button type="button" data-period="all">All</button></div><select id="period" hidden aria-hidden="true" tabindex="-1"><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option><option value="year">Year</option><option value="all">All</option></select><button type="button" id="calendarToggle" class="secondary" aria-controls="calendarPanel" aria-expanded="false">Calendar</button></div>
-<div class="workspace-body" id="workspaceBody"><div id="content"></div><aside id="calendarPanel" aria-label="Calendar and calculator" hidden></aside></div><div class="save" id="saveStatus" role="status"></div></main><p id="access" role="status">Checking administrator access…</p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="income-model-v9.js?v=10"></script><script src="income-workspace-v36.js?v=69"></script><script>document.getElementById('reportToday').addEventListener('click',function(){const input=document.getElementById('reportDate');const now=new Date();input.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');input.dispatchEvent(new Event('change',{bubbles:true}));});</script></body></html>
+<div class="workspace-body" id="workspaceBody"><div id="content"></div><aside id="calendarPanel" aria-label="Calendar and calculator" hidden></aside></div><div class="save" id="saveStatus" role="status"></div></main><p id="access" role="status">Checking administrator access…</p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="income-model-v9.js?v=10"></script><script src="income-workspace-v36.js?v=69"></script><script>document.getElementById('reportToday').addEventListener('click',function(){const input=document.getElementById('reportDate');const now=new Date();input.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');input.dispatchEvent(new Event('change',{bubbles:true}));});</script><script>(function(){const b=document.getElementById('incomeTheme'),r=document.documentElement;function sync(){const dark=r.dataset.incomeTheme==='dark';b.textContent=dark?'☀ Light mode':'☾ Night mode';b.setAttribute('aria-pressed',String(dark))}b.addEventListener('click',function(){r.dataset.incomeTheme=r.dataset.incomeTheme==='dark'?'light':'dark';try{localStorage.setItem('income-workspace-theme',r.dataset.incomeTheme)}catch(e){}sync()});sync()})()</script></body></html>
 
