@@ -540,6 +540,25 @@ main:has(#sim) .context-bar{margin-block:4px;padding:5px}
 #simResult .sim-period-grid .sim-pair small{font-size:11px}
 #simResult .muted{font-size:11px;margin:3px 0}
 }
+/* Dense simulator dashboard: distribute results across both columns. */
+@media(min-width:1150px){
+#content:has(#sim)>.card{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"heading heading" "intro intro" "controls results" "periods results" "extras results" "note results" "tax tax";grid-template-rows:auto auto auto auto auto auto auto;gap:5px 12px}
+#sim{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px}
+#simTimeLive{display:none}
+#simResult,#simResult .sim-visual{display:contents}
+#simResult .sim-projection{grid-area:results;align-self:start}
+#simResult .sim-period-grid{grid-area:periods;grid-template-columns:repeat(3,minmax(0,1fr));align-self:start;margin:0}
+#simResult .visual-kpis{grid-area:extras;align-self:start;margin:0}
+#simResult .sim-tax{grid-area:tax;margin:0}
+#simResult .sim-projection .eff-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+#simResult .sim-pair{gap:5px}
+#simResult .sim-pair>div{padding:5px}
+#simResult .sim-pair strong{line-height:1.15}
+#simResult .sim-period-grid .sim-pair{grid-template-columns:1fr 1fr}
+#simResult .sim-period-grid .sim-pair strong{font-size:clamp(12px,1vw,17px)}
+#simResult .sim-period-grid .sim-pair>div{padding:4px}
+#simResult .sim-tax .data-rows{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+}
 </style></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><a href="profile.html">My Profile</a></header><main id="workspace" hidden>
 <div class="page-title"><div><h1>Income &amp; Productivity</h1><p class="muted">Outpatient + Home Health</p></div></div>
 <nav class="tabs primary-tabs" id="tabs" aria-label="Workspace navigation"><button type="button" data-group="overview">Overview</button><button type="button" data-group="entry">Daily Entry</button><button type="button" data-group="performance">Performance</button><button type="button" data-group="finance">Financial Analysis</button><button type="button" data-group="settings">Settings</button></nav>
