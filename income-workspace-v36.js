@@ -151,6 +151,18 @@ function bindHH(el,existing,workDate){
  const capture=()=>{if(locked||manualBusy.has(key))return;const old=drafts.get(key);drafts.set(key,{...old,payload:{...old?.payload,...readForm(el)}});showError('');};
  el.addEventListener('input',capture);el.addEventListener('change',capture);
  el.addEventListener('submit',e=>e.preventDefault());
+ if(!existing){
+ const trigger=document.createElement('button');trigger.type='button';trigger.className='secondary';trigger.textContent='Copy from History';el.closest('.visit').querySelector('.hh-visit-head').prepend(trigger);
+ trigger.onclick=()=>{
+ if(locked||manualBusy.has(key))return;
+ const history=records.filter(r=>r.kind==='hh'&&r.payload?.subtype==='visit'&&['Facility','Individual home'].includes(r.payload.type)&&r.work_date<=workDate).sort((a,b)=>b.work_date.localeCompare(a.work_date)||String(b.payload.scheduled_time||'').localeCompare(String(a.payload.scheduled_time||'')));
+ const dialog=document.createElement('dialog');dialog.className='hh-history-dialog';
+ dialog.innerHTML='<div class="hh-history-head"><h2>Copy from HH History</h2><button type="button" class="secondary" data-close>Close</button></div><input type="search" placeholder="Search date, type, rate or time" aria-label="Search visit history"><div class="hh-history-list"></div>';
+ const list=dialog.querySelector('.hh-history-list'),search=dialog.querySelector('input');
+ const draw=()=>{const q=search.value.toLowerCase().trim();list.replaceChildren();const matches=history.filter(r=>[r.work_date,r.payload.type,r.payload.agreed_rate,hhScheduledTime(r.payload.scheduled_time),r.payload.business_miles,r.payload.drive_min,hhStatus(r.payload.status)].join(' ').toLowerCase().includes(q));if(!matches.length){list.textContent='No matching visit history.';return;}for(const r of matches){const p=r.payload,row=document.createElement('div');row.className='hh-history-row';for(const v of [r.work_date,p.type,M.has(p.agreed_rate)?money(p.agreed_rate):'—',hhScheduledTime(p.scheduled_time)||'—',M.has(p.business_miles)?p.business_miles+' mi':'—',M.has(p.drive_min)?p.drive_min+' min':'—',hhStatus(p.status)||'—']){const span=document.createElement('span');span.textContent=v;row.append(span);}const copy=document.createElement('button');copy.type='button';copy.className='action';copy.textContent='Copy';copy.onclick=()=>{if(locked||manualBusy.has(key)||!el.isConnected){dialog.close();return;}for(const field of ['type','agreed_rate','scheduled_time','business_miles','drive_min']){const input=el.querySelector('[data-field="'+field+'"]');if(input)input.value=p[field]??'';}capture();dialog.close();};row.append(copy);list.append(row);}};
+ search.oninput=draw;dialog.querySelector('[data-close]').onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);draw();dialog.showModal();
+ };
+ }
  const openTiming=()=>{const old=drafts.get(key);drafts.set(key,{...old,payload:{...old?.payload,...readForm(el)},completing:true});render();const form=[...content.querySelectorAll('.hhForm')].find(x=>x.dataset.manualKey===key);form?.querySelector('[data-field="care_min"]')?.focus();};
  const commit=next=>{
   const p=readForm(el),prior=drafts.get(key);
