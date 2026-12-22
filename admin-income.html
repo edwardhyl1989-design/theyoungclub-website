@@ -568,10 +568,35 @@ main:has(#sim) .context-bar{margin-block:4px;padding:5px}
 #calendarPanel .week-visits{background:#f7f0e0;border-color:#dfc995}
 #calendarPanel .week-total small{line-height:1.2}
 @media(max-width:650px){#calendarPanel .cal{grid-template-columns:repeat(7,minmax(34px,1fr)) repeat(3,minmax(58px,1.35fr));overflow-x:auto}#calendarPanel .week-total strong{font-size:11px}}
+/* Simulator information hierarchy redesign */
+#content:has(#sim)>.sim-redesign{display:block;padding:14px;max-width:1500px;margin:auto}
+#simHero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+#simHero>div{background:#edf2f6;border-radius:8px;padding:12px 16px;border-left:4px solid #203b56}
+#simHero>div:last-child{border-color:#397f82;background:#edf5f3}
+#simHero small,.sim-group-results small{display:block;font-size:12px}
+#simHero strong{display:block;font-size:clamp(22px,2.2vw,36px);line-height:1.2;color:#173b42}
+#sim.sim-redesign-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sim-group{border:1px solid #cbd5df;border-top:3px solid #203b56;border-radius:8px;padding:10px;min-width:0}
+.sim-group.hh-group{border-top-color:#397f82}
+.sim-group h3,.sim-summary h3{margin:0 0 8px;font-size:15px}
+.sim-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+#sim .sim-field{min-width:0;padding:3px 0;gap:2px 5px}
+.sim-group-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.sim-group-results>div{background:#f1f4f6;border-radius:6px;padding:7px 9px}
+.sim-group-results strong{display:block;font-size:20px;line-height:1.2}
+.sim-advanced{grid-column:1/-1;border:1px solid #dce3e9;border-radius:7px;padding:7px 10px;margin:6px 0}
+.sim-advanced summary{cursor:pointer;font-weight:600;font-size:13px}
+.sim-advanced .sim-fields{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}
+#content .sim-redesign #simResult{display:block}
+.sim-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}
+.sim-summary>section{min-width:0;border:1px solid #dce3e9;border-radius:8px;padding:10px}
+.sim-summary table{width:100%;font-variant-numeric:tabular-nums}
+.sim-summary td,.sim-summary th{padding:5px 8px}
+@media(max-width:750px){#sim.sim-redesign-controls,.sim-summary{grid-template-columns:1fr}#simHero{gap:4px}#simHero>div{padding:7px}#simHero strong{font-size:18px}.sim-advanced .sim-fields{grid-template-columns:1fr}}
 </style></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><a href="profile.html">My Profile</a></header><main id="workspace" hidden>
 <div class="page-title"><div><h1>Income &amp; Productivity</h1><p class="muted">Outpatient + Home Health</p></div></div>
 <nav class="tabs primary-tabs" id="tabs" aria-label="Workspace navigation"><button type="button" data-group="overview">Overview</button><button type="button" data-group="entry">Daily Entry</button><button type="button" data-group="performance">Performance</button><button type="button" data-group="finance">Financial Analysis</button><button type="button" data-group="settings">Settings</button></nav>
 <nav id="subtabs" aria-label="Section navigation" hidden></nav>
 <div class="context-bar"><div class="context-date"><span id="scopeText"></span><div class="date-control"><label for="reportDate">Date</label><input id="reportDate" type="date" min="2026-10-26"><button type="button" class="secondary" id="reportToday">Today</button></div></div><div id="periodControls" class="period-controls" aria-label="Report period"><button type="button" data-period="day">Day</button><button type="button" data-period="week">Week</button><button type="button" data-period="month">Month</button><button type="button" data-period="year">Year</button><button type="button" data-period="all">All</button></div><select id="period" hidden aria-hidden="true" tabindex="-1"><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option><option value="year">Year</option><option value="all">All</option></select><button type="button" id="calendarToggle" class="secondary" aria-controls="calendarPanel" aria-expanded="false">Calendar</button></div>
-<div class="workspace-body" id="workspaceBody"><div id="content"></div><aside id="calendarPanel" aria-label="Calendar and calculator" hidden></aside></div><div class="save" id="saveStatus" role="status"></div></main><p id="access" role="status">Checking administrator access…</p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="income-model-v9.js?v=10"></script><script src="income-workspace-v36.js?v=64"></script><script>document.getElementById('reportToday').addEventListener('click',function(){const input=document.getElementById('reportDate');const now=new Date();input.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');input.dispatchEvent(new Event('change',{bubbles:true}));});</script></body></html>
+<div class="workspace-body" id="workspaceBody"><div id="content"></div><aside id="calendarPanel" aria-label="Calendar and calculator" hidden></aside></div><div class="save" id="saveStatus" role="status"></div></main><p id="access" role="status">Checking administrator access…</p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="income-model-v9.js?v=10"></script><script src="income-workspace-v36.js?v=65"></script><script>document.getElementById('reportToday').addEventListener('click',function(){const input=document.getElementById('reportDate');const now=new Date();input.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');input.dispatchEvent(new Event('change',{bubbles:true}));});</script></body></html>
 
