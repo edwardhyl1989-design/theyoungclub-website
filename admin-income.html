@@ -729,7 +729,32 @@ html[data-income-theme="dark"] .sim-donut>div{background:#202a35}
 html[data-income-theme="dark"] #calendarPanel .cal-month-earnings{border:1px solid #3c4958;background:linear-gradient(120deg,#202a35,#393125);color:#e5b28e}
 html[data-income-theme="dark"] #calendarPanel .cal-month-heading{border-bottom:1px solid #3c4958}
 html[data-income-theme="dark"]{color-scheme:dark;--paper:#10151c;--navy:#a9c2dc;--muted:#aab8c7;--line:#384655;--gold:#c5a45e;--gold2:#e6cf97;background:#10151c}html[data-income-theme="dark"] body{color:#dbe5ef}html[data-income-theme="dark"] :is(header,.income-hero,.metric.dark,.goal-callout,.save,button.action,.tabs.primary-tabs button.active,th){background:#18283b;color:#e6cf97}html[data-income-theme="dark"] :is(input,select,textarea,dialog){background:#18212b;color:#e1e8ef;border-color:#435365}html[data-income-theme="dark"] #calendarPanel .week-earnings,html[data-income-theme="dark"] #calendarPanel .cal-month-earnings{background:linear-gradient(120deg,#302719,#46371e,#302719);color:#f1d28b;border-color:#94743d}html[data-income-theme="dark"] #calendarPanel .week-earnings :is(strong,small){color:#f1d28b}html[data-income-theme="dark"] #calendarPanel .week-earnings:after{opacity:.25}html[data-income-theme="dark"] #calendarPanel .date.selected{background:#4a3b24}html[data-income-theme="dark"] .sim-donut>div{background:#202a35}html[data-income-theme="dark"] .sim-donut{box-shadow:0 0 0 1px #536171}#incomeTheme{border:1px solid #a89068;border-radius:7px;padding:7px 12px;background:transparent;color:inherit;font-size:13px;white-space:nowrap}header .header-actions{display:flex;gap:8px;align-items:center}
-</style><script>(function(){let t;try{t=localStorage.getItem('income-workspace-theme')}catch(e){}document.documentElement.dataset.incomeTheme=t==='dark'?'dark':'light'})()</script></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><div class="header-actions"><button id="incomeTheme" type="button" aria-pressed="false">☾ Night mode</button><a href="profile.html">My Profile</a></div></header><main id="workspace" hidden>
+
+/* Night contrast refinement */
+html[data-income-theme="dark"]{--op-source:#b8d3ef;--op-tint:#253344;--op-border:#526b85;--hh-source:#9bd9d4;--hh-tint:#203536;--hh-border:#4e797a;--hh-card:#294345;--hh-gold:#65aaa9;--muted:#b6c4d2;--navy:#b8d3ef}
+html[data-income-theme="dark"] :is(h1,h2,h3,h4,label,summary){color:#e5edf5}
+html[data-income-theme="dark"] :is(.source-op,#content[data-page="op"]) :is(h2,h3,h4,label,summary){color:#b8d3ef}
+html[data-income-theme="dark"] :is(.source-hh,#content[data-page="hh"]) :is(h2,h3,h4,label,summary){color:#9bd9d4}
+html[data-income-theme="dark"] .entry-card.source-hh :is(.visit,.new-visit,.hh-day-summary,.pill,.hh-completion){background:#203536;color:#e5edf5;border-color:#4e797a}
+html[data-income-theme="dark"] #content[data-page="hh"] .hh-kpis .metric:not(.dark){background:#203536;color:#e5edf5;border-color:#4e797a}
+html[data-income-theme="dark"] .entry-card.source-hh :is(button.secondary,button.action){background:#294345;color:#b5e5df;border-color:#4e797a}
+html[data-income-theme="dark"] .entry-card.source-op button.secondary{background:#253344;color:#dbe9f8;border-color:#526b85}
+html[data-income-theme="dark"] .calc-screen{background:#121c28;color:#f1f5fa;border-color:#526b85}
+html[data-income-theme="dark"] #calcDisplay{background:transparent;color:#f1f5fa}
+html[data-income-theme="dark"] .calc-key.equals{background:#344b64;color:#f1f5fa}
+html[data-income-theme="dark"] #calendarPanel .date.hh-recorded:not(.recorded):not(.planned):not(.selected):not(.out){background:#203536;color:#d8f1ee;border-color:#4e797a}
+html[data-income-theme="dark"] .net-compare.source-op{background:#253344;color:#dbe9f8}
+html[data-income-theme="dark"] .net-compare.source-hh{background:#203536;color:#d8f1ee}
+html[data-income-theme="dark"] .sim-field input[type=range]{appearance:none;background:#394756;height:7px;border-radius:8px;margin:8px 0}
+html[data-income-theme="dark"] .sim-field input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;background:#b8d3ef;border:1px solid #172333}
+html[data-income-theme="dark"] .sim-field.source-hh input[type=range]::-webkit-slider-thumb{background:#9bd9d4}
+html[data-income-theme="dark"] .sim-field input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#b8d3ef}
+html[data-income-theme="dark"] .sim-field.source-hh input[type=range]::-moz-range-thumb{background:#9bd9d4}
+html[data-income-theme="dark"] [style*="background:#faf9f5"]{background:#26313c!important;border-color:#435365!important}
+html[data-income-theme="dark"] .hh-history-dialog{background:#202a35;color:#e5edf5}
+html[data-income-theme="dark"] .hh-history-row:hover{background:#294345}
+html[data-income-theme="dark"] .metric strong{font-size:clamp(17px,1.65vw,27px);overflow-wrap:normal;word-break:normal;font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+html[data-income-theme="dark"] .metric{min-width:0}</style><script>(function(){let t;try{t=localStorage.getItem('income-workspace-theme')}catch(e){}document.documentElement.dataset.incomeTheme=t==='dark'?'dark':'light'})()</script></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><div class="header-actions"><button id="incomeTheme" type="button" aria-pressed="false">☾ Night mode</button><a href="profile.html">My Profile</a></div></header><main id="workspace" hidden>
 <div class="page-title"><div><h1>Income &amp; Productivity</h1><p class="muted">Outpatient + Home Health</p></div></div>
 <nav class="tabs primary-tabs" id="tabs" aria-label="Workspace navigation"><button type="button" data-group="overview">Overview</button><button type="button" data-group="entry">Daily Entry</button><button type="button" data-group="performance">Performance</button><button type="button" data-group="finance">Financial Analysis</button><button type="button" data-group="settings">Settings</button></nav>
 <nav id="subtabs" aria-label="Section navigation" hidden></nav>
