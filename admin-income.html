@@ -484,6 +484,32 @@ button.action,button.secondary{padding:6px 10px;font-size:12px}
 .volume-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
 .volume-columns{display:grid;gap:8px;margin:20px 0}.volume-column{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;text-align:center}.volume-column b,.volume-column small{font-size:11px}.volume-column-track{height:150px;width:100%;max-width:46px;background:#f0f2f4;border-radius:5px;position:relative;overflow:hidden}.volume-column-track span{position:absolute;left:0;right:0;bottom:0}.vc-completed{background:#14283e}.vc-cancelled{background:#bfa05e}.vc-planned{background:#e8e0ce;border:1px dashed #b38c47}.vc-planned[style="height:0%"]{border:0}
 @media(max-width:480px){.eff-tile{padding:9px}.volume-columns{gap:3px}.volume-column b,.volume-column small{font-size:9px}}
+
+/* Full-width simulator only; keep other workspace pages unchanged. */
+main:has(#sim){max-width:none;width:100%;padding-inline:12px}
+#workspaceBody:has(#sim){grid-template-columns:minmax(0,1fr)}
+#workspaceBody:has(#sim) #calendarPanel{display:none}
+main:has(#sim) #calendarToggle{display:none}
+#content:has(#sim)>.card{padding:14px}
+#sim{grid-area:controls;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:0;align-content:start}
+#sim .sim-field{padding-bottom:5px;gap:2px 8px}
+#sim .sim-field input[type=range]{height:22px}
+#simTimeLive{grid-area:live}
+#simResult{grid-area:results;min-width:0}
+#simResult .sim-projection{margin:0 0 12px;padding:14px}
+#simResult .eff-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#simResult .eff-tile,#simTimeLive .eff-tile{padding:8px}
+#simResult .eff-tile strong,#simTimeLive .eff-tile strong{font-size:clamp(15px,1.5vw,22px)}
+@media(min-width:1150px){
+#content:has(#sim)>.card{display:grid;grid-template-columns:minmax(0,0.85fr) minmax(0,1.15fr);grid-template-areas:"heading heading" "intro intro" "controls results" "live results" "note results";gap:8px 18px;align-items:start;grid-template-rows:auto auto auto auto 1fr}
+#content:has(#sim)>.card>h2{grid-area:heading;margin:0}
+#content:has(#sim)>.card>p:first-of-type{grid-area:intro;margin:0}
+#content:has(#sim)>.card>p:last-of-type{grid-area:note}
+#simResult .sim-period-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#simResult .sim-period-grid .sim-pair{grid-template-columns:1fr;gap:4px}
+#simResult .sim-period-grid .sim-pair strong{font-size:clamp(15px,1.4vw,24px)}
+}
+@media(max-width:650px){main:has(#sim){padding-inline:6px}#sim{grid-template-columns:1fr}#simResult .eff-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><a href="profile.html">My Profile</a></header><main id="workspace" hidden>
 <div class="page-title"><div><h1>Income &amp; Productivity</h1><p class="muted">Outpatient + Home Health</p></div></div>
 <nav class="tabs primary-tabs" id="tabs" aria-label="Workspace navigation"><button type="button" data-group="overview">Overview</button><button type="button" data-group="entry">Daily Entry</button><button type="button" data-group="performance">Performance</button><button type="button" data-group="finance">Financial Analysis</button><button type="button" data-group="settings">Settings</button></nav>
