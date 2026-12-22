@@ -754,10 +754,84 @@ html[data-income-theme="dark"] [style*="background:#faf9f5"]{background:#26313c!
 html[data-income-theme="dark"] .hh-history-dialog{background:#202a35;color:#e5edf5}
 html[data-income-theme="dark"] .hh-history-row:hover{background:#294345}
 html[data-income-theme="dark"] .metric strong{font-size:clamp(17px,1.65vw,27px);overflow-wrap:normal;word-break:normal;font-variant-numeric:tabular-nums;letter-spacing:-.045em}
-html[data-income-theme="dark"] .metric{min-width:0}</style><script>(function(){let t;try{t=localStorage.getItem('income-workspace-theme')}catch(e){}document.documentElement.dataset.incomeTheme=t==='dark'?'dark':'light'})()</script></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><div class="header-actions"><button id="incomeTheme" type="button" aria-pressed="false">☾ Night mode</button><a href="profile.html">My Profile</a></div></header><main id="workspace" hidden>
+html[data-income-theme="dark"] .metric{min-width:0}</style><script>(function(){let t;try{t=localStorage.getItem('income-workspace-theme')}catch(e){}document.documentElement.dataset.incomeTheme=t==='dark'?'dark':'light'})()</script><style>
+/* Income overview */
+.inc-compare{display:none}
+#content .overview-income-group .visual-kpis .metric{container-type:inline-size;min-width:0;height:auto;overflow:visible}
+#content .overview-income-group .visual-kpis .metric strong,.inc-ring b{
+ font-size:clamp(14px,16cqi,34px);white-space:normal;overflow-wrap:anywhere;line-height:1.22;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow:visible;max-width:100%}
+@media(max-width:420px){#content .overview-income-group .visual-kpis{grid-template-columns:1fr}}
+html[data-income-theme="dark"]{--inc-blue:#76bcff;--inc-mint:#62e5e1;--inc-gold:#ffda80;--inc-net:#6fefb4;--gold:var(--inc-gold);--gold2:#ffe3a1;--paper:#071322;--line:#304763;--op-source:var(--inc-blue);--hh-source:var(--inc-mint);background:#071322}
+html[data-income-theme="dark"] body{background:linear-gradient(130deg,#0e2038,#061120 65%) fixed;color:#eff6ff}
+html[data-income-theme="dark"] header,html[data-income-theme="dark"] .card,html[data-income-theme="dark"] .metric,html[data-income-theme="dark"] .date,html[data-income-theme="dark"] input,html[data-income-theme="dark"] select,html[data-income-theme="dark"] button.secondary,html[data-income-theme="dark"] tbody tr:nth-child(even){background:#102238;border-color:#334c68}
+html[data-income-theme="dark"] header{border-bottom:1px solid #be9953;color:var(--inc-gold)}
+html[data-income-theme="dark"] .tabs button.active,html[data-income-theme="dark"] #subtabs button.active,html[data-income-theme="dark"] .date.selected,html[data-income-theme="dark"] #incomeTheme{background:#172c46;color:var(--inc-gold);border-color:#e7be6b;box-shadow:inset 0 -2px #d8ad58}
+html[data-income-theme="dark"] .inc-board{display:flex;flex-direction:column;container-type:inline-size;gap:16px}
+html[data-income-theme="dark"] .inc-details{order:5}
+html[data-income-theme="dark"] .inc-details :is(.section-head + .ring-layout,.section-head + .ring-layout + .visual-separator){display:none}
+html[data-income-theme="dark"] .inc-board .source-op,.inc-op{--accent:var(--inc-blue)}
+html[data-income-theme="dark"] .inc-board .source-hh,.inc-hh{--accent:var(--inc-mint)}
+html[data-income-theme="dark"] .inc-board .source-combined,.inc-combined{--accent:var(--inc-gold)}
+html[data-income-theme="dark"] #content .inc-board .overview-income-group{
+ display:grid;grid-template-columns:1.35fr 5fr;align-items:stretch;gap:10px;
+ margin:0;padding:10px;border:1px solid var(--accent);border-radius:17px;
+ background:radial-gradient(ellipse 23% 100% at 5% 130%,color-mix(in srgb,var(--accent) 42%,transparent),transparent),#0a1b2e;
+ box-shadow:inset 0 1px 14px color-mix(in srgb,var(--accent) 10%,transparent)}
+html[data-income-theme="dark"] #content .inc-board .overview-income-group h2{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;border:0;color:var(--accent);padding:8px;margin:0;font-size:clamp(17px,1.55cqi,24px)}
+html[data-income-theme="dark"] .inc-board .overview-income-group h2:after{content:"OP + Home Health";background:linear-gradient(100deg,var(--accent),white 160%);color:#061524;font-size:12px;border-radius:18px;padding:4px 14px}
+html[data-income-theme="dark"] .inc-board .source-op h2:after{content:"Outpatient gross"}
+html[data-income-theme="dark"] .inc-board .source-hh h2:after{content:"Home Health gross"}
+html[data-income-theme="dark"] #content .inc-board .visual-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:0}
+html[data-income-theme="dark"] #content .inc-board .visual-kpis .metric.dark{
+ background:linear-gradient(140deg,#172f49,#0c1d31);border:1px solid color-mix(in srgb,var(--accent) 34%,#1f3349);padding:13px 10px;border-radius:12px}
+html[data-income-theme="dark"] #content .inc-board .metric.dark small{display:block;color:#c8d8e9;font-size:12px;line-height:1.35;white-space:normal}
+html[data-income-theme="dark"] #content .inc-board .metric.dark small:first-child{color:#fff;font-size:14px;font-weight:700;min-height:2.7em}
+html[data-income-theme="dark"] #content .inc-board .metric.dark strong{color:var(--inc-gold);margin:5px 0}
+html[data-income-theme="dark"] #content .inc-board .metric.dark:is(:nth-child(2),:nth-child(3)) strong{color:var(--inc-net)}
+html[data-income-theme="dark"] #content .inc-board .metric.dark:last-child strong{color:#c2ebff}
+html[data-income-theme="dark"] .inc-compare{display:grid;grid-template-columns:1fr 1.36fr;gap:20px;align-items:center}
+.inc-share{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:18px}
+.inc-ring{width:100%;max-width:240px;aspect-ratio:1;margin:auto;background:var(--fill);border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 1px 7px #ffffff59}
+.inc-ring div{width:69%;aspect-ratio:1;border-radius:50%;background:#091829;display:grid;align-content:center;text-align:center;font-weight:600;font-size:13px;container-type:inline-size}
+.inc-ring b{color:var(--inc-gold);font-size:clamp(12px,14cqi,28px)}
+.inc-key,.inc-bars{display:grid;gap:18px;font-size:14px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.inc-key b{display:block;color:var(--accent);margin-top:4px;font-size:16px}
+.inc-key span:before{content:"";display:inline-block;background:var(--accent);width:11px;height:11px;border-radius:3px;margin-right:7px}
+.inc-key .inc-combined{border-top:1px solid var(--line);padding-top:12px}
+.inc-bars{padding:22px;border:1px solid #43607e;border-radius:16px;background:linear-gradient(115deg,#162f49,#0b1a2c)}
+html[data-income-theme="dark"] #content .inc-bars h2{color:#fff;font-size:19px;margin:0}
+.inc-bar{display:grid;grid-template-columns:125px 1fr minmax(100px,max-content);align-items:center;gap:12px}
+.inc-bar b{text-align:right;color:var(--accent)}
+.inc-bar i{background:#07182c;border-radius:5px}
+.inc-bar em{display:block;background:linear-gradient(0deg,color-mix(in srgb,var(--accent) 75%,#143653),var(--accent));height:23px;border-radius:5px}
+@container (max-width:1190px){
+ html[data-income-theme="dark"] #content .inc-board .overview-income-group{grid-template-columns:1fr}
+ html[data-income-theme="dark"] #content .inc-board .overview-income-group h2{flex-direction:row;justify-content:flex-start}
+ .inc-bar{grid-template-columns:1fr auto;gap:6px}.inc-bar i{grid-column:1/-1;grid-row:2}
+}
+@container (max-width:880px){
+ html[data-income-theme="dark"] #content .inc-board .visual-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .inc-board .metric:last-child{grid-column:1/-1}
+ html[data-income-theme="dark"] .inc-compare{grid-template-columns:1fr}
+ .inc-share{max-width:530px;width:100%;margin:auto}
+}
+@container (max-width:450px){
+ html[data-income-theme="dark"] #content .inc-board .overview-income-group h2:after{display:none}
+ html[data-income-theme="dark"] #content .inc-board .visual-kpis{grid-template-columns:1fr}
+ .inc-share{grid-template-columns:1fr}.inc-ring{max-width:205px}
+ .inc-key{gap:10px;padding:0 12px}.inc-key>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+ .inc-bars{padding:13px}.inc-bar{font-size:12px}
+ html[data-income-theme="dark"] #content .inc-board .metric.dark small:first-child{min-height:0}
+}
+
+html[data-income-theme="dark"] #content .inc-board .overview-income-group h2{position:relative;isolation:isolate}
+html[data-income-theme="dark"] .inc-board h2:before{content:"";position:absolute;inset:auto 0 -6px;height:40%;z-index:-1;opacity:.42;background:linear-gradient(0deg,var(--accent),transparent);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 50' preserveAspectRatio='none'%3E%3Cpath fill='black' d='M0 20Q40 60 100 30T200 12V50H0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+html[data-income-theme="dark"] .inc-board .inc-bars h2:before{display:none}
+@container(max-width:1190px){html[data-income-theme="dark"] .inc-board h2:before{display:none}}
+</style></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><div class="header-actions"><button id="incomeTheme" type="button" aria-pressed="false">☾ Night mode</button><a href="profile.html">My Profile</a></div></header><main id="workspace" hidden>
 <div class="page-title"><div><h1>Income &amp; Productivity</h1><p class="muted">Outpatient + Home Health</p></div></div>
 <nav class="tabs primary-tabs" id="tabs" aria-label="Workspace navigation"><button type="button" data-group="overview">Overview</button><button type="button" data-group="entry">Daily Entry</button><button type="button" data-group="performance">Performance</button><button type="button" data-group="finance">Financial Analysis</button><button type="button" data-group="settings">Settings</button></nav>
 <nav id="subtabs" aria-label="Section navigation" hidden></nav>
 <div class="context-bar"><div class="context-date"><span id="scopeText"></span><div class="date-control"><label for="reportDate">Date</label><input id="reportDate" type="date" min="2026-10-26"><button type="button" class="secondary" id="reportToday">Today</button></div></div><div id="periodControls" class="period-controls" aria-label="Report period"><button type="button" data-period="day">Day</button><button type="button" data-period="week">Week</button><button type="button" data-period="month">Month</button><button type="button" data-period="year">Year</button><button type="button" data-period="all">All</button></div><select id="period" hidden aria-hidden="true" tabindex="-1"><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option><option value="year">Year</option><option value="all">All</option></select><button type="button" id="calendarToggle" class="secondary" aria-controls="calendarPanel" aria-expanded="false">Calendar</button></div>
-<div class="workspace-body" id="workspaceBody"><div id="content"></div><aside id="calendarPanel" aria-label="Calendar and calculator" hidden></aside></div><div class="save" id="saveStatus" role="status"></div></main><p id="access" role="status">Checking administrator access…</p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="income-model-v9.js?v=10"></script><script src="income-workspace-v36.js?v=69"></script><script>document.getElementById('reportToday').addEventListener('click',function(){const input=document.getElementById('reportDate');const now=new Date();input.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');input.dispatchEvent(new Event('change',{bubbles:true}));});</script><script>(function(){const b=document.getElementById('incomeTheme'),r=document.documentElement;function sync(){const dark=r.dataset.incomeTheme==='dark';b.textContent=dark?'☀ Light mode':'☾ Night mode';b.setAttribute('aria-pressed',String(dark))}b.addEventListener('click',function(){r.dataset.incomeTheme=r.dataset.incomeTheme==='dark'?'light':'dark';try{localStorage.setItem('income-workspace-theme',r.dataset.incomeTheme)}catch(e){}sync()});sync()})()</script></body></html>
+<div class="workspace-body" id="workspaceBody"><div id="content"></div><aside id="calendarPanel" aria-label="Calendar and calculator" hidden></aside></div><div class="save" id="saveStatus" role="status"></div></main><p id="access" role="status">Checking administrator access…</p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="income-model-v9.js?v=10"></script><script src="income-workspace-v36.js?v=70"></script><script>document.getElementById('reportToday').addEventListener('click',function(){const input=document.getElementById('reportDate');const now=new Date();input.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');input.dispatchEvent(new Event('change',{bubbles:true}));});</script><script>(function(){const b=document.getElementById('incomeTheme'),r=document.documentElement;function sync(){const dark=r.dataset.incomeTheme==='dark';b.textContent=dark?'☀ Light mode':'☾ Night mode';b.setAttribute('aria-pressed',String(dark))}b.addEventListener('click',function(){r.dataset.incomeTheme=r.dataset.incomeTheme==='dark'?'light':'dark';try{localStorage.setItem('income-workspace-theme',r.dataset.incomeTheme)}catch(e){}sync()});sync()})()</script></body></html>
 
