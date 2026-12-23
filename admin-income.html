@@ -1034,7 +1034,10 @@ html[data-income-theme="dark"] #content[data-page="paychecks"]{
 #cashFlowHistory .eh-column{grid-template-rows:155px 44px auto auto}
 #earningsHistory .eh-plot i,#cashFlowHistory .eh-plot i{width:29%;left:18%}
 #earningsHistory .eh-plot i.eh-net,#cashFlowHistory .eh-plot i.eh-hh-paid{left:53%}
-#cashFlowHistory{--eg:#8c630b;--en:#087755;border-top:3px solid #449acb!important}
+#cashFlowHistory{--eg:#8c630b;--en:#087755;--rail:#e8edf2;border-top:3px solid #449acb!important;container-type:inline-size}
+html[data-income-theme="dark"] #cashFlowHistory{--rail:#243b52}
+#cashFlowHistory h3{margin:0;font-size:17px}
+@container(max-width:400px){#cashFlowHistory .eh-switch{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #cashFlowHistory button{font-size:12px;border:1px solid var(--line);background:transparent;border-radius:7px;padding:8px;color:inherit}
 #cashFlowHistory button[aria-pressed="true"]{background:linear-gradient(120deg,#eab85f,#ffe0a0);color:#14283e;border-color:#bda05f;font-weight:750}
 #cashFlowHistory button:disabled{opacity:.45}
