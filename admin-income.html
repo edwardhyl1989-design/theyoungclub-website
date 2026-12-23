@@ -880,14 +880,6 @@ html[data-income-theme="dark"] #earningsHistory{--eg:#ffda80;--en:#6fefb4;--rail
 html[data-income-theme="dark"] .earn-gross{color:#ffda80}html[data-income-theme="dark"] .earn-net{color:#6fefb4}
 #calendarPanel .cal-month-earnings{width:min(100%,390px)}
 
-/* Holiday treatment: preserve existing OP/HH backgrounds, markers and selection outline. */
-#calendarPanel .cal .date.major-holiday{border-color:#ed902c!important;box-shadow:inset 0 0 0 1px #fb9c3e,inset 0 0 12px #ff992f55,0 0 7px #ff8b3966;animation:incomeHolidayGlow 3.4s ease-in-out infinite}
-#calendarPanel .cal .date.major-holiday>span:first-child{color:#a94a03;font-weight:800}
-#calendarPanel .cal .date.major-holiday:focus-visible{outline:2px solid #a94a03;outline-offset:1px}
-#calendarPanel .legend .holiday-glow-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#f08b29;box-shadow:0 0 6px #f08b29b0;flex-shrink:0}
-html[data-income-theme="dark"] #calendarPanel .cal .date.major-holiday>span:first-child{color:#ffc079}
-@keyframes incomeHolidayGlow{0%,100%{box-shadow:inset 0 0 0 1px #fb9c3e,inset 0 0 8px #ff992f33,0 0 3px #ff8b3944}50%{box-shadow:inset 0 0 0 1px #ffac53,inset 0 0 14px #ff992f66,0 0 8px #ff8b3999}}
-@media(prefers-reduced-motion:reduce){#calendarPanel .cal .date.major-holiday{animation:none}}
 
 .pay-form-section{grid-column:1/-1;font-weight:750;border-bottom:1px solid var(--line);padding:8px 0 5px}
 .pay-fill,.pay-form-actions,.pay-preview{grid-column:1/-1}
@@ -909,20 +901,11 @@ html[data-income-theme="dark"] .pay-net,html[data-income-theme="dark"] .eh-paid{
 @media(max-width:1500px){.pay-history-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.pay-history-row{grid-template-columns:repeat(2,minmax(0,1fr));padding:9px}.pay-history-row>div:first-child{grid-column:1/-1}}
 
-/* Major holidays fill the entire cell, including recorded OP/HH days. */
-#calendarPanel .cal .date.major-holiday{background:linear-gradient(145deg,#fff0d9 0%,#ffd49e 75%,#ffc27a 100%)!important;color:#62320c!important;border-color:#eb9a40!important;box-shadow:0 0 7px #f0a44970,inset 0 0 9px #fff5e1;animation:majorHolidaySoftGlow 3.6s ease-in-out infinite}
-#calendarPanel .cal .date.major-holiday>span:first-child,#calendarPanel .cal .date.major-holiday small{color:#773f10!important}
-#calendarPanel .cal .date.major-holiday.selected{outline:2px solid var(--gold);outline-offset:1px}
-#calendarPanel .cal .date.major-holiday.out:not(:disabled){opacity:.80}
-html[data-income-theme="dark"] #calendarPanel .cal .date.major-holiday{background:linear-gradient(145deg,#ffdfae,#f6b568)!important;color:#512900!important}
-html[data-income-theme="dark"] #calendarPanel .cal .date.major-holiday>span:first-child,html[data-income-theme="dark"] #calendarPanel .cal .date.major-holiday small{color:#643707!important}
-@keyframes majorHolidaySoftGlow{0%,100%{box-shadow:0 0 3px #f0a44955,inset 0 0 7px #fff5e180}50%{box-shadow:0 0 8px #ee933c99,inset 0 0 12px #fff7e6}}
 #calendarPanel .date-head{display:flex;width:100%;justify-content:space-between;align-items:center;gap:1px;min-width:0;line-height:1.1}
 #calendarPanel .money-emoji{display:inline-block;flex-shrink:0;font-size:clamp(11px,1.1vw,17px);line-height:1;animation:paidMoneyFloat 1.7s ease-in-out infinite;transform-origin:center;filter:drop-shadow(0 1px 2px #16744a30)}
 #calendarPanel .payday-legend{font-style:normal;font-size:13px;line-height:1}
 @keyframes paidMoneyFloat{0%,100%{transform:translateY(0) rotate(-7deg)}50%{transform:translateY(-3px) rotate(8deg)}}
 @media(max-width:600px){#calendarPanel .money-emoji{font-size:12px}}
-@media(prefers-reduced-motion:reduce){#calendarPanel .cal .date.major-holiday,#calendarPanel .money-emoji{animation:none}}
 
 .payment-compare{border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}
 .payment-badge{border-radius:6px;padding:4px 7px;font-weight:700;font-size:11px;white-space:nowrap}
@@ -939,6 +922,17 @@ html[data-income-theme="dark"] .hh-paid-text,html[data-income-theme="dark"] .eh-
 .eh-columns{min-width:calc(var(--count)*112px)}.eh-column{grid-template-rows:185px 44px auto auto auto auto auto}
 .eh-plot i{width:18%;left:9%}.eh-plot i.eh-net{left:30%}.eh-plot i.eh-paid{left:51%}.eh-plot i.eh-hh-paid{left:72%}
 .payment-source-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.payment-source-grid>div{border:1px solid var(--line);padding:8px;border-radius:8px;min-width:0}.payment-source-grid small{display:block;overflow-wrap:anywhere}
+
+/* Holiday status preserves the original OP/HH/booking background. */
+#calendarPanel .cal .date.major-holiday{border:2px solid #ef303c!important;box-shadow:0 0 5px #ed303c88,0 0 11px #ed303c55;animation:majorHolidayRedGlow 2.8s ease-in-out infinite}
+#calendarPanel .cal .date.major-holiday .date-head>span:first-child{color:#d91527!important;font-weight:850}
+html[data-income-theme="dark"] #calendarPanel .cal .date.major-holiday .date-head>span:first-child{color:#ff626d!important}
+#calendarPanel .cal .date.major-holiday.selected{outline:2px solid var(--gold);outline-offset:1px}
+#calendarPanel .cal .date.major-holiday:focus-visible{outline:2px solid #ef303c;outline-offset:2px}
+#calendarPanel .cal .date.major-holiday.out:not(:disabled){opacity:.80}
+#calendarPanel .legend .holiday-glow-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ef303c;box-shadow:0 0 6px #ef303cab;flex-shrink:0}
+@keyframes majorHolidayRedGlow{0%,100%{box-shadow:0 0 4px #e72335a0,0 0 8px #ed303c55}50%{box-shadow:0 0 6px #ed303cdb,0 0 13px #ed303c99}}
+@media(prefers-reduced-motion:reduce){#calendarPanel .cal .date.major-holiday,#calendarPanel .money-emoji{animation:none}}
 </style></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><div class="header-actions"><button id="incomeTheme" type="button" aria-pressed="false">☾ Night mode</button><a href="profile.html">My Profile</a></div></header><main id="workspace" hidden>
 <div class="page-title"><div><h1>Income &amp; Productivity</h1><p class="muted">Outpatient + Home Health</p></div></div>
 <nav class="tabs primary-tabs" id="tabs" aria-label="Workspace navigation"><button type="button" data-group="overview">Overview</button><button type="button" data-group="entry">Daily Entry</button><button type="button" data-group="performance">Performance</button><button type="button" data-group="finance">Financial Analysis</button><button type="button" data-group="settings">Settings</button></nav>
