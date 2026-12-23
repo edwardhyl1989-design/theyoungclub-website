@@ -139,3 +139,11 @@ https://dev.theyoungclub.com/*
   Cache-Control: no-cache, must-revalidate
 /the-club
   Cache-Control: no-cache, must-revalidate
+
+# Income workspace: revalidate page and versioned scripts together after releases.
+/admin-income
+  Cache-Control: no-cache, must-revalidate
+/income-workspace-v42.js
+  Cache-Control: no-cache, must-revalidate
+/income-model-v10.js
+  Cache-Control: no-cache, must-revalidate
