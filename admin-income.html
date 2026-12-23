@@ -933,6 +933,100 @@ html[data-income-theme="dark"] #calendarPanel .cal .date.major-holiday .date-hea
 #calendarPanel .legend .holiday-glow-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ef303c;box-shadow:0 0 6px #ef303cab;flex-shrink:0}
 @keyframes majorHolidayRedGlow{0%,100%{box-shadow:0 0 4px #e72335a0,0 0 8px #ed303c55}50%{box-shadow:0 0 6px #ed303cdb,0 0 13px #ed303c99}}
 @media(prefers-reduced-motion:reduce){#calendarPanel .cal .date.major-holiday,#calendarPanel .money-emoji{animation:none}}
+
+/* OP Paychecks: premium summary and records, without changing calculation or entry behavior. */
+#content[data-page="paychecks"]{
+ --pay-surface:#fff;--pay-ink:#14283f;--pay-sub:#536478;--pay-edge:#dde4eb;
+ --pay-tint:#f3f6fa;--pay-gold:#b48a37;--pay-green:#087754;--pay-amber:#96601d;
+}
+html[data-income-theme="dark"] #content[data-page="paychecks"]{
+ --pay-surface:#102238;--pay-ink:#eaf3ff;--pay-sub:#afc1d5;--pay-edge:#334c68;
+ --pay-tint:#132b43;--pay-gold:#efca78;--pay-green:#79e9ba;--pay-amber:#f0c17c;
+}
+#content[data-page="paychecks"]>.card:has(#addPaycheck),
+#content[data-page="paychecks"]>.card:last-child{
+ background:var(--pay-surface);border:1px solid var(--pay-edge);border-radius:18px;
+ box-shadow:0 6px 22px #112a4510;position:relative;
+}
+#content[data-page="paychecks"]>.card:has(#addPaycheck){border-top:3px solid var(--pay-gold)}
+#content[data-page="paychecks"] #addPaycheck{
+ background:linear-gradient(125deg,#1a344f,#0e2036);border:1px solid #b59452;
+ color:#ffe5a6;border-radius:9px;box-shadow:0 3px 8px #162e4825;font-weight:700;
+}
+#content[data-page="paychecks"]>.card:has(#addPaycheck)>.section-head:nth-of-type(2){
+ background:var(--pay-tint);border:1px solid var(--pay-edge);border-radius:10px;
+ padding:9px 12px;margin:12px 0;flex-wrap:wrap;gap:8px;color:var(--pay-ink);font-size:13px;
+}
+#content[data-page="paychecks"]>.card:has(#addPaycheck)>.section-head:nth-of-type(2)>span:first-child{font-weight:650}
+#content[data-page="paychecks"]>.card:has(#addPaycheck)>.grid.key-grid{
+ grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 14px;
+}
+#content[data-page="paychecks"]>.card:last-child>.grid.key-grid{
+ grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 2px;
+}
+#content[data-page="paychecks"]>.card:is(:has(#addPaycheck),:last-child)>.grid>.metric{
+ position:relative;container-type:inline-size;min-width:0;min-height:91px;
+ display:flex;flex-direction:column;justify-content:center;gap:5px;padding:12px 13px;
+ border:1px solid var(--pay-edge);border-radius:12px;background:var(--pay-tint);
+ color:var(--pay-ink);box-shadow:inset 0 1px 0 #ffffff15;overflow:hidden;
+}
+#content[data-page="paychecks"]>.card:is(:has(#addPaycheck),:last-child)>.grid>.metric small{
+ color:var(--pay-sub);font-size:12px;line-height:1.35;font-weight:620;white-space:normal;
+}
+#content[data-page="paychecks"]>.card:is(:has(#addPaycheck),:last-child)>.grid>.metric strong{
+ font-size:clamp(12px,13.2cqi,27px);font-weight:770;letter-spacing:-.035em;line-height:1.16;
+ white-space:nowrap;overflow-wrap:normal;word-break:normal;margin:2px 0 0;font-variant-numeric:tabular-nums;
+}
+#content[data-page="paychecks"]>.card:has(#addPaycheck)>.grid>.metric:is(:nth-child(1),:nth-child(2)){
+ grid-column:span 2;min-height:126px;padding:17px 19px;
+}
+#content[data-page="paychecks"]>.card:has(#addPaycheck)>.grid>.metric:first-child{
+ background:linear-gradient(125deg,var(--pay-surface),var(--pay-tint));border-color:var(--pay-gold);
+}
+#content[data-page="paychecks"]>.card:has(#addPaycheck)>.grid>.metric.dark{
+ color:#ffe1a0;border-color:#bb974e;
+ background:radial-gradient(ellipse at 100% 0%,#49607955,transparent 60%),linear-gradient(125deg,#102239,#233b56);
+ box-shadow:0 5px 14px #14283e27,inset 0 1px 0 #f8d99c35;
+}
+#content[data-page="paychecks"]>.card:has(#addPaycheck)>.grid>.metric.dark small{color:#e6d8b7}
+#content[data-page="paychecks"]>.card:has(#addPaycheck)>.grid>.metric:is(:nth-child(1),:nth-child(2)) strong{
+ font-size:clamp(14px,12.7cqi,39px);letter-spacing:-.045em;
+}
+#content[data-page="paychecks"]>.card:has(#addPaycheck)>.grid>.metric:is(:nth-child(3),:nth-child(4),:nth-child(5)){
+ border-top:2px solid var(--pay-amber);
+}
+#content[data-page="paychecks"]>.card:has(#addPaycheck)>.grid>.metric:is(:nth-child(3),:nth-child(4),:nth-child(5)) strong{color:var(--pay-amber)}
+#content[data-page="paychecks"]>.card:has(#addPaycheck)>.grid>.metric:is(:nth-child(10),:nth-child(11)) strong{color:var(--pay-green)}
+#content[data-page="paychecks"]>.card:has(#addPaycheck)>.grid>.metric:is(:nth-child(11),:nth-child(12)){grid-column:span 2}
+#content[data-page="paychecks"]>.card:has(#addPaycheck)>.grid>.metric:nth-child(11){
+ border-color:var(--pay-gold);background:linear-gradient(120deg,var(--pay-surface),var(--pay-tint));
+}
+#content[data-page="paychecks"]>.card:last-child>.grid>.metric{
+ min-height:122px;padding:16px 17px;border-left:3px solid var(--pay-green);
+ background:linear-gradient(120deg,var(--pay-surface),var(--pay-tint));
+}
+#content[data-page="paychecks"]>.card:last-child>.grid>.metric:nth-child(2){border-left-color:var(--pay-gold)}
+#content[data-page="paychecks"]>.card:last-child>.grid>.metric:first-child strong{color:var(--pay-green)}
+#content[data-page="paychecks"]>.card:last-child>.grid>.metric:nth-child(2) strong{color:var(--pay-amber)}
+#content[data-page="paychecks"]>.card:last-child>.grid>.metric strong{font-size:clamp(14px,12.7cqi,33px)}
+#content[data-page="paychecks"]>.card:last-child>.grid>.metric small:last-child:not(:first-child){
+ align-self:flex-start;border-radius:5px;padding:3px 7px;background:var(--pay-tint);
+ border:1px solid var(--pay-edge);font-size:11px;font-variant-numeric:tabular-nums;
+}
+#content[data-page="paychecks"]>.card:last-child>.grid>.metric small:first-child::before{
+ content:"↑";display:inline-block;margin-right:6px;color:var(--pay-green);font-weight:800;
+}
+#content[data-page="paychecks"]>.card:last-child>.grid>.metric:nth-child(2) small:first-child::before{content:"↓";color:var(--pay-amber)}
+@container(max-width:640px){
+ #content[data-page="paychecks"]>.card:has(#addPaycheck)>.grid.key-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #content[data-page="paychecks"]>.card:has(#addPaycheck)>.grid>.metric:is(:nth-child(1),:nth-child(2),:nth-child(11),:nth-child(12)){grid-column:span 1}
+ #content[data-page="paychecks"]>.card:has(#addPaycheck)>.grid>.metric:is(:nth-child(1),:nth-child(2)){min-height:105px;padding:12px 13px}
+ #content[data-page="paychecks"]>.card:last-child>.grid>.metric{padding:12px;min-height:105px}
+}
+@container(max-width:300px){
+ #content[data-page="paychecks"]>.card:has(#addPaycheck)>.grid.key-grid,
+ #content[data-page="paychecks"]>.card:last-child>.grid.key-grid{grid-template-columns:minmax(0,1fr)}
+}
 </style></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><div class="header-actions"><button id="incomeTheme" type="button" aria-pressed="false">☾ Night mode</button><a href="profile.html">My Profile</a></div></header><main id="workspace" hidden>
 <div class="page-title"><div><h1>Income &amp; Productivity</h1><p class="muted">Outpatient + Home Health</p></div></div>
 <nav class="tabs primary-tabs" id="tabs" aria-label="Workspace navigation"><button type="button" data-group="overview">Overview</button><button type="button" data-group="entry">Daily Entry</button><button type="button" data-group="performance">Performance</button><button type="button" data-group="finance">Financial Analysis</button><button type="button" data-group="settings">Settings</button></nav>
