@@ -1027,10 +1027,38 @@ html[data-income-theme="dark"] #content[data-page="paychecks"]{
  #content[data-page="paychecks"]>.card:has(#addPaycheck)>.grid.key-grid,
  #content[data-page="paychecks"]>.card:last-child>.grid.key-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Work-date earnings and payment-date cash flow are intentionally separate. */
+#earningsHistory .eh-columns,#cashFlowHistory .eh-columns{min-width:calc(var(--count)*95px)}
+#earningsHistory .eh-column{grid-template-rows:185px 44px auto auto auto}
+#cashFlowHistory .eh-column{grid-template-rows:155px 44px auto auto}
+#earningsHistory .eh-plot i,#cashFlowHistory .eh-plot i{width:29%;left:18%}
+#earningsHistory .eh-plot i.eh-net,#cashFlowHistory .eh-plot i.eh-hh-paid{left:53%}
+#cashFlowHistory{--eg:#8c630b;--en:#087755;border-top:3px solid #449acb!important}
+#cashFlowHistory button{font-size:12px;border:1px solid var(--line);background:transparent;border-radius:7px;padding:8px;color:inherit}
+#cashFlowHistory button[aria-pressed="true"]{background:linear-gradient(120deg,#eab85f,#ffe0a0);color:#14283e;border-color:#bda05f;font-weight:750}
+#cashFlowHistory button:disabled{opacity:.45}
+#cashFlowHistory .eh-nav small{font-size:11px}
+.paycheck-forecast-card{border-top:3px solid #bb974c!important}
+.pay-period-card{border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0;background:color-mix(in srgb,var(--paper) 55%,transparent)}
+.pay-period-card .section-head{flex-wrap:wrap}
+.pay-preview-hero{margin:10px 0;padding:14px;border:1px solid #c7a45d;border-radius:10px;background:linear-gradient(120deg,#13273e,#284760);color:#ffe1a0}
+.pay-preview-hero small{display:block;color:#e9dcc1;font-weight:650}
+.pay-preview-hero strong{display:block;font-size:clamp(24px,3vw,35px);line-height:1.25;font-variant-numeric:tabular-nums}
+.payment-pair{display:grid;gap:9px;margin:12px 0}
+.payment-pair>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:baseline;font-size:13px}
+.payment-pair b{font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.payment-pair-track{grid-column:1/-1;height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.payment-pair-track i{display:block;height:100%;border-radius:5px}
+.payment-pair-track .expected{background:linear-gradient(90deg,#b98d33,#e8bd62)}
+.payment-pair-track .received{background:linear-gradient(90deg,#138262,#30b99a)}
+#content[data-page="paychecks"]>.pay-all-records:not(.has-extrema)>.grid>.metric small:first-child::before,#content[data-page="paychecks"]>.pay-all-records>.grid>.metric:nth-child(n+3) small:first-child::before{content:none}
+#content[data-page="paychecks"]>.pay-all-records>.grid>.metric:nth-child(n+3){border-left:1px solid var(--pay-edge)}
+#content[data-page="paychecks"]>.pay-all-records:not(.has-extrema)>.grid>.metric{border-left:1px solid var(--pay-edge)}
 </style></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><div class="header-actions"><button id="incomeTheme" type="button" aria-pressed="false">☾ Night mode</button><a href="profile.html">My Profile</a></div></header><main id="workspace" hidden>
 <div class="page-title"><div><h1>Income &amp; Productivity</h1><p class="muted">Outpatient + Home Health</p></div></div>
 <nav class="tabs primary-tabs" id="tabs" aria-label="Workspace navigation"><button type="button" data-group="overview">Overview</button><button type="button" data-group="entry">Daily Entry</button><button type="button" data-group="performance">Performance</button><button type="button" data-group="finance">Financial Analysis</button><button type="button" data-group="settings">Settings</button></nav>
 <nav id="subtabs" aria-label="Section navigation" hidden></nav>
 <div class="context-bar"><div class="context-date"><span id="scopeText"></span><div class="date-control"><label for="reportDate">Date</label><input id="reportDate" type="date" min="2026-10-26"><button type="button" class="secondary" id="reportToday">Today</button></div></div><div id="periodControls" class="period-controls" aria-label="Report period"><button type="button" data-period="day">Day</button><button type="button" data-period="week">Week</button><button type="button" data-period="month">Month</button><button type="button" data-period="year">Year</button><button type="button" data-period="all">All</button></div><select id="period" hidden aria-hidden="true" tabindex="-1"><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option><option value="year">Year</option><option value="all">All</option></select><button type="button" id="calendarToggle" class="secondary" aria-controls="calendarPanel" aria-expanded="false">Calendar</button></div>
-<div class="workspace-body" id="workspaceBody"><div id="content"></div><aside id="calendarPanel" aria-label="Calendar and calculator" hidden></aside></div><div class="save" id="saveStatus" role="status"></div></main><p id="access" role="status">Checking administrator access…</p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="income-model-v10.js?v=11"></script><script src="income-workspace-v42.js?v=79"></script><script>document.getElementById('reportToday').addEventListener('click',function(){const input=document.getElementById('reportDate');const now=new Date();input.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');input.dispatchEvent(new Event('change',{bubbles:true}));});</script><script>(function(){const b=document.getElementById('incomeTheme'),r=document.documentElement;function sync(){const dark=r.dataset.incomeTheme==='dark';b.textContent=dark?'☀ Light mode':'☾ Night mode';b.setAttribute('aria-pressed',String(dark))}b.addEventListener('click',function(){r.dataset.incomeTheme=r.dataset.incomeTheme==='dark'?'light':'dark';try{localStorage.setItem('income-workspace-theme',r.dataset.incomeTheme)}catch(e){}sync()});sync()})()</script></body></html>
+<div class="workspace-body" id="workspaceBody"><div id="content"></div><aside id="calendarPanel" aria-label="Calendar and calculator" hidden></aside></div><div class="save" id="saveStatus" role="status"></div></main><p id="access" role="status">Checking administrator access…</p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="income-model-v10.js?v=11"></script><script src="income-workspace-v42.js?v=80"></script><script>document.getElementById('reportToday').addEventListener('click',function(){const input=document.getElementById('reportDate');const now=new Date();input.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');input.dispatchEvent(new Event('change',{bubbles:true}));});</script><script>(function(){const b=document.getElementById('incomeTheme'),r=document.documentElement;function sync(){const dark=r.dataset.incomeTheme==='dark';b.textContent=dark?'☀ Light mode':'☾ Night mode';b.setAttribute('aria-pressed',String(dark))}b.addEventListener('click',function(){r.dataset.incomeTheme=r.dataset.incomeTheme==='dark'?'light':'dark';try{localStorage.setItem('income-workspace-theme',r.dataset.incomeTheme)}catch(e){}sync()});sync()})()</script></body></html>
 
