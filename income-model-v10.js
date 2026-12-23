@@ -8,8 +8,8 @@ const iso=d=>d.toISOString().slice(0,10);
 const add=(d,n)=>{let x=day(d);x.setUTCDate(x.getUTCDate()+n);return iso(x)};
 const monday=d=>add(d,-((day(d).getUTCDay()+6)%7));
 const today=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day};
-const period=(d,p)=>{const m=d.slice(0,7),y=d.slice(0,4);return p==='day'?[d,d]:p==='week'?[monday(d),add(monday(d),6)]:p==='month'?[m+'-01',iso(new Date(Date.UTC(+y,+m.slice(5),0,12)))]:p==='year'?[y+'-01-01',y+'-12-31']:['1900-01-01','9999-12-31']};
-const blank=()=>({booked:0,seen:0,matchedBooked:0,matchedSeen:0,cancelled:0,opHours:0,opWage:0,ot:0,productivity:0,opExtra:0,opTaxAccrued:0,opNonTaxAccrued:0,hhExtra:0,hhGross:0,hhVisits:0,hhBookings:0,hhCanceled:0,businessMiles:0,otherMiles:0,driveMin:0,careMin:0,notesMin:0,cash:0,vehicle:0,mileageDeduction:0,expenseCash:0,expenseDeduction:0,review:0,taxPayments:0});
+const period=(d,p)=>{const m=d.slice(0,7),y=d.slice(0,4);return p==='day'?[d,d]:p==='week'?[add(d,-day(d).getUTCDay()),add(d,6-day(d).getUTCDay())]:p==='month'?[m+'-01',iso(new Date(Date.UTC(+y,+m.slice(5),0,12)))]:p==='year'?[y+'-01-01',y+'-12-31']:['1900-01-01','9999-12-31']};
+const blank=()=>({booked:0,seen:0,matchedBooked:0,matchedSeen:0,cancelled:0,opHours:0,opWage:0,ot:0,productivity:0,opExtra:0,opTaxAccrued:0,opNonTaxAccrued:0,hhTaxAccrued:0,hhExtra:0,hhGross:0,hhVisits:0,hhBookings:0,hhCanceled:0,businessMiles:0,otherMiles:0,driveMin:0,careMin:0,notesMin:0,cash:0,vehicle:0,mileageDeduction:0,expenseCash:0,expenseDeduction:0,review:0,taxPayments:0});
 const merge=(a,b)=>{for(const k of Object.keys(blank()))a[k]+=num(b[k]);return a};
 function create(records,asOf=today()){
  const all=records.filter(r=>!(r.kind==='import'&&['paycheck','hh_payment'].includes(r.payload?.subtype))).slice().sort((a,b)=>a.work_date.localeCompare(b.work_date));
@@ -57,7 +57,11 @@ function create(records,asOf=today()){
   }
  }
  for(const a of days.values()){const gross=a.opWage+a.ot+a.productivity+a.opExtra;a.opTaxAccrued=gross*currentOpTaxRate;a.opNonTaxAccrued=gross*currentOpNonTaxRate;}
- function finish(a){const opGross=a.opWage+a.ot+a.productivity+a.opExtra,hhGross=a.hhGross+a.hhExtra,hhTax=Math.max(0,hhGross-a.mileageDeduction-a.expenseDeduction)*settings.hh_tax_reserve,opTax=a.opTaxAccrued,opNonTax=a.opNonTaxAccrued,opNet=opGross-opTax-opNonTax,hhHours=(a.driveMin+a.careMin+a.notesMin)/60,net=opNet+hhGross-hhTax-a.vehicle-a.expenseCash;
+ // Allocate HH reserve by cumulative taxable earnings within each calendar year.
+ // Expense-only days can release a previously estimated reserve; summing periods is consistent.
+ let reserveYear='',taxable=0,reserved=0;
+ for(const [d,a] of [...days].sort((x,y)=>x[0].localeCompare(y[0]))){const y=d.slice(0,4);if(y!==reserveYear){reserveYear=y;taxable=0;reserved=0;}taxable+=a.hhGross+a.hhExtra-a.mileageDeduction-a.expenseDeduction;const next=Math.max(0,taxable)*settings.hh_tax_reserve;a.hhTaxAccrued=next-reserved;reserved=next;}
+ function finish(a){const opGross=a.opWage+a.ot+a.productivity+a.opExtra,hhGross=a.hhGross+a.hhExtra,hhTax=a.hhTaxAccrued,opTax=a.opTaxAccrued,opNonTax=a.opNonTaxAccrued,opNet=opGross-opTax-opNonTax,hhHours=(a.driveMin+a.careMin+a.notesMin)/60,net=opNet+hhGross-hhTax-a.vehicle-a.expenseCash;
  return {...a,opGross,hhGross,hhHours,opTax,opNonTax,opNet,hhTax,gross:opGross+hhGross,tax:opTax+hhTax,afterTax:opGross+hhGross-opTax-hhTax,hhNet:hhGross-hhTax-a.vehicle-a.expenseCash,net,hours:a.opHours+hhHours,netHourly:a.opHours+hhHours?net/(a.opHours+hhHours):null,opHourly:a.opHours?opGross/a.opHours:null,hhNetHourly:hhHours?(hhGross-hhTax-a.vehicle-a.expenseCash)/hhHours:null,hhNetPerVisit:a.hhVisits?(hhGross-hhTax-a.vehicle-a.expenseCash)/a.hhVisits:null,cancelRate:a.matchedBooked?a.cancelled/a.matchedBooked:null,estimatedTaxSavings:Math.min(Math.max(0,hhGross),a.mileageDeduction+a.expenseDeduction)*settings.hh_tax_reserve};}
  function sum(start,end){let a=blank();for(const [d,x] of days)if(d>=start&&d<=end)merge(a,x);return finish(a)}
  const lifetime=sum('1900-01-01','9999-12-31'),cancelRate=lifetime.cancelRate??0;
@@ -76,7 +80,7 @@ function create(records,asOf=today()){
 const ratio=(n,d)=>d>0?n/d:null;
 const dayCount=(a,b)=>Math.max(0,Math.round((day(b)-day(a))/86400000)+1);
 function analytics(model,selected,scope='month',asOf=today()){
- const [start,end]=period(selected,scope),r=model.sum(start,end),year=selected.slice(0,4);
+ const [start,end]=period(selected,scope),r=model.sum(start,end>asOf?asOf:end),year=selected.slice(0,4);
  const hourly=[{label:'OP',gross:ratio(r.opGross,r.opHours),net:ratio(r.opNet,r.opHours),hours:r.opHours},{label:'HH',gross:ratio(r.hhGross,r.hhHours),net:r.hhNetHourly,hours:r.hhHours}];
  const months=Array.from({length:12},(_,i)=>{const d=year+'-'+String(i+1).padStart(2,'0')+'-01',x=model.sum(...period(d,'month'));return {month:d,gross:x.gross,net:x.net,op:x.opGross,hh:x.hhGross,tax:x.tax,hhCosts:x.vehicle+x.expenseCash};});
  const years=[...new Set([...model.all.filter(x=>x.kind!=='settings').map(x=>x.work_date.slice(0,4)),year])].sort().map(y=>{let x=model.sum(y+'-01-01',y+'-12-31');return {year:y,gross:x.gross,net:x.net,op:x.opGross,hh:x.hhGross};});
@@ -84,7 +88,7 @@ function analytics(model,selected,scope='month',asOf=today()){
  for(const [d,row] of model.days){if(d<start||d>end||!model.op.has(d))continue;let k=weekdays[(day(d).getUTCDay()+6)%7];if(has(model.op.get(d).payload.booked)&&has(model.op.get(d).payload.completed)){k.booked+=row.matchedBooked;k.seen+=row.matchedSeen;k.cancelled+=row.cancelled;k.days++;}k.hours+=row.opHours;}
  weekdays.forEach(k=>{k.rate=ratio(k.cancelled,k.booked);k.averageSeen=ratio(k.seen,k.days)});
  const groups=['Facility','Individual home','Legacy / other'].map(label=>({label,visits:0,bookings:0,cancelled:0,gross:0,net:0,vehicle:0,tax:0,miles:0,mins:0}));
- for(const h of model.hhDetails){if(h.work_date<start||h.work_date>end)continue;let label=h.payload.subtype==='legacy'?'Legacy / other':String(h.payload.type||'').toLowerCase().includes('facility')?'Facility':/home/i.test(h.payload.type||'')?'Individual home':'Legacy / other',g=groups.find(x=>x.label===label);g.visits+=h.visits;g.bookings+=h.payload.subtype==='legacy'?h.visits:1;g.cancelled+=/cancel|no show/i.test(h.payload.status||'')?1:0;g.gross+=h.earned;g.net+=h.net;g.vehicle+=h.vehicle;g.tax+=h.tax;g.miles+=num(h.payload.business_miles);g.mins+=h.mins;}
+ for(const h of model.hhDetails){if(h.work_date<start||h.work_date>end||h.work_date>asOf)continue;let label=h.payload.subtype==='legacy'?'Legacy / other':String(h.payload.type||'').toLowerCase().includes('facility')?'Facility':/home/i.test(h.payload.type||'')?'Individual home':'Legacy / other',g=groups.find(x=>x.label===label);g.visits+=h.visits;g.bookings+=h.payload.subtype==='legacy'?h.visits:1;g.cancelled+=/cancel|no show/i.test(h.payload.status||'')?1:0;g.gross+=h.earned;g.net+=h.net;g.vehicle+=h.vehicle;g.tax+=h.tax;g.miles+=num(h.payload.business_miles);g.mins+=h.mins;}
  for(const g of groups){g.netPerVisit=ratio(g.net,g.visits);g.grossPerVisit=ratio(g.gross,g.visits);g.netHourly=ratio(g.net,g.mins/60);g.milesPerVisit=ratio(g.miles,g.visits);g.minutesPerVisit=ratio(g.mins,g.visits);}
  return {r,start,end,hourly,months,years,weekdays,groups};
 }

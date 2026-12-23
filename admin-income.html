@@ -1058,10 +1058,52 @@ html[data-income-theme="dark"] #cashFlowHistory{--rail:#243b52}
 #content[data-page="paychecks"]>.pay-all-records:not(.has-extrema)>.grid>.metric small:first-child::before,#content[data-page="paychecks"]>.pay-all-records>.grid>.metric:nth-child(n+3) small:first-child::before{content:none}
 #content[data-page="paychecks"]>.pay-all-records>.grid>.metric:nth-child(n+3){border-left:1px solid var(--pay-edge)}
 #content[data-page="paychecks"]>.pay-all-records:not(.has-extrema)>.grid>.metric{border-left:1px solid var(--pay-edge)}
+
+/* Accounting workspace: concise, readable statements rather than repeated KPI grids. */
+.tabs.primary-tabs{display:flex;flex-wrap:wrap;gap:4px}.tabs.primary-tabs button{flex:1 1 auto;min-width:90px;white-space:nowrap;padding:10px 14px}
+.accounting-overview,.acct-pay-summary{--acct-ink:#14283f;--acct-muted:#586978;--acct-surface:#f5f7f9;--acct-edge:#d8e0e7;--acct-net:#096d52}
+html[data-income-theme="dark"] :is(.accounting-overview,.acct-pay-summary){--acct-ink:#edf5ff;--acct-muted:#b2c5d8;--acct-surface:#142c44;--acct-edge:#3b526b;--acct-net:#8ce4c0}
+.accounting-overview{display:grid;gap:14px}.accounting-overview>.card{margin:0;border-radius:14px}
+.accounting-overview .section-head small,.acct-pay-summary .section-head small{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
+.acct-hero{border-top:3px solid #bd994e!important}
+.acct-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.acct-kpis>div{container-type:inline-size;min-width:0;border:1px solid var(--line);border-radius:12px;padding:15px 18px;background:color-mix(in srgb,var(--paper) 80%,transparent)}
+.acct-kpis>div.acct-primary{background:linear-gradient(130deg,#14283f,#28435e);color:#ffe2a3;border-color:#b9954d}
+.acct-kpis>div.acct-primary small{color:#e6d9b8}
+.acct-kpis small,.acct-watch small,.cash-tile small{display:block;font-weight:620;font-size:13px;line-height:1.35}
+.acct-kpis strong,.acct-watch strong,.cash-tile strong{display:block;white-space:nowrap;font-size:clamp(14px,12cqi,34px);letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.2;margin:6px 0}
+.accounting-statement .tablewrap{border:1px solid var(--line);border-radius:10px}
+.accounting-statement table{table-layout:auto;white-space:normal;min-width:0;font-size:13px}
+.accounting-statement th{background:color-mix(in srgb,var(--paper) 85%,#aab9c8);color:var(--navy);font-weight:700}
+.accounting-statement td,.accounting-statement th{padding:11px 9px}
+.accounting-statement td:not(:first-child){white-space:nowrap;font-variant-numeric:tabular-nums}
+.accounting-statement td:first-child{font-weight:600}
+.accounting-statement tbody tr:last-child{background:color-mix(in srgb,#169b75 13%,var(--paper));font-weight:750}
+.acct-basis{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px 0;margin-top:8px;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}
+.acct-basis b{color:var(--navy)}
+.acct-projection{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.acct-projection>span{border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px}
+.acct-projection b,.acct-projection small{display:block;font-variant-numeric:tabular-nums;margin-top:3px}
+.accounting-cash-grid,.acct-watch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.cash-tile,.acct-watch>div{container-type:inline-size;border:1px solid var(--line);border-left:3px solid #408fc3;border-radius:10px;padding:12px 15px;min-width:0}
+.cash-tile.hh,.acct-watch>div:nth-child(2){border-left-color:#449e93}
+.acct-watch>div:first-child{border-left-color:#bd994e}
+.acct-watch button{margin-top:8px}
+.acct-alerts{display:grid;gap:6px;margin-top:10px}
+.acct-alerts>div{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:9px 0;font-size:12px}
+.acct-alerts>div>span:nth-child(2){flex:1;min-width:0}
+.acct-alerts small{display:block;overflow-wrap:anywhere}
+.acct-inline-detail{border-top:1px solid var(--line);padding:10px 0;margin-top:10px}.acct-inline-detail>summary{cursor:pointer;font-weight:650;font-size:13px;color:var(--navy)}
+#content #earningsHistory,#content #cashFlowHistory{margin-top:12px}
+#content #earningsHistory .eh-columns,#content #cashFlowHistory .eh-columns{min-width:calc(var(--count)*105px)}
+#content #earningsHistory .eh-column strong,#content #cashFlowHistory .eh-column strong{font-size:13px}
+#content #earningsHistory .eh-column b,#content #cashFlowHistory .eh-column b{font-size:clamp(11px,1.1vw,15px)}
+@media(max-width:750px){.tabs.primary-tabs button{min-width:0;flex:1 1 calc(25% - 5px);padding:9px 5px;font-size:12px}.accounting-statement table{font-size:11px}.accounting-statement th,.accounting-statement td{padding:8px 5px}.acct-kpis>div,.cash-tile,.acct-watch>div{padding:10px 9px}.acct-kpis small,.cash-tile small,.acct-watch small{font-size:11px}.acct-kpis,.accounting-cash-grid,.acct-watch{gap:8px}}
+@media(max-width:350px){.acct-projection,.acct-watch,.accounting-cash-grid,.acct-kpis{grid-template-columns:1fr}.accounting-statement table{min-width:340px}}
 </style></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><div class="header-actions"><button id="incomeTheme" type="button" aria-pressed="false">☾ Night mode</button><a href="profile.html">My Profile</a></div></header><main id="workspace" hidden>
 <div class="page-title"><div><h1>Income &amp; Productivity</h1><p class="muted">Outpatient + Home Health</p></div></div>
-<nav class="tabs primary-tabs" id="tabs" aria-label="Workspace navigation"><button type="button" data-group="overview">Overview</button><button type="button" data-group="entry">Daily Entry</button><button type="button" data-group="performance">Performance</button><button type="button" data-group="finance">Financial Analysis</button><button type="button" data-group="settings">Settings</button></nav>
+<nav class="tabs primary-tabs" id="tabs" aria-label="Workspace navigation"><button type="button" data-group="overview">Overview</button><button type="button" data-group="entry">Daily Entry</button><button type="button" data-group="performance">Performance</button><button type="button" data-group="finance">Payments</button><button type="button" data-group="reports">Reports</button><button type="button" data-group="planning">Planning</button><button type="button" data-group="settings">Settings</button></nav>
 <nav id="subtabs" aria-label="Section navigation" hidden></nav>
 <div class="context-bar"><div class="context-date"><span id="scopeText"></span><div class="date-control"><label for="reportDate">Date</label><input id="reportDate" type="date" min="2026-10-26"><button type="button" class="secondary" id="reportToday">Today</button></div></div><div id="periodControls" class="period-controls" aria-label="Report period"><button type="button" data-period="day">Day</button><button type="button" data-period="week">Week</button><button type="button" data-period="month">Month</button><button type="button" data-period="year">Year</button><button type="button" data-period="all">All</button></div><select id="period" hidden aria-hidden="true" tabindex="-1"><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option><option value="year">Year</option><option value="all">All</option></select><button type="button" id="calendarToggle" class="secondary" aria-controls="calendarPanel" aria-expanded="false">Calendar</button></div>
-<div class="workspace-body" id="workspaceBody"><div id="content"></div><aside id="calendarPanel" aria-label="Calendar and calculator" hidden></aside></div><div class="save" id="saveStatus" role="status"></div></main><p id="access" role="status">Checking administrator access…</p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="income-model-v10.js?v=12"></script><script src="income-workspace-v42.js?v=81"></script><script>document.getElementById('reportToday').addEventListener('click',function(){const input=document.getElementById('reportDate');const now=new Date();input.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');input.dispatchEvent(new Event('change',{bubbles:true}));});</script><script>(function(){const b=document.getElementById('incomeTheme'),r=document.documentElement;function sync(){const dark=r.dataset.incomeTheme==='dark';b.textContent=dark?'☀ Light mode':'☾ Night mode';b.setAttribute('aria-pressed',String(dark))}b.addEventListener('click',function(){r.dataset.incomeTheme=r.dataset.incomeTheme==='dark'?'light':'dark';try{localStorage.setItem('income-workspace-theme',r.dataset.incomeTheme)}catch(e){}sync()});sync()})()</script></body></html>
+<div class="workspace-body" id="workspaceBody"><div id="content"></div><aside id="calendarPanel" aria-label="Calendar and calculator" hidden></aside></div><div class="save" id="saveStatus" role="status"></div></main><p id="access" role="status">Checking administrator access…</p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="income-model-v10.js?v=13"></script><script src="income-workspace-v42.js?v=82"></script><script>document.getElementById('reportToday').addEventListener('click',function(){const input=document.getElementById('reportDate');const now=new Date();input.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');input.dispatchEvent(new Event('change',{bubbles:true}));});</script><script>(function(){const b=document.getElementById('incomeTheme'),r=document.documentElement;function sync(){const dark=r.dataset.incomeTheme==='dark';b.textContent=dark?'☀ Light mode':'☾ Night mode';b.setAttribute('aria-pressed',String(dark))}b.addEventListener('click',function(){r.dataset.incomeTheme=r.dataset.incomeTheme==='dark'?'light':'dark';try{localStorage.setItem('income-workspace-theme',r.dataset.incomeTheme)}catch(e){}sync()});sync()})()</script></body></html>
 
