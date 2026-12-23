@@ -9,16 +9,22 @@ const add=(d,n)=>{let x=day(d);x.setUTCDate(x.getUTCDate()+n);return iso(x)};
 const monday=d=>add(d,-((day(d).getUTCDay()+6)%7));
 const today=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day};
 const period=(d,p)=>{const m=d.slice(0,7),y=d.slice(0,4);return p==='day'?[d,d]:p==='week'?[monday(d),add(monday(d),6)]:p==='month'?[m+'-01',iso(new Date(Date.UTC(+y,+m.slice(5),0,12)))]:p==='year'?[y+'-01-01',y+'-12-31']:['1900-01-01','9999-12-31']};
-const blank=()=>({booked:0,seen:0,matchedBooked:0,matchedSeen:0,cancelled:0,opHours:0,opWage:0,ot:0,productivity:0,opExtra:0,opTaxAccrued:0,hhExtra:0,hhGross:0,hhVisits:0,hhBookings:0,hhCanceled:0,businessMiles:0,otherMiles:0,driveMin:0,careMin:0,notesMin:0,cash:0,vehicle:0,mileageDeduction:0,expenseCash:0,expenseDeduction:0,review:0,taxPayments:0});
+const blank=()=>({booked:0,seen:0,matchedBooked:0,matchedSeen:0,cancelled:0,opHours:0,opWage:0,ot:0,productivity:0,opExtra:0,opTaxAccrued:0,opNonTaxAccrued:0,hhExtra:0,hhGross:0,hhVisits:0,hhBookings:0,hhCanceled:0,businessMiles:0,otherMiles:0,driveMin:0,careMin:0,notesMin:0,cash:0,vehicle:0,mileageDeduction:0,expenseCash:0,expenseDeduction:0,review:0,taxPayments:0});
 const merge=(a,b)=>{for(const k of Object.keys(blank()))a[k]+=num(b[k]);return a};
 function create(records,asOf=today()){
  const all=records.filter(r=>!(r.kind==='import'&&['paycheck','hh_payment'].includes(r.payload?.subtype))).slice().sort((a,b)=>a.work_date.localeCompare(b.work_date));
  const checks=records.filter(r=>r.kind==='import'&&r.payload?.subtype==='paycheck'&&r.work_date<=asOf).sort((a,b)=>b.work_date.localeCompare(a.work_date)||String(b.id).localeCompare(String(a.id)));
  const settings={...defaults,...(all.find(r=>r.kind==='settings'&&r.payload.subtype==='defaults')?.payload||{})};
- const eligibleChecks=checks.map(r=>{const p=r.payload,g=num(p.gross),n=num(p.net),tax=Math.round((g-n-num(p.insurance)-num(p.retirement)-num(p.other))*100)/100;return {date:r.work_date,g,tax,valid:has(p.gross)&&has(p.net)&&g>0&&n>=0&&tax>=0&&tax<=g&&(!has(p.reported_tax)||Math.abs(num(p.reported_tax)-tax)<.011)}}).filter(x=>x.valid);
- const opTaxInfo=(d=asOf,includeToday=true)=>{const recent=eligibleChecks.filter(c=>includeToday?c.date<=d:c.date<d).slice(0,6),g=recent.reduce((n,x)=>n+x.g,0),tax=recent.reduce((n,x)=>n+x.tax,0),observed=g?tax/g:null,auto=Number(settings.op_auto_tax)===1&&recent.length>=3;return {rate:auto?observed:num(settings.op_tax_reserve),observed,count:recent.length,auto};};
+ const eligibleChecks=checks.map(r=>{const p=r.payload,g=num(p.gross),n=num(p.net),tax=Math.round((g-n-num(p.insurance)-num(p.retirement)-num(p.other))*100)/100;return {date:r.work_date,g,n,tax,nonTax:g-n-tax,valid:has(p.gross)&&has(p.net)&&g>0&&n>=0&&n<=g&&g-n-tax>=-.005&&tax>=0&&tax<=g&&(!has(p.reported_tax)||Math.abs(num(p.reported_tax)-tax)<.011)}}).filter(x=>x.valid);
+ // Use the latest six valid checks, weighted by gross. Every estimated OP
+ // amount uses the same current take-home ratio, while actual deposits remain separate.
+ const opTaxInfo=(d=asOf,includeToday=true)=>{
+  const recent=eligibleChecks.filter(c=>includeToday?c.date<=d:c.date<d).slice(0,6),g=recent.reduce((n,x)=>n+x.g,0),tax=recent.reduce((n,x)=>n+x.tax,0),net=recent.reduce((n,x)=>n+x.n,0),observed=g?tax/g:null,observedNetRatio=g?net/g:null,auto=Number(settings.op_auto_tax)===1&&recent.length>=1;
+  const rate=auto?observed:Math.max(0,Math.min(1,num(settings.op_tax_reserve))),nonTaxRate=auto?Math.max(0,1-observedNetRatio-rate):0,netRatio=auto?observedNetRatio:1-rate;
+  return {rate,observed,observedNetRatio,nonTaxRate,netRatio,deductionRate:1-netRatio,count:recent.length,auto};
+ };
+ const currentOpInfo=opTaxInfo(asOf),currentOpTaxRate=currentOpInfo.rate,currentOpNetRatio=currentOpInfo.netRatio,currentOpNonTaxRate=currentOpInfo.nonTaxRate;
  const opTaxRateAt=d=>opTaxInfo(d,false).rate;
- const currentOpTaxRate=opTaxInfo(asOf).rate;
  const dated=(kind,d)=>all.filter(r=>r.kind==='settings'&&r.payload.subtype===kind&&r.work_date<=d).at(-1)?.payload||{};
  const opRate=d=>num(dated('op_rate',d).hourly??settings.op_hourly);
  const hhRate=d=>{let r=dated('hh_rate',d);return {facility:num(r.facility??settings.facility_rate),home:num(r.home??settings.home_rate),mileage:num(r.mileage??settings.mileage_deduction)}};
@@ -50,9 +56,9 @@ function create(records,asOf=today()){
    if(t.includes('tax payment'))a.taxPayments+=amount;else{const cost=amount*share;a.expenseCash+=cost;if(t.includes('deduct')&&!t.includes('non')&&!t.includes('not'))a.expenseDeduction+=cost;else if(t.includes('review'))a.review+=cost;}
   }
  }
- for(const [d,a] of days)a.opTaxAccrued=(a.opWage+a.ot+a.productivity+a.opExtra)*opTaxRateAt(d);
- function finish(a){const opGross=a.opWage+a.ot+a.productivity+a.opExtra,hhGross=a.hhGross+a.hhExtra,hhTax=Math.max(0,hhGross-a.mileageDeduction-a.expenseDeduction)*settings.hh_tax_reserve,opTax=a.opTaxAccrued,hhHours=(a.driveMin+a.careMin+a.notesMin)/60,net=opGross+hhGross-opTax-hhTax-a.vehicle-a.expenseCash;
- return {...a,opGross,hhGross,hhHours,opTax,hhTax,gross:opGross+hhGross,tax:opTax+hhTax,afterTax:opGross+hhGross-opTax-hhTax,hhNet:hhGross-hhTax-a.vehicle-a.expenseCash,net,hours:a.opHours+hhHours,netHourly:a.opHours+hhHours?net/(a.opHours+hhHours):null,opHourly:a.opHours?opGross/a.opHours:null,hhNetHourly:hhHours?(hhGross-hhTax-a.vehicle-a.expenseCash)/hhHours:null,hhNetPerVisit:a.hhVisits?(hhGross-hhTax-a.vehicle-a.expenseCash)/a.hhVisits:null,cancelRate:a.matchedBooked?a.cancelled/a.matchedBooked:null,estimatedTaxSavings:Math.min(Math.max(0,hhGross),a.mileageDeduction+a.expenseDeduction)*settings.hh_tax_reserve};}
+ for(const a of days.values()){const gross=a.opWage+a.ot+a.productivity+a.opExtra;a.opTaxAccrued=gross*currentOpTaxRate;a.opNonTaxAccrued=gross*currentOpNonTaxRate;}
+ function finish(a){const opGross=a.opWage+a.ot+a.productivity+a.opExtra,hhGross=a.hhGross+a.hhExtra,hhTax=Math.max(0,hhGross-a.mileageDeduction-a.expenseDeduction)*settings.hh_tax_reserve,opTax=a.opTaxAccrued,opNonTax=a.opNonTaxAccrued,opNet=opGross-opTax-opNonTax,hhHours=(a.driveMin+a.careMin+a.notesMin)/60,net=opNet+hhGross-hhTax-a.vehicle-a.expenseCash;
+ return {...a,opGross,hhGross,hhHours,opTax,opNonTax,opNet,hhTax,gross:opGross+hhGross,tax:opTax+hhTax,afterTax:opGross+hhGross-opTax-hhTax,hhNet:hhGross-hhTax-a.vehicle-a.expenseCash,net,hours:a.opHours+hhHours,netHourly:a.opHours+hhHours?net/(a.opHours+hhHours):null,opHourly:a.opHours?opGross/a.opHours:null,hhNetHourly:hhHours?(hhGross-hhTax-a.vehicle-a.expenseCash)/hhHours:null,hhNetPerVisit:a.hhVisits?(hhGross-hhTax-a.vehicle-a.expenseCash)/a.hhVisits:null,cancelRate:a.matchedBooked?a.cancelled/a.matchedBooked:null,estimatedTaxSavings:Math.min(Math.max(0,hhGross),a.mileageDeduction+a.expenseDeduction)*settings.hh_tax_reserve};}
  function sum(start,end){let a=blank();for(const [d,x] of days)if(d>=start&&d<=end)merge(a,x);return finish(a)}
  const lifetime=sum('1900-01-01','9999-12-31'),cancelRate=lifetime.cancelRate??0;
  function forecastWeek(d){
@@ -64,14 +70,14 @@ function create(records,asOf=today()){
   }
   return {booked,seen,expected,cancelRate,expectedHours,expectedWage,toBonus:Math.max(0,settings.threshold+1-seen),projectedToBonus:Math.max(0,settings.threshold+1-Math.round(expected)),bonus:Math.max(0,Math.round(expected)-settings.threshold)*settings.bonus_per_visit,actual:sum(w,add(w,6))};
  }
- return {settings,opTaxInfo,opTaxRateAt,currentOpTaxRate,opRate,hhRate,days,op,all,hhDetails,sum,period,lifetime,forecastWeek,cancelRate};
+ return {settings,opTaxInfo,opTaxRateAt,currentOpTaxRate,currentOpNetRatio,currentOpNonTaxRate,opRate,hhRate,days,op,all,hhDetails,sum,period,lifetime,forecastWeek,cancelRate};
 }
 // Read-only analytics. Totals use weighted denominators, not averages of daily percentages.
 const ratio=(n,d)=>d>0?n/d:null;
 const dayCount=(a,b)=>Math.max(0,Math.round((day(b)-day(a))/86400000)+1);
 function analytics(model,selected,scope='month',asOf=today()){
  const [start,end]=period(selected,scope),r=model.sum(start,end),year=selected.slice(0,4);
- const hourly=[{label:'OP',gross:ratio(r.opGross,r.opHours),net:ratio(r.opGross-r.opTax,r.opHours),hours:r.opHours},{label:'HH',gross:ratio(r.hhGross,r.hhHours),net:r.hhNetHourly,hours:r.hhHours}];
+ const hourly=[{label:'OP',gross:ratio(r.opGross,r.opHours),net:ratio(r.opNet,r.opHours),hours:r.opHours},{label:'HH',gross:ratio(r.hhGross,r.hhHours),net:r.hhNetHourly,hours:r.hhHours}];
  const months=Array.from({length:12},(_,i)=>{const d=year+'-'+String(i+1).padStart(2,'0')+'-01',x=model.sum(...period(d,'month'));return {month:d,gross:x.gross,net:x.net,op:x.opGross,hh:x.hhGross,tax:x.tax,hhCosts:x.vehicle+x.expenseCash};});
  const years=[...new Set([...model.all.filter(x=>x.kind!=='settings').map(x=>x.work_date.slice(0,4)),year])].sort().map(y=>{let x=model.sum(y+'-01-01',y+'-12-31');return {year:y,gross:x.gross,net:x.net,op:x.opGross,hh:x.hhGross};});
  const weekdays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((label,i)=>({label,i,booked:0,seen:0,cancelled:0,days:0,hours:0}));
