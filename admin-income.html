@@ -1103,8 +1103,11 @@ html[data-income-theme="dark"] :is(.accounting-overview,.acct-pay-summary){--acc
 /* HH processing dates use the existing money emoji with an orange tint. */
 #calendarPanel .payday-icons{display:inline-flex;align-items:center;gap:1px;flex-shrink:0}
 #calendarPanel .hh-money-emoji{display:inline-block;filter:grayscale(1) sepia(1) saturate(7) hue-rotate(342deg) drop-shadow(0 1px 1px #b65a2233)}
-#calendarPanel .date-head{position:relative}
-#calendarPanel .payday-icons:has(.money-emoji:nth-child(2)){position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:1;gap:1px}
+/* Preserve date legibility: two full-size icons use a tight row and wrap below the date only if necessary. */
+#calendarPanel .date-head:has(.money-emoji:nth-child(2)){flex-wrap:wrap;align-items:center;column-gap:0;row-gap:1px}
+#calendarPanel .date-head>span:first-child{flex-shrink:0;white-space:nowrap}
+#calendarPanel .payday-icons:has(.money-emoji:nth-child(2)){margin-left:auto;gap:0;white-space:nowrap}
+#calendarPanel .payday-icons .money-emoji+.money-emoji{margin-left:-.45em}
 #content .hh-schedule-pill{color:#a64c11;border-color:#e59b59;background:#fff0df}
 html[data-income-theme="dark"] #content .hh-schedule-pill{color:#ffcc9d;border-color:#ad622f;background:#452b20}
 </style></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><div class="header-actions"><button id="incomeTheme" type="button" aria-pressed="false">☾ Night mode</button><a href="profile.html">My Profile</a></div></header><main id="workspace" hidden>
