@@ -1158,6 +1158,12 @@ html[data-income-theme="dark"] #calendarPanel .cal .date.major-holiday{backgroun
 @keyframes holidayFxBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.15) rotate(-28deg)}70%{opacity:1;transform:translate(-50%,-65%) scale(1.18) rotate(9deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}
 @keyframes holidayFxBob{0%{transform:translate(-50%,-50%) rotate(-7deg)}100%{transform:translate(-50%,-77%) rotate(7deg)}}
 @media(prefers-reduced-motion:reduce){.holiday-celebration,.holiday-fx-char,.holiday-fx-emoji{animation:none!important}.holiday-fx-emoji{transform:translate(-50%,-50%)}}
+/* Adjacent-month holidays are context only: keep their tooltip, but remove the prominent holiday glow. */
+#calendarPanel .cal .date.major-holiday.out:not(:disabled){border:1px dashed #dfb6b9!important;box-shadow:none!important;animation:none!important;opacity:.72;outline:none}
+#calendarPanel .cal .date.major-holiday.out:not(:disabled) .date-head>span:first-child{color:#a76c72!important;font-weight:650}
+#calendarPanel .cal .date.major-holiday.out:not(:disabled):hover,#calendarPanel .cal .date.major-holiday.out:not(:disabled):focus-visible{border-color:#c69b9f!important;box-shadow:none!important}
+html[data-income-theme="dark"] #calendarPanel .cal .date.major-holiday.out:not(:disabled){border-color:#80565d!important}
+html[data-income-theme="dark"] #calendarPanel .cal .date.major-holiday.out:not(:disabled) .date-head>span:first-child{color:#bf8a91!important}
 </style></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><div class="header-actions"><button id="incomeTheme" type="button" aria-pressed="false">☾ Night mode</button><a href="profile.html">My Profile</a></div></header><main id="workspace" hidden>
 <div class="page-title"><div><h1>Income &amp; Productivity</h1><p class="muted">Outpatient + Home Health</p></div></div>
 <nav class="tabs primary-tabs" id="tabs" aria-label="Workspace navigation"><button type="button" data-group="overview">Overview</button><button type="button" data-group="entry">Daily Entry</button><button type="button" data-group="performance">Performance</button><button type="button" data-group="finance">Payments</button><button type="button" data-group="reports">Reports</button><button type="button" data-group="planning">Planning</button><button type="button" data-group="settings">Settings</button></nav>
