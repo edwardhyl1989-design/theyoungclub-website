@@ -1192,10 +1192,55 @@ html[data-income-theme="dark"] #calendarPanel .cal .date.major-holiday.out:not(:
 .holiday-fx-candle-glow{position:absolute;bottom:-28px;left:50%;width:150px;height:95px;border-radius:50%;background:radial-gradient(ellipse,#ffd48858,transparent 68%);animation:holidayCandleGlow 2.4s ease-in-out infinite alternate}
 @keyframes holidayCandleGlow{from{transform:translateX(-50%) scale(.84);opacity:.45}to{transform:translateX(-50%) scale(1.1);opacity:.9}}
 @media(prefers-reduced-motion:reduce){.holiday-fx-effects{display:none}}
+/* Compact calendar dashboard: cash-first hierarchy, full-width, with a collapsible calculator. */
+#calendarPanel .cal-month-dashboard{padding:12px;color:var(--navy)}
+#calendarPanel .cal-dashboard-body{display:grid;gap:10px;min-width:0}
+#calendarPanel .cal-month-dashboard .cal-month-heading{font-size:14px;color:var(--navy);border-bottom:1px solid var(--line);padding:0 0 8px}
+#calendarPanel .cal-dash-hero{border:1px solid #b89d60;border-radius:12px;background:linear-gradient(135deg,#14283e,#213c58 75%,#30485e);text-align:center;color:#ffe2a3;padding:13px 16px 12px;box-shadow:0 2px 7px #14283e16}
+#calendarPanel .cal-dash-hero small{display:block;font-weight:650;font-size:12px;color:#e5d4ad}
+#calendarPanel .cal-dash-hero strong{display:block;font-size:clamp(26px,3vw,36px);font-weight:850;letter-spacing:-.045em;line-height:1.1;margin:5px 0 10px;color:#ffe2a3}
+#calendarPanel .cal-dash-hero span{display:block;color:#ddd9cb;font-size:11px;margin-top:6px}
+#calendarPanel .cal-dash-progress{height:8px;background:#70434d;border-radius:20px;overflow:hidden}
+#calendarPanel .cal-dash-progress i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#2b9f78,#77d5af)}
+#calendarPanel .cal-dash-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#calendarPanel .cal-dash-stat{display:flex;flex-direction:column;gap:4px;min-width:0;padding:10px 12px;border:1px solid #d8cba9;border-radius:10px;background:#fffdf8;color:var(--navy)}
+#calendarPanel .cal-dash-label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:620;color:#536273}
+#calendarPanel .cal-dash-label i{display:inline-grid;place-items:center;width:17px;height:17px;border:1px solid currentColor;border-radius:50%;font-size:11px;font-style:normal;flex-shrink:0}
+#calendarPanel .cal-dash-stat strong{font-size:clamp(18px,2.1vw,25px);font-weight:820;letter-spacing:-.025em;line-height:1.2;white-space:nowrap}
+#calendarPanel .cal-dash-stat small{font-size:11px;white-space:nowrap}
+#calendarPanel .cal-dash-stat.received strong,#calendarPanel .cal-dash-stat.received i{color:#08764e}
+#calendarPanel .cal-dash-stat.remaining.has-balance strong,#calendarPanel .cal-dash-stat.remaining.has-balance i{color:#c4232e}
+#calendarPanel .cal-dash-sources{display:grid;grid-template-columns:minmax(78px,1.05fr) repeat(3,minmax(77px,1fr));font-size:12px;overflow-x:auto;align-items:stretch}
+#calendarPanel .cal-dash-source-row{display:contents}
+#calendarPanel .cal-dash-source-row>[role]{padding:7px 4px;border-bottom:1px solid var(--line);min-width:0;align-content:center}
+#calendarPanel .cal-dash-source-row>[role]:not(:first-child){text-align:right;white-space:nowrap}
+#calendarPanel .cal-dash-source-head{color:var(--muted);font-weight:650}
+#calendarPanel .cal-dash-source-row>[role]:last-child{font-weight:780}
+#calendarPanel .cal-dash-pastdue{display:flex;justify-content:space-between;gap:6px;background:#f7dfe1;color:#9e252b;padding:7px 9px;border-radius:6px;font-size:12px}
+#calendarPanel .cal-dash-note{font-size:10px;line-height:1.5;color:var(--muted)}
+#calendarPanel .cal-dashboard-body .cal-cash-details{margin:0;padding:2px 0 6px}
+#calendarPanel .cal-dash-work-heading{margin-top:4px}
+#calendarPanel .cal-dash-earnings .cal-dash-stat{gap:5px;padding:9px 12px}
+#calendarPanel .cal-work-breakdown{border-bottom:0;padding-bottom:0}
+#calendarPanel .cal-work-breakdown .earn-summary{grid-template-columns:minmax(0,1.45fr) repeat(2,minmax(0,1fr))}
+#calendarPanel details.calc-card>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0}
+#calendarPanel details.calc-card>summary::-webkit-details-marker{display:none}
+#calendarPanel details.calc-card[open]>summary{margin-bottom:10px}
+#calendarPanel details.calc-card .cal-calc-toggle::after{content:"Open ▾";font-size:12px;font-weight:650}
+#calendarPanel details.calc-card[open] .cal-calc-toggle::after{content:"Close ▴"}
+#calendarPanel details.calc-card>summary:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:4px}
+html[data-income-theme="dark"] #calendarPanel .cal-month-dashboard{color:#dbe5ef}
+html[data-income-theme="dark"] #calendarPanel .cal-month-dashboard .cal-month-heading{color:#e3c987}
+html[data-income-theme="dark"] #calendarPanel .cal-dash-stat{background:#1c2d40;border-color:#685b42;color:#edf2f7}
+html[data-income-theme="dark"] #calendarPanel .cal-dash-label{color:#c1d0df}
+html[data-income-theme="dark"] #calendarPanel .cal-dash-stat.received strong,html[data-income-theme="dark"] #calendarPanel .cal-dash-stat.received i{color:#71dcb2}
+html[data-income-theme="dark"] #calendarPanel .cal-dash-stat.remaining.has-balance strong,html[data-income-theme="dark"] #calendarPanel .cal-dash-stat.remaining.has-balance i{color:#ff858c}
+html[data-income-theme="dark"] #calendarPanel .cal-dash-pastdue{background:#482b31;color:#ffb6bc}
+@media(max-width:420px){#calendarPanel .cal-month-dashboard{padding:8px}#calendarPanel .cal-dash-stat{padding:9px 7px}#calendarPanel .cal-dash-label{font-size:11px}#calendarPanel .cal-dash-stat strong{font-size:18px}#calendarPanel .cal-dash-sources{font-size:11px;grid-template-columns:minmax(67px,1.1fr) repeat(3,minmax(70px,1fr))}#calendarPanel .cal-dash-source-row>[role]{padding:6px 2px}}
 </style></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><div class="header-actions"><button id="incomeTheme" type="button" aria-pressed="false">☾ Night mode</button><a href="profile.html">My Profile</a></div></header><main id="workspace" hidden>
 <div class="page-title"><div><h1>Income &amp; Productivity</h1><p class="muted">Outpatient + Home Health</p></div></div>
 <nav class="tabs primary-tabs" id="tabs" aria-label="Workspace navigation"><button type="button" data-group="overview">Overview</button><button type="button" data-group="entry">Daily Entry</button><button type="button" data-group="performance">Performance</button><button type="button" data-group="finance">Payments</button><button type="button" data-group="reports">Reports</button><button type="button" data-group="planning">Planning</button><button type="button" data-group="settings">Settings</button></nav>
 <nav id="subtabs" aria-label="Section navigation" hidden></nav>
 <div class="context-bar"><div class="context-date"><span id="scopeText"></span><div class="date-control"><label for="reportDate">Date</label><input id="reportDate" type="date" min="2026-10-26"><button type="button" class="secondary" id="reportToday">Today</button></div></div><div id="periodControls" class="period-controls" aria-label="Report period"><button type="button" data-period="day">Day</button><button type="button" data-period="week">Week</button><button type="button" data-period="month">Month</button><button type="button" data-period="year">Year</button><button type="button" data-period="all">All</button></div><select id="period" hidden aria-hidden="true" tabindex="-1"><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option><option value="year">Year</option><option value="all">All</option></select><button type="button" id="calendarToggle" class="secondary" aria-controls="calendarPanel" aria-expanded="false">Calendar</button></div>
-<div class="workspace-body" id="workspaceBody"><div id="content"></div><aside id="calendarPanel" aria-label="Calendar and calculator" hidden></aside></div><div class="save" id="saveStatus" role="status"></div></main><p id="access" role="status">Checking administrator access…</p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="income-model-v10.js?v=13"></script><script src="income-workspace-v51.js?v=91"></script><script>document.getElementById('reportToday').addEventListener('click',function(){const input=document.getElementById('reportDate');const now=new Date();input.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');input.dispatchEvent(new Event('change',{bubbles:true}));});</script><script>(function(){const b=document.getElementById('incomeTheme'),r=document.documentElement;function sync(){const dark=r.dataset.incomeTheme==='dark';b.textContent=dark?'☀ Light mode':'☾ Night mode';b.setAttribute('aria-pressed',String(dark))}b.addEventListener('click',function(){r.dataset.incomeTheme=r.dataset.incomeTheme==='dark'?'light':'dark';try{localStorage.setItem('income-workspace-theme',r.dataset.incomeTheme)}catch(e){}sync()});sync()})()</script></body></html>
+<div class="workspace-body" id="workspaceBody"><div id="content"></div><aside id="calendarPanel" aria-label="Calendar and calculator" hidden></aside></div><div class="save" id="saveStatus" role="status"></div></main><p id="access" role="status">Checking administrator access…</p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="income-model-v10.js?v=13"></script><script src="income-workspace-v52.js?v=92"></script><script>document.getElementById('reportToday').addEventListener('click',function(){const input=document.getElementById('reportDate');const now=new Date();input.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');input.dispatchEvent(new Event('change',{bubbles:true}));});</script><script>(function(){const b=document.getElementById('incomeTheme'),r=document.documentElement;function sync(){const dark=r.dataset.incomeTheme==='dark';b.textContent=dark?'☀ Light mode':'☾ Night mode';b.setAttribute('aria-pressed',String(dark))}b.addEventListener('click',function(){r.dataset.incomeTheme=r.dataset.incomeTheme==='dark'?'light':'dark';try{localStorage.setItem('income-workspace-theme',r.dataset.incomeTheme)}catch(e){}sync()});sync()})()</script></body></html>
 
