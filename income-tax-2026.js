@@ -22,7 +22,9 @@ function estimate(p={}){
  const federalTax=(federal.total-childCredit)*ownShare, caTax=(Math.max(0,ca.total-caCredit)+Math.max(0,caTaxable-1000000)*.01)*ownShare;
  const medBase=op+spouse+(seBase>=400?seBase:0), addMed=Math.max(0,medBase-b.med)*.009, opAdd=medBase?addMed*op/medBase:0, hhAdd=medBase&&seBase>=400?addMed*seBase/medBase:0;
  const incomeTax=federalTax+caTax, opTax=incomeTax*(1-hhShare)+ss+medicare+sdi+opAdd, hhTax=incomeTax*hhShare+se+hhAdd, tax=opTax+hhTax, opNet=op-opTax-nonTax, hhNet=hh-hhTax-vehicle-other;
- return {opTax,hhTax,tax,opNet,hhNet,net:opNet+hhNet,netRetention:op+hh?(opNet+hhNet)/(op+hh):0,federalTax,caTax,ss,medicare,sdi,se,additionalMedicare:opAdd+hhAdd,nonTax,profit,householdAGI,fedTaxable,caTaxable,federalMarginal:federal.marginal,caMarginal:ca.marginal,childCredit:childCredit*ownShare,caCredit:caCredit*ownShare};
+ const spouseNonTax=joint?positive(p.spouseNonTax):0, spouseTax=joint?(federal.total-childCredit+Math.max(0,ca.total-caCredit)+Math.max(0,caTaxable-1000000)*.01)*(1-ownShare)+Math.min(spouse,184500)*.062+spouse*.0145+spouse*.013+(medBase?addMed*spouse/medBase:0):0;
+ const spouseNet=spouse-spouseTax-spouseNonTax, householdGross=op+hh+spouse, householdTax=tax+spouseTax, householdNet=opNet+hhNet+spouseNet;
+ return {joint,ownGross:op+hh,spouseGross:spouse,spouseTax,spouseNet,spouseNonTax,householdGross,householdTax,householdNet,opTax,hhTax,tax,opNet,hhNet,net:opNet+hhNet,netRetention:op+hh?(opNet+hhNet)/(op+hh):0,federalTax,caTax,ss,medicare,sdi,se,additionalMedicare:opAdd+hhAdd,nonTax,profit,householdAGI,fedTaxable,caTaxable,federalMarginal:federal.marginal,caMarginal:ca.marginal,childCredit:childCredit*ownShare,caCredit:caCredit*ownShare};
 }
 const api={estimate,progressive};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.IncomeTax2026=api;
