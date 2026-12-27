@@ -486,7 +486,7 @@ button.action,button.secondary{padding:6px 10px;font-size:12px}
 @media(max-width:480px){.eff-tile{padding:9px}.volume-columns{gap:3px}.volume-column b,.volume-column small{font-size:9px}}
 
 /* Full-width simulator only; keep other workspace pages unchanged. */
-main:has(:is(#sim,#goalForm)){max-width:none;width:100%;padding-inline:12px}
+
 #workspaceBody:has(#sim){grid-template-columns:minmax(0,1fr)}
 #workspaceBody:has(#sim) #calendarPanel{display:none}
 main:has(:is(#sim,#goalForm)) #calendarToggle{display:none}
@@ -509,13 +509,13 @@ main:has(:is(#sim,#goalForm)) #calendarToggle{display:none}
 #simResult .sim-period-grid .sim-pair{grid-template-columns:1fr;gap:4px}
 #simResult .sim-period-grid .sim-pair strong{font-size:clamp(15px,1.4vw,24px)}
 }
-@media(max-width:650px){main:has(:is(#sim,#goalForm)){padding-inline:6px}#sim{grid-template-columns:1fr}#simResult .eff-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#sim{grid-template-columns:1fr}#simResult .eff-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Simulator desktop: keep controls and key results in one viewport. */
 @media(min-width:1150px){
-main:has(:is(#sim,#goalForm)){padding-block:8px 0}
-main:has(:is(#sim,#goalForm)) .page-title{margin-bottom:4px}
-main:has(:is(#sim,#goalForm)) .tabs{margin-block:4px}
-main:has(:is(#sim,#goalForm)) .context-bar{margin-block:4px;padding:5px}
+
+
+
+
 #content:has(#sim)>.card{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-areas:"heading heading" "intro intro" "controls results" "live results" "note results";gap:4px 12px;padding:8px;margin:0}
 #sim{gap:3px 10px}
 #sim .sim-field{padding:0;gap:0 5px;grid-template-columns:minmax(0,1fr) 76px}
@@ -569,7 +569,7 @@ main:has(:is(#sim,#goalForm)) .context-bar{margin-block:4px;padding:5px}
 #calendarPanel .week-total small{line-height:1.2}
 @media(max-width:650px){#calendarPanel .cal{grid-template-columns:repeat(7,minmax(34px,1fr)) repeat(3,minmax(58px,1.35fr));overflow-x:auto}#calendarPanel .week-total strong{font-size:11px}}
 /* Simulator information hierarchy redesign */
-#content:has(#sim)>.sim-redesign,#content:has(#goalForm)>.card{display:block;padding:14px;max-width:1500px;margin:auto}
+#content:is([data-page="forecast"],[data-page="simulator"],[data-page="goals"])>.card{display:block;min-width:0;width:100%;max-width:none;margin:0} #content:has(#sim)>.sim-redesign{padding:14px}
 #simHero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
 #simHero>div{background:#edf2f6;border-radius:8px;padding:12px 16px;border-left:4px solid #203b56}
 #simHero>div:last-child{border-color:#397f82;background:#edf5f3}
@@ -1318,11 +1318,11 @@ html[data-income-theme="dark"] #content[data-page="entry"] .saved-op-row .saved-
 .forecast-assumptions{padding:12px 0 0}.forecast-assumptions h3{font-size:14px;margin:0 0 8px}.forecast-assumption-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}.forecast-assumption-grid>div{border:1px solid var(--line);padding:9px;border-radius:9px}.forecast-assumption-grid small{display:block;color:var(--muted);font-size:11px}.forecast-assumption-grid strong{display:block;color:var(--navy);font-size:18px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.forecast-caution{border-left:3px solid #c9a34f;padding:7px 9px;margin:8px 0;color:var(--navy);font-size:12px;background:color-mix(in srgb,var(--paper) 88%,#c9a34f 12%)}
 @media(max-width:520px){.forecast-period-card{padding:9px}.forecast-year-card .forecast-period-head{padding:10px}.forecast-breakdown th,.forecast-breakdown td{padding:7px 5px}.forecast-breakdown{font-size:11px}.forecast-breakdown thead th{font-size:9px}.forecast-split>div{padding:7px}}
 /* Keep the simulator and goals planning views on the same frame, even if content heights differ. */
-html:has(:is(#sim,#goalForm)){scrollbar-gutter:stable}
+html:has(#content:is([data-page="forecast"],[data-page="simulator"],[data-page="goals"])){scrollbar-gutter:stable}
 </style></head><body><header><strong>THE YOUNG CLUB / PRIVATE WORKSPACE</strong><div class="header-actions"><button id="incomeTheme" type="button" aria-pressed="false">☾ Night mode</button><a href="profile.html">My Profile</a></div></header><main id="workspace" hidden>
 <div class="page-title"><div><h1>Income &amp; Productivity</h1><p class="muted">Outpatient + Home Health</p></div></div>
 <nav class="tabs primary-tabs" id="tabs" aria-label="Workspace navigation"><button type="button" data-group="overview">Overview</button><button type="button" data-group="entry">Daily Entry</button><button type="button" data-group="performance">Performance</button><button type="button" data-group="finance">Payments</button><button type="button" data-group="reports">Reports</button><button type="button" data-group="planning">Planning</button><button type="button" data-group="settings">Settings</button></nav>
 <nav id="subtabs" aria-label="Section navigation" hidden></nav>
 <div class="context-bar"><div class="context-date"><span id="scopeText"></span><div class="date-control"><label for="reportDate">Date</label><input id="reportDate" type="date" min="2026-10-21"><button type="button" class="secondary" id="reportToday">Today</button></div></div><div id="periodControls" class="period-controls" aria-label="Report period"><button type="button" data-period="day">Day</button><button type="button" data-period="week">Week</button><button type="button" data-period="month">Month</button><button type="button" data-period="year">Year</button><button type="button" data-period="all">All</button></div><select id="period" hidden aria-hidden="true" tabindex="-1"><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option><option value="year">Year</option><option value="all">All</option></select><button type="button" id="calendarToggle" class="secondary" aria-controls="calendarPanel" aria-expanded="false">Calendar</button></div>
-<div class="workspace-body" id="workspaceBody"><div id="content"></div><aside id="calendarPanel" aria-label="Calendar and calculator" hidden></aside></div><div class="save" id="saveStatus" role="status"></div></main><p id="access" role="status">Checking administrator access…</p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="income-model-v11.js?v=14"></script><script src="income-workspace-v64.js?v=105"></script><script>document.getElementById('reportToday').addEventListener('click',function(){const input=document.getElementById('reportDate');const now=new Date();input.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');input.dispatchEvent(new Event('change',{bubbles:true}));});</script><script>(function(){const b=document.getElementById('incomeTheme'),r=document.documentElement;function sync(){const dark=r.dataset.incomeTheme==='dark';b.textContent=dark?'☀ Light mode':'☾ Night mode';b.setAttribute('aria-pressed',String(dark))}b.addEventListener('click',function(){r.dataset.incomeTheme=r.dataset.incomeTheme==='dark'?'light':'dark';try{localStorage.setItem('income-workspace-theme',r.dataset.incomeTheme)}catch(e){}sync()});sync()})()</script></body></html>
+<div class="workspace-body" id="workspaceBody"><div id="content"></div><aside id="calendarPanel" aria-label="Calendar and calculator" hidden></aside></div><div class="save" id="saveStatus" role="status"></div></main><p id="access" role="status">Checking administrator access…</p><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="income-model-v11.js?v=14"></script><script src="income-workspace-v65.js?v=106"></script><script>document.getElementById('reportToday').addEventListener('click',function(){const input=document.getElementById('reportDate');const now=new Date();input.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');input.dispatchEvent(new Event('change',{bubbles:true}));});</script><script>(function(){const b=document.getElementById('incomeTheme'),r=document.documentElement;function sync(){const dark=r.dataset.incomeTheme==='dark';b.textContent=dark?'☀ Light mode':'☾ Night mode';b.setAttribute('aria-pressed',String(dark))}b.addEventListener('click',function(){r.dataset.incomeTheme=r.dataset.incomeTheme==='dark'?'light':'dark';try{localStorage.setItem('income-workspace-theme',r.dataset.incomeTheme)}catch(e){}sync()});sync()})()</script></body></html>
 
