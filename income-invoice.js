@@ -281,7 +281,15 @@ function mount(host,user,today,db){
  .rate{background:var(--tint);border-radius:10px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;align-items:end}
  .rate span{grid-column:1/-1;font-weight:650;font-variant-numeric:tabular-nums}
  .visit{grid-template-columns:24px 1.2fr 160px 1fr 1.4fr 42px;padding:10px 0;border-top:1px solid var(--edge)}
- .visit b{align-self:center;color:var(--sub)}.remove{font-size:18px;padding:4px}
+ .visit{align-items:start;row-gap:8px}
+ .patient-entry{display:grid;gap:4px}
+ .same-patient{justify-self:start;min-height:30px;padding:4px 8px;border:1px solid var(--edge);border-radius:7px;background:var(--tint);color:var(--fg);font-size:12px;line-height:1.35;text-align:left}
+ .same-patient:not(:disabled):hover{border-color:#b38c47}
+ .visit .same-patient:disabled{cursor:default;opacity:.5}
+ @media(min-width:991px){.visit .remove{margin-top:22px}.visit b{margin-top:32px}}
+ @media(max-width:990px){.visit .patient-entry{grid-column:1}.visit b{align-self:center}}
+ @media(max-width:570px){.visit .patient-entry{grid-column:1/-1}.same-patient{min-height:36px}}
+ .visit b{color:var(--sub)}.remove{font-size:18px;padding:4px}
  .muted{color:var(--sub);font-size:13px;margin:7px 0 0}#status{font-weight:600;margin-top:8px}#status.error{color:#b74b36}
  @media(max-width:990px){.rates{grid-template-columns:1fr}.rate{grid-template-columns:1fr 98px 1fr}.rate span{grid-column:auto;align-self:center}.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.visit{grid-template-columns:1fr 1fr}.visit b{grid-column:1}.remove{grid-column:2;grid-row:1;justify-self:end;width:42px}}
  @media(max-width:570px){.cols,.visit{grid-template-columns:1fr}.visit label{grid-column:1/-1}.visit{grid-template-columns:1fr 44px}.rate{grid-template-columns:1fr 82px}.rate span{grid-column:1/-1}section,details,footer,.hero{padding:13px}input,select{font-size:16px}.actions{width:100%}.actions button{flex:1}}
@@ -364,10 +372,11 @@ function mount(host,user,today,db){
   }
  }
  loadDefaults();
- function add(){
+ function add(after=null){
   const div=document.createElement('div');div.className='visit';
-  div.innerHTML='<b></b><label>Patient name<input maxlength="80" required></label><label>Date of service<input type="date" min="1900-01-01" max="9999-12-31" required></label><label>Visit type<select required></select></label><label>Notes (optional)<input maxlength="240"></label><button type="button" class="remove" aria-label="Remove visit">×</button>';
-  rows.append(div);return div;
+  div.innerHTML='<b></b><div class="patient-entry"><label>Patient name<input maxlength="80" required></label><button type="button" class="same-patient" disabled>+ Same patient</button></div><label>Date of service<input type="date" min="1900-01-01" max="9999-12-31" required></label><label>Visit type<select required></select></label><label>Notes (optional)<input maxlength="240"></label><button type="button" class="remove" aria-label="Remove visit">×</button>';
+  if(after)after.after(div);else rows.append(div);
+  return div;
  }
  function read(){
   const data=Object.fromEntries(['name','discipline','date','address','phone','email','agency','street','city','contact'].map(k=>[k,value(k)]));
@@ -388,13 +397,14 @@ function mount(host,user,today,db){
    row.querySelector('b').textContent=i+1;
    const options=types.map(t=>t.label);
    if(select.dataset.options!==JSON.stringify(options)){
-    const old=select.dataset.options?select.value:'0';
+    const old=select.dataset.options?select.value:(select.dataset.initialType??'0');
     select.replaceChildren(...options.map((name,j)=>new Option(name||'Select type',String(j))));
     for(let j=0;j<3;j++)select.options[j].disabled=!options[j];
     select.value=options[old]?old:'';
     if(!options[old]){const prompt=new Option('Select type','');prompt.disabled=true;select.prepend(prompt);select.value='';}
     select.dataset.options=JSON.stringify(options);
    }
+   row.querySelector('.same-patient').disabled=!patient.value.trim();
    patient.setCustomValidity(patient.value.trim()?'':'Enter a patient name.');
    if(patient.value.trim()&&date.value&&select.value!=='')data.visits.push({patient:patient.value.trim(),date:date.value,index:Number(select.value),notes:notes.value.trim()});
   });
@@ -541,6 +551,18 @@ function mount(host,user,today,db){
   if(saving||closed)return;
   const b=e.target.closest('button');if(!b)return;
   if(b.matches('.add')){const row=add();change();row.querySelector('input').focus();return;}
+  if(b.matches('.same-patient')){
+   const source=b.closest('.visit'),name=source.querySelector('input').value;
+   if(!name.trim())return;
+   const row=add(source);
+   row.querySelector('input').value=name;
+   // Carry over the type, leaving the service date and notes empty.
+   const type=row.querySelector('select');
+   type.dataset.initialType=source.querySelector('select').value;
+   change();
+   row.querySelector('input[type=date]').focus();
+   return;
+  }
   if(b.matches('.remove')){
    const row=b.closest('.visit');
    if([...row.querySelectorAll('input')].some(x=>x.value)&&!confirm('Remove this visit?'))return;
