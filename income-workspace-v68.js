@@ -1074,7 +1074,7 @@ function render(){
  invoiceHost.hidden=!invoicing;
  if(invoicing){
   if(!destroyInvoice){
-   if(window.TherapyInvoice)destroyInvoice=window.TherapyInvoice.mount(invoiceHost,user,M.today());
+   if(window.TherapyInvoice)destroyInvoice=window.TherapyInvoice.mount(invoiceHost,user,M.today(),db);
    else invoiceHost.textContent='Invoice tools could not load. Refresh to retry.';
   }
   content.replaceChildren();$('#calendarPanel').replaceChildren();
