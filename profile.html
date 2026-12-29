@@ -10,7 +10,7 @@ body.tyc-shared-home-header>.p-header{font:14px/1.45 Arial,'Noto Sans KR',sans-s
 body.tyc-shared-home-header>.p-header *,body.tyc-shared-home-header>.p-header *::before,body.tyc-shared-home-header>.p-header *::after{box-sizing:border-box}
 body.tyc-shared-home-header>.p-header .p-brand-type small{line-height:1}
 @media(max-width:600px){body.tyc-shared-home-header>.p-header .p-header-inner{align-items:center;justify-content:normal}body.tyc-shared-home-header>.p-header .p-nav>a{min-height:0;max-width:none;white-space:nowrap;letter-spacing:normal;line-height:1.25}}
-</style><link rel="stylesheet" href="profile-editorial-theme.css?v=1"><link rel="stylesheet" href="site-unified-header.css?v=20261213-header-parity"><script src="site-unified-header-clock.js?v=20261216-perf2"></script><link rel="stylesheet" href="site-readable-typography.css?v=trial1">
+</style><link rel="stylesheet" href="profile-editorial-theme.css?v=20261229"><link rel="stylesheet" href="site-unified-header.css?v=20261213-header-parity"><script src="site-unified-header-clock.js?v=20261216-perf2"></script><link rel="stylesheet" href="site-readable-typography.css?v=trial1">
 <link rel="stylesheet" href="member-credential-badges.css?v=credential-c1"><style id="professional-verification-polish">
 #professional-verification{--pv-ink:#203e33;--pv-muted:#62736b;--pv-border:#dce5df;padding:clamp(20px,4vw,36px);box-sizing:border-box}
 #professional-verification[hidden],#professional-verification fieldset[hidden]{display:none!important}
@@ -37,10 +37,20 @@ body.tyc-shared-home-header>.p-header .p-brand-type small{line-height:1}
 </head>
 <body class="tyc-profile-page tyc-approved-home tyc-shared-home-header profile-editorial tyc-unified-header">
 <header class="p-header tyc-site-header"><div class="p-header-inner tyc-header-inner"><a class="p-brand tyc-header-brand" href="index.html" aria-label="The PTA Club by The Young Club — Home"><span class="p-brand-mark"><img src="tyc-sprout-mark.svg" alt="" width="43" height="32"><img class="p-live-wing" src="tyc-gold-wing-star.svg?v=gold32" alt="" aria-hidden="true"></span><span class="p-brand-type"><strong>THE PTA CLUB</strong><small>BY THE YOUNG CLUB</small></span></a><nav class="p-nav tyc-header-nav" aria-label="Main navigation"><a href="index.html">HOME</a><a href="blog.html">PTA BLOG</a><a href="community.html">PTA COMMUNITY</a><a href="movement-professionals.html">MOVEMENT PROFESSIONALS</a><a href="the-club.html">THE CLUB</a><a href="pta-news.html">PTA NEWS</a><a href="jobs.html">JOBS</a><a href="shop.html">SHOP</a></nav><div class="p-account-slot"><span class="p-account blog-account" data-account-header data-next="profile.html"><a class="blog-login-link" data-login-link href="auth.html?next=profile.html"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2c0-4 4-6 9-6s9 2 9 6v2Z"/></svg><span>Log In</span></a><span class="blog-account-signed" data-account-signed hidden><button class="blog-account-trigger" data-account-trigger type="button" aria-haspopup="true" aria-expanded="false" aria-controls="account-menu-profile"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2c0-4 4-6 9-6s9 2 9 6v2Z"/></svg><span>My Account</span><span aria-hidden="true">⌄</span></button><span class="blog-account-menu" id="account-menu-profile" data-account-menu hidden><a href="profile.html" aria-current="page">My Profile</a><button type="button" data-account-logout>Log Out</button></span></span></span></div></div></header>
-<main class="wrap profile-main"><div class="profile-hero"><div class="profile-kicker">THE YOUNG CLUB · MEMBER CENTER</div><h1>My Profile</h1><p class="profile-intro">Manage your account and view your PTA Community membership status.</p></div>
-<section class="profile-card" aria-label="Member profile" aria-live="polite">
+<main class="wrap profile-main"><div class="profile-hero"><div class="profile-kicker">THE YOUNG CLUB · MEMBER CENTER</div><h1>My Profile</h1></div>
+<div class="pf-layout">
+<nav class="pf-links" aria-label="Profile sections">
+<a href="#account-details"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg><span>Account<small>Email & nickname</small></span></a>
+<a href="#membership"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM7 10h4m-4 4h6m2-3 1 1 2-2"/></svg><span>Membership<small>Status & PTA approval</small></span></a>
+<a href="#profile-admin-panel"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Admin tools<small>Manage the site</small></span></a>
+<a href="#professional-verification"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8 11l3 3 5-5"/></svg><span>Verification<small>Professional badges</small></span></a>
+<a href="#security"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span>Security<small>Change password</small></span></a>
+</nav>
+<div class="pf-sections">
+<section aria-label="Member profile" aria-live="polite">
 <p id="profile-message" class="profile-note">Loading account information...</p>
-<div id="profile-content" hidden><h2 class="profile-section-title">Account information </h2>
+<div id="profile-content" hidden>
+<section class="profile-card" id="account-details"><h2 class="profile-section-title">Account Information</h2>
 <div class="profile-field"><span class="profile-label">Email Address</span><strong id="profile-email"></strong></div>
 <div class="profile-field"><span class="profile-label">Display Name</span><strong id="profile-display-name">Not set</strong>
 <form id="display-name-form" class="profile-edit-form">
@@ -61,23 +71,26 @@ body.tyc-shared-home-header>.p-header .p-brand-type small{line-height:1}
 </form>
 <p id="nickname-request-current" class="profile-nickname-request-status" role="status" aria-live="polite" hidden></p>
 </div>
-<h2 class="profile-section-title profile-membership-title">Membership </h2><div class="profile-summary" aria-label="Membership overview">
+</section>
+<section class="profile-card" id="membership"><h2 class="profile-section-title profile-membership-title">Membership </h2><div class="profile-summary" aria-label="Membership overview">
 <div class="profile-summary-item"><span class="profile-label">Member Since</span><strong id="profile-member-since">—</strong></div>
 <div class="profile-summary-item"><span class="profile-label">Account Role</span><strong id="profile-role">Registered Member</strong></div>
 <div class="profile-summary-item"><span class="profile-label">State of Residence</span><strong id="profile-residence-state">Not provided</strong></div><div class="profile-summary-item" id="profile-license-state-row"><span class="profile-label">License State</span><strong id="profile-license-state">Not provided</strong></div><div class="profile-summary-item" id="profile-license-issue-row" hidden><span class="profile-label">Licensed Since</span><strong id="profile-license-issue">Not provided</strong></div><div class="profile-summary-item" id="profile-school-row" hidden><span class="profile-label">School</span><strong id="profile-school">Not provided</strong></div><div class="profile-summary-item" id="profile-graduation-row" hidden><span class="profile-label">Expected Graduation</span><strong id="profile-graduation">Not provided</strong></div>
 </div>
 <div class="profile-field"><span class="profile-label">Account Status</span><strong id="profile-account">Registered Member</strong></div>
 <div class="profile-field"><span class="profile-label">PTA Community Verification</span><strong id="profile-verification">Checking...</strong><p id="profile-explanation" class="profile-detail"></p></div>
-<div id="profile-admin-panel" class="profile-admin-panel" hidden>
-<div class="profile-admin-title">Administrator Access</div>
-<p class="profile-detail">You can manage member approvals, Community content and Shop products.</p>
-<div class="profile-admin-links"><a class="profile-admin-link" href="admin-members.html">Open Member Management</a><a class="profile-admin-link" href="admin-content.html">Content Moderation</a><a class="profile-admin-link" href="admin-apparel.html">Shop Manager</a><a class="profile-admin-link" href="admin-analytics.html">Visitor Analytics</a></div>
-</div>
 <div class="profile-actions"><a id="profile-verify-link" class="profile-action" href="community.html">PTA Verification</a><a class="profile-action profile-action-outline" href="jobs.html">Job Postings</a></div>
+</section>
+<div id="profile-admin-panel" class="profile-admin-panel" hidden>
+<div class="profile-admin-title">Admin Tools</div>
+<p class="profile-detail">Manage members, review posts, update the shop and view traffic.</p>
+<div class="profile-admin-links"><a class="profile-admin-link" href="admin-members.html">Member Management</a><a class="profile-admin-link" href="admin-content.html">Content Moderation</a><a class="profile-admin-link" href="admin-apparel.html">Shop Manager</a><a class="profile-admin-link" href="admin-analytics.html">Visitor Analytics</a></div>
+</div>
+
 </div>
 </section>
 <section class="profile-card" id="professional-verification" hidden><h2 class="profile-section-title">Professional Verification</h2><p class="profile-detail">Apply for a DPT, CPT, CSCS or PILATES badge. Documents and license details are private and reviewed by administrators.</p><div id="professional-status" role="status"></div><form id="professional-form" class="profile-edit-form"><label>Profession<select name="profession"><option>DPT</option><option>CPT</option><option>CSCS</option><option>PILATES</option></select></label><fieldset id="professional-dpt"><label>Legal Name<input name="legal_name" required maxlength="200"></label><label>License Number<input name="license_number" required maxlength="100"></label><label>State<input name="license_state" required maxlength="50"></label><label>Years of Experience<input name="years_experience" type="number" min="0" max="80" required></label></fieldset><fieldset id="professional-cert" hidden disabled><label>Certification Upload (PDF, JPG, PNG; max 10 MB)<input name="certificate" type="file" accept="application/pdf,image/jpeg,image/png" required></label></fieldset><button type="submit">Submit Verification</button></form><p id="professional-message" role="status"></p></section>
-<section class="profile-card profile-password-card" aria-label="Account security">
+<section class="profile-card profile-password-card" id="security" aria-label="Account security">
 <h2 class="profile-section-title">Account Security </h2>
 <p class="profile-detail">Change your password using your current password.</p>
 <form id="password-form" class="profile-edit-form">
@@ -89,6 +102,34 @@ body.tyc-shared-home-header>.p-header .p-brand-type small{line-height:1}
 </form>
 </section>
 <p class="profile-footnote">Your membership status is shown privately. PTA license verification and community approval are managed separately from account registration.</p>
-</main><footer class="footer"><div class="wrap footrow"><span>© THE YOUNG CLUB</span><a href="blog.html">Back to blog</a></div><span class="tyc-visitor-micro" data-tyc-visitor-stats hidden aria-label="Site visitors, today and all time">TODAY <span data-tyc-today>—</span><span class="tyc-visitor-divider">·</span>TOTAL <span data-tyc-total>—</span></span><nav class="tyc-legal-links" aria-label="The Young Club information"><a href="about.html">About</a><a href="about.html#contact">Contact</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a></nav></footer>
+</div></div>
+</main>
+<script>
+(() => {
+ const links = [...document.querySelectorAll('.pf-links a')];
+ const sections = links.map(link => document.querySelector(link.hash));
+ let queued = false;
+ function updateSection(){
+   queued = false;
+   const bottom = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+   let current = -1;
+   sections.forEach((section,i) => {
+     if(section.getClientRects().length && (current < 0 || bottom || section.getBoundingClientRect().top <= 155)) current = i;
+   });
+   links.forEach((link,i) => {
+     if(i === current) link.setAttribute('aria-current','location');
+     else link.removeAttribute('aria-current');
+   });
+ }
+ function schedule(){
+   if(!queued) requestAnimationFrame(updateSection);
+   queued = true;
+ }
+ window.addEventListener('scroll',schedule,{passive:true});
+ window.addEventListener('resize',schedule);
+ new ResizeObserver(schedule).observe(document.querySelector('.pf-sections'));
+ updateSection();
+})();
+</script><footer class="footer"><div class="wrap footrow"><span>© THE YOUNG CLUB</span><a href="blog.html">Back to blog</a></div><span class="tyc-visitor-micro" data-tyc-visitor-stats hidden aria-label="Site visitors, today and all time">TODAY <span data-tyc-today>—</span><span class="tyc-visitor-divider">·</span>TOTAL <span data-tyc-total>—</span></span><nav class="tyc-legal-links" aria-label="The Young Club information"><a href="about.html">About</a><a href="about.html#contact">Contact</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a></nav></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js?v=persistent4"></script><script defer src="page-section-visits.js?v=1"></script><script src="site-visits.js?v=profile-stars1" defer></script><script src="header-account.js?v=20261214-account-read-sync-v3"></script><script src="tyc-nickname-rules.js?v=2"></script><script src="profile.js?v=english-only-20261129"></script>
 <script defer src="shop-launch-gate.js?v=launch2028-1"></script><script>(()=>{const db=window.supabase.createClient(window.TYC_SUPABASE_URL,window.TYC_SUPABASE_PUBLISHABLE_KEY),root=document.getElementById('professional-verification'),f=document.getElementById('professional-form'),msg=document.getElementById('professional-message'),out=document.getElementById('professional-status');let user=null;function toggle(){const d=f.elements.profession.value==='DPT';for(const [id,on] of [['professional-dpt',d],['professional-cert',!d]]){const el=document.getElementById(id);el.hidden=!on;el.disabled=!on;}}f.elements.profession.onchange=toggle;toggle();async function refresh(){const r=await db.from('professional_verifications').select('profession,status,created_at').eq('user_id',user.id).order('created_at',{ascending:false});out.textContent=r.error?'Unable to load applications.':r.data.map(x=>x.profession+': '+x.status).join(' · ')||'No applications yet.';}async function sync(s){user=s?.user&&!s.user.is_anonymous?s.user:null;root.hidden=!user;out.textContent='';f.reset();toggle();if(user)await refresh();}db.auth.getSession().then(r=>sync(r.data.session));db.auth.onAuthStateChange((e,s)=>setTimeout(()=>sync(s),0));f.onsubmit=async e=>{e.preventDefault();if(!user)return;const b=f.querySelector('button');b.disabled=true;msg.textContent='Submitting…';try{const profession=f.elements.profession.value,data={profession};if(profession==='DPT'){for(const k of ['legal_name','license_number','license_state'])data[k]=f.elements[k].value.trim();data.years_experience=Number(f.elements.years_experience.value);}else{const file=f.elements.certificate.files[0],ext={'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png'}[file?.type];if(!ext||file.size>10485760)throw Error('Choose a PDF, JPG or PNG up to 10 MB.');data.certificate_path=user.id+'/'+crypto.randomUUID()+'.'+ext;const up=await db.storage.from('tyc-professional-verification').upload(data.certificate_path,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;}const r=await db.from('professional_verifications').insert(data);if(r.error)throw r.error;msg.textContent='Submitted for administrator review.';f.reset();toggle();await refresh();}catch(err){msg.textContent=err.code==='23505'?'An active application already exists.':'Submission failed. Please check your details and try again.';}finally{b.disabled=false;}};})();</script></body></html>
