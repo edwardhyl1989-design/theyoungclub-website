@@ -11,8 +11,9 @@ const inp=(label,key,value,type='number',extra='')=>'<label>'+esc(label)+'<input
 const sel=(label,key,value,options)=>'<label>'+esc(label)+'<select data-field="'+key+'">'+options.map(v=>'<option '+(v===value?'selected ':'')+'value="'+esc(v)+'">'+esc(v||'Select…')+'</option>').join('')+'</select></label>';
 let db,user,records=[],model,date=M.today(),period='month',page='overview',calMonth=date.slice(0,7),queue=Promise.resolve(),locked=false,nonce=0;
 const pending=new Map(),failed=new Set(),drafts=new Map(),manualBusy=new Set(),hhExpanded=new Set();
-const groups={overview:['overview'],entry:['entry'],performance:['op','hh'],finance:['paychecks','hhpayments','cashflow'],reports:['analytics','expenses'],planning:['forecast','simulator','goals'],settings:['settings']};
-const names={overview:'Overview',entry:'Daily Entry',op:'Outpatient',hh:'Home Health',analytics:'Income report',paychecks:'OP Paychecks',hhpayments:'HH Payments',cashflow:'Cash Flow',forecast:'Forecast',simulator:'Simulator',goals:'Goals',expenses:'Business expenses',settings:'Settings'};
+let destroyInvoice;
+const groups={invoice:['invoice'],overview:['overview'],entry:['entry'],performance:['op','hh'],finance:['paychecks','hhpayments','cashflow'],reports:['analytics','expenses'],planning:['forecast','simulator','goals'],settings:['settings']};
+const names={invoice:'Invoice',overview:'Overview',entry:'Daily Entry',op:'Outpatient',hh:'Home Health',analytics:'Income report',paychecks:'OP Paychecks',hhpayments:'HH Payments',cashflow:'Cash Flow',forecast:'Forecast',simulator:'Simulator',goals:'Goals',expenses:'Business expenses',settings:'Settings'};
 const primary=()=>Object.keys(groups).find(k=>groups[k].includes(page))||'overview';
 let includeExtra=true, trendSelection=null,overviewIncomeMode='earned',forecastIncomeMode='gross';
 let goalScenario=null;
@@ -1067,6 +1068,18 @@ function render(){
  $('#calendarToggle').setAttribute('aria-expanded',calendarOpen);$('#calendarToggle').textContent=calendarOpen?'Hide calendar':'Calendar';
  $('#workspaceBody').classList.toggle('calendar-open',calendarOpen);$('#calendarPanel').hidden=!calendarOpen;
  content.dataset.page=page;
+ const invoicing=page==='invoice',invoiceHost=$('#invoiceHost');
+ $('.context-bar').hidden=invoicing;
+ $('#workspaceBody').hidden=invoicing;
+ invoiceHost.hidden=!invoicing;
+ if(invoicing){
+  if(!destroyInvoice){
+   if(window.TherapyInvoice)destroyInvoice=window.TherapyInvoice.mount(invoiceHost,user,M.today());
+   else invoiceHost.textContent='Invoice tools could not load. Refresh to retry.';
+  }
+  content.replaceChildren();$('#calendarPanel').replaceChildren();
+  return;
+ }
  content.innerHTML=({overview,entry,op:opPage,hh:hhPage,paychecks:paycheckPage,hhpayments:hhPaymentPage,cashflow:cashFlowPage,expenses,forecast,simulator,analytics:analyticsPage,goals:goalPage,settings:settingsPage}[page])();if(calendarOpen)renderCalendar();else $('#calendarPanel').innerHTML='';if(page==='analytics')bindEarnings(content);if(page==='cashflow')bindCashFlow(content);
  if(page==='entry'){bindManual($('#opForm'),'op',records.find(r=>r.kind==='op'&&r.work_date===date),date);const b=records.find(r=>r.kind==='import'&&r.payload.subtype==='bonus'&&r.work_date===date);bindManual($('#hhBonus'),'import',b,date);content.querySelectorAll('.hhForm').forEach(el=>bindHH(el,getRec(el.dataset.id),date));
   content.querySelectorAll('[data-edit-hh-visit]').forEach(b=>b.onclick=()=>{const id=b.dataset.editHhVisit;if(manualBusy.has('hh:'+id)||!getRec(id))return;hhExpanded.add(id);render();content.querySelector('.hhForm[data-id="'+CSS.escape(id)+'"]')?.querySelector('[data-field="type"]')?.focus({preventScroll:true})});
@@ -1086,7 +1099,7 @@ function render(){
   auto($('#defaults'),records.find(r=>r.kind==='settings'&&r.payload.subtype==='defaults')||newRecord('settings',{subtype:'defaults'},'2026-10-26'));$('#rateForm').onsubmit=e=>{e.preventDefault();let p=readForm(e.target),d=p.effective;if(!d)return;delete p.effective;if(records.some(x=>x.kind==='settings'&&x.work_date===d&&x.payload.subtype===p.subtype)){status('Rate already exists for this effective date. Use a new date.');return;}save(newRecord('settings',p,d),{rerender:true});}
  }
 }
-try{db=window.supabase.createClient(window.TYC_SUPABASE_URL,window.TYC_SUPABASE_PUBLISHABLE_KEY);const auth=await db.auth.getUser();if(auth.error||!auth.data.user)throw Error('access');user=auth.data.user;const admin=await db.from('job_admins').select('user_id').eq('user_id',user.id).maybeSingle();if(admin.error||!admin.data)throw Error('access');db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(session?.user&&session.user.id!==user.id)){locked=true;pending.clear();failed.clear();payDraft=null;payEditId=null;payDraftDirty=false;paySaving=false;hhDraft=null;hhEditId=null;hhDirty=false;hhSaving=false;drafts.clear();manualBusy.clear();hhExpanded.clear();records=[];model=null;content.textContent='';$('#calendarPanel').textContent='';workspace.hidden=true;access.hidden=false;access.textContent='Administrator access required.';}});
+try{db=window.supabase.createClient(window.TYC_SUPABASE_URL,window.TYC_SUPABASE_PUBLISHABLE_KEY);const auth=await db.auth.getUser();if(auth.error||!auth.data.user)throw Error('access');user=auth.data.user;const admin=await db.from('job_admins').select('user_id').eq('user_id',user.id).maybeSingle();if(admin.error||!admin.data)throw Error('access');db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(session?.user&&session.user.id!==user.id)){locked=true;destroyInvoice?.();pending.clear();failed.clear();payDraft=null;payEditId=null;payDraftDirty=false;paySaving=false;hhDraft=null;hhEditId=null;hhDirty=false;hhSaving=false;drafts.clear();manualBusy.clear();hhExpanded.clear();records=[];model=null;content.textContent='';$('#calendarPanel').textContent='';workspace.hidden=true;access.hidden=false;access.textContent='Administrator access required.';}});
  for(let from=0;;from+=500){const {data,error}=await db.from('tyc_income_records').select('id,user_id,work_date,kind,payload').eq('user_id',user.id).order('work_date').order('id').range(from,from+499);if(error)throw error;records.push(...data);if(data.length<500)break;}
  $('#reportDate').onchange=e=>{if(e.target.value&&e.target.validity.valid){date=e.target.value;trendSelection=null;calMonth=date.slice(0,7);render()}};$('#period').onchange=e=>{period=e.target.value;trendSelection=null;render()};$('#tabs').onclick=e=>{const k=e.target.closest('[data-group]')?.dataset.group;if(k){openPage(remembered[k]||groups[k][0])}};$('#periodControls').onclick=e=>{const p=e.target.closest('[data-period]')?.dataset.period;if(p){period=p;trendSelection=null;render()}};$('#calendarToggle').onclick=()=>{hideHolidayTooltip();hideHolidayCelebration();calendarOpen=!calendarOpen;$('#workspaceBody').classList.toggle('calendar-open',calendarOpen);$('#calendarPanel').hidden=!calendarOpen;$('#calendarToggle').setAttribute('aria-expanded',calendarOpen);$('#calendarToggle').textContent=calendarOpen?'Hide calendar':'Calendar';if(calendarOpen)renderCalendar();else $('#calendarPanel').innerHTML='';persistView()};const restoredScroll=restoreView();rebuild();access.hidden=true;workspace.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{window.scrollTo(0,restoredScroll);viewReady=true;persistView();}));
 }catch(e){access.textContent=e.message==='access'?'Administrator access required.':'Unable to load private records. Please reload and try again.';console.error('Private workspace load failed',e.code||e.message);}
