@@ -370,3 +370,37 @@ html body.club-editorial-theme:not(:has(>header.shop-header))>header.club-top .c
   animation:none!important;
  }
 }
+
+/* Signed-in account control. Keep the compact header's icon-only sizing. */
+html:root body.tyc-unified-header > header.p-header .p-account-slot .p-account button[data-account-trigger] {
+  background: linear-gradient(140deg,#254663,#14243d) !important;
+  color: #fffaf0 !important;
+  border: 1px solid #d8bc80 !important;
+  box-shadow: inset 0 1px #ffffff18, 0 3px 10px #10243c24;
+  font-weight: 600;
+  transition: box-shadow .18s, border-color .18s;
+}
+html:root body.tyc-unified-header > header.p-header .p-account-slot .p-account button[data-account-trigger] > :is(svg,span[aria-hidden="true"]:not(.tyc-admin-alert-indicator)) {
+  color: #f2d398 !important;
+}
+.tyc-unified-header .p-account button[data-account-trigger] > span[aria-hidden="true"]:not(.tyc-admin-alert-indicator) {
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  font-size: 0 !important;
+  border: solid currentColor;
+  border-width: 0 1.6px 1.6px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.tyc-unified-header .p-account button[data-account-trigger][aria-expanded="true"] > span[aria-hidden="true"]:not(.tyc-admin-alert-indicator) {
+  transform: translateY(2px) rotate(225deg);
+}
+html:root body.tyc-unified-header > header.p-header .p-account-slot .p-account button[data-account-trigger]:is(:hover,[aria-expanded="true"]) {
+  border-color: #ffe4ab !important;
+  box-shadow: inset 0 0 0 1px #f2d39855, 0 4px 12px #10243c38;
+}
+.tyc-unified-header .p-account button[data-account-trigger]:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #14243d !important;
+}
