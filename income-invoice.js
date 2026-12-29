@@ -159,6 +159,104 @@ function pdf(d){
  return new Blob(parts,{type:'application/pdf'});
 }
 
+// Archive only completed invoices. Use a separate key for each authenticated administrator.
+function invoiceArchive(db,userId){
+ const table='tyc_invoice_history',utf8=new TextEncoder();
+ const unpack=s=>Uint8Array.from(atob(s),ch=>ch.charCodeAt(0));
+ function pack(bytes){
+  let raw='';
+  for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  return btoa(raw);
+ }
+ let pendingKey;
+ async function fetchKey(){
+  const {data,error}=await db.rpc('tyc_my_invoice_key');
+  if(error||!data)throw Error('Key unavailable');
+  return crypto.subtle.importKey('raw',unpack(data),'AES-GCM',false,['encrypt','decrypt']);
+ }
+ function key(){
+  return pendingKey??=fetchKey().catch(e=>{pendingKey=null;throw e});
+ }
+ const params=(id,iv)=>({name:'AES-GCM',iv,additionalData:utf8.encode('invoice:v1:'+userId+':'+id)});
+ async function decrypt(record){
+  const [version,nonce,body]=record.ciphertext.split('.');
+  if(version!=='v1')throw Error('Unsupported invoice');
+  const plain=await crypto.subtle.decrypt(params(record.id,unpack(nonce)),await key(),unpack(body));
+  return JSON.parse(new TextDecoder().decode(plain));
+ }
+ async function save(id,invoice,previous_id){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const bytes=await crypto.subtle.encrypt(params(id,iv),await key(),utf8.encode(JSON.stringify(invoice)));
+  const ciphertext=['v1',pack(iv),pack(new Uint8Array(bytes))].join('.');
+  const {data,error}=await db.from(table).insert({id,ciphertext,previous_id}).select('id').single();
+  if(!error&&data?.id===id)return;
+  // A previous request may have committed before the network dropped.
+  if(error?.code==='23505'){
+   const result=await db.from(table).select('id,ciphertext').eq('id',id).single();
+   if(result.data&&JSON.stringify(await decrypt(result.data))===JSON.stringify(invoice))return;
+   throw Error("Revision conflict");
+  }
+  throw Error('Save not confirmed');
+ }
+ async function list(start){
+  const {data,error}=await db.from('tyc_latest_invoices').select('id,ciphertext,previous_id').eq('user_id',userId)
+   .order('created_at',{ascending:false}).order('id',{ascending:false}).range(start,start+20);
+  if(error||!data)throw Error('History unavailable');
+  const records=await Promise.all(data.slice(0,20).map(async r=>{
+   try{return {id:r.id,previous:r.previous_id,invoice:await decrypt(r)}}catch{return {id:r.id,invoice:null}}
+  }));
+  return {records,more:data.length>20};
+ }
+ async function previous(id){
+  const {data,error}=await db.from(table).select('id,ciphertext,previous_id').eq('id',id).single();
+  if(error||!data)throw Error('Revision unavailable');
+  return {id:data.id,previous:data.previous_id,invoice:await decrypt(data)};
+ }
+ return {save,list,previous};
+}
+
+// Read only the uncompressed worksheet produced by this page's Excel exporter.
+async function readInvoiceExport(file){
+ if(file.size>8000000)throw Error('Too large');
+ const raw=await file.arrayBuffer(),view=new DataView(raw),decoder=new TextDecoder();
+ let xml='';
+ for(let p=0;p+30<=raw.byteLength&&view.getUint32(p,true)===0x04034b50;){
+  const len=view.getUint32(p+18,true),nameLen=view.getUint16(p+26,true);
+  const start=p+30+nameLen+view.getUint16(p+28,true);
+  if(start+len>raw.byteLength||view.getUint16(p+6,true)!==0||view.getUint16(p+8,true)!==0)throw Error('Invalid archive');
+  if(decoder.decode(raw.slice(p+30,p+30+nameLen))==='xl/worksheets/sheet1.xml'){
+   xml=decoder.decode(raw.slice(start,start+len));break;
+  }
+  p=start+len;
+ }
+ if(!xml||/<!DOCTYPE|<!ENTITY/i.test(xml))throw Error('Invalid sheet');
+ const doc=new DOMParser().parseFromString(xml,'application/xml');
+ if(doc.querySelector('parsererror'))throw Error('Invalid XML');
+ const values=new Map();
+ for(const cell of doc.querySelectorAll('c')){
+  values.set(cell.getAttribute('r'),(cell.querySelector('t,v')?.textContent||'').replace(/_x005F_x([0-9a-f]{4})_/gi,'_x$1_'));
+ }
+ return parseInvoiceCells(k=>values.get(k)||'');
+}
+function parseInvoiceCells(get){
+ const val=k=>get(k).replace(/^[^:]*:\s*/,'').trim();
+ const date=val('C3').match(/^(\d\d)\/(\d\d)\/(\d{4})$/);
+ if(get('A1')!=='THERAPY INVOICE'||!date||get('A17')!=='Patient Name:')throw Error('Not an invoice');
+ const d={name:val('A3'),discipline:val('A4'),address:val('A5'),phone:val('A6'),email:val('A7'),
+  agency:get('C5'),street:get('C6'),city:get('C7'),contact:get('C8'),date:date[3]+'-'+date[1]+'-'+date[2],visits:[]};
+ const types=[11,12,13].map(n=>({label:get('A'+n),rate:Math.round(Number(get('C'+n))*100)}));
+ const count=Number(get('B14'));
+ if(!Number.isInteger(count)||count<1||count>3000)throw Error('Invalid count');
+ for(let i=18;i<18+count;i++){
+  const serial=Number(get('B'+i)),index=types.findIndex(t=>t.label===get('C'+i));
+  if(!get('A'+i)||index<0||!Number.isInteger(serial)||serial<1||serial>2958465)throw Error('Invalid visit');
+  d.visits.push({patient:get('A'+i),date:new Date((serial-25569)*86400000).toISOString().slice(0,10),index,notes:get('D'+i)});
+ }
+ d.types=summary(types,d.visits);d.total=d.types.reduce((n,t)=>n+t.due,0);
+ if(d.total!==Math.round(Number(get('D14'))*100))throw Error('Totals do not match');
+ return d;
+}
+
 function mount(host,user,today,db){
  const root=host.attachShadow({mode:'open'});
  const $=sel=>root.querySelector(sel);
@@ -187,6 +285,28 @@ function mount(host,user,today,db){
  .muted{color:var(--sub);font-size:13px;margin:7px 0 0}#status{font-weight:600;margin-top:8px}#status.error{color:#b74b36}
  @media(max-width:990px){.rates{grid-template-columns:1fr}.rate{grid-template-columns:1fr 98px 1fr}.rate span{grid-column:auto;align-self:center}.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.visit{grid-template-columns:1fr 1fr}.visit b{grid-column:1}.remove{grid-column:2;grid-row:1;justify-self:end;width:42px}}
  @media(max-width:570px){.cols,.visit{grid-template-columns:1fr}.visit label{grid-column:1/-1}.visit{grid-template-columns:1fr 44px}.rate{grid-template-columns:1fr 82px}.rate span{grid-column:1/-1}section,details,footer,.hero{padding:13px}input,select{font-size:16px}.actions{width:100%}.actions button{flex:1}}
+ #archive article{border-top:1px solid var(--edge);padding:10px 0}
+ .record{display:flex;align-items:center;gap:8px}
+ .record button{padding:8px 12px}
+ .record .summary{display:flex;align-items:center;flex:1;gap:14px;text-align:left;border:0;padding:9px 4px;flex-wrap:wrap}
+ .summary::before{content:'›';font:22px/1 Arial;color:#b38c47}
+ .summary[aria-expanded=true]::before{transform:rotate(90deg)}
+ .summary span{font-size:13px;color:var(--sub)}
+ .summary strong{margin-left:auto;font-size:16px;padding-right:10px}
+ .record .summary:hover,.snapshot{background:var(--tint)}
+ .snapshot{border-radius:10px;padding:14px;overflow-wrap:anywhere}
+ .snapshot p{margin:3px 0}.snapshot .scroll{overflow:auto}
+ .snapshot table{width:100%;border-collapse:collapse;margin-top:12px;background:var(--bg);font-size:13px;text-align:left}
+ .snapshot th,.snapshot td{padding:9px;border-bottom:1px solid var(--edge);min-width:95px}
+ .snapshot td:last-child{min-width:120px;white-space:pre-wrap}
+ .snapshot th{background:#193752;color:white}
+ #historyState{margin-bottom:12px}
+ button:disabled{opacity:.6;cursor:wait}
+ @media(max-width:690px){
+  .record{gap:4px}.record button{font-size:12px;padding:6px}
+  .record .summary{gap:5px;font-size:13px}.summary span{font-size:11px}
+  .summary strong{font-size:13px;padding:0}.snapshot{padding:9px}
+ }
  </style>
  <form autocomplete="off">
  <div class="hero"><div><small>HOME HEALTH</small><h2>Therapy Invoice</h2></div>
@@ -204,9 +324,15 @@ function mount(host,user,today,db){
  <section><div class="bar"><h3>Visit list</h3><button type="button" class="add">+ Add visit</button></div>
  <p class="muted">One row per visit. Only rows with a patient name and service date count toward payment.</p>
  <div id="rows"></div><button type="button" class="add">+ Add visit</button></section>
- <footer><div class="bar"><button type="button" id="clear">Clear invoice</button><div class="actions"><button type="button" class="primary" data-format="xlsx">Download Excel</button><button type="button" class="gold" data-format="pdf">Download PDF</button></div></div>
- <p class="muted">This draft stays in this tab only. Refreshing or leaving the site clears it. Protect downloaded files containing patient information.</p><p id="status" role="status"></p></footer>
- </form>`;
+ <footer><div class="bar"><button type="button" id="clear">Clear invoice</button><div class="actions"><button type="button" id="saveEdit" hidden>Save changes</button><button type="button" class="primary" data-format="xlsx">Save &amp; download Excel</button><button type="button" class="gold" data-format="pdf">Save &amp; download PDF</button></div></div>
+ <p class="muted">Downloading saves an encrypted copy to your account and starts a new invoice. Unsaved drafts clear on refresh. Use only with your agency’s approval for patient information.</p><p id="status" role="status"></p></footer>
+ </form>
+ <section id="archive">
+  <div class="bar"><h3>Invoice history</h3><div class="actions"><input id="oldFile" type="file" hidden accept=".xlsx"><button type="button" id="importFile">Import Excel</button><button type="button" id="reloadHistory">Refresh</button></div></div>
+  <p class="muted" id="historyState" role="status"></p>
+  <div id="records"></div>
+  <button type="button" id="moreHistory" hidden>Show more</button>
+ </section>`;
  const form=$('form'),rows=$('#rows'),status=$('#status'),el=k=>form.elements.namedItem(k);
  const value=k=>el(k).value.trim();
  let dirty=false;
@@ -214,6 +340,7 @@ function mount(host,user,today,db){
  const fields=['name','discipline','address','phone','email'];
  const downloads=root.querySelectorAll('[data-format]');
  for(const b of downloads)b.disabled=true;
+ $('#archive').inert=true;
  status.textContent='Loading therapist details…';
  async function loadDefaults(){
   try{
@@ -233,6 +360,7 @@ function mount(host,user,today,db){
    status.textContent='Therapist details unavailable. Enter your contact information before downloading.';
   }finally{
    for(const b of downloads)b.disabled=false;
+   if(!closed)$('#archive').inert=false;
   }
  }
  loadDefaults();
@@ -276,12 +404,141 @@ function mount(host,user,today,db){
   $('#count').textContent=data.visits.length;$('#total').textContent=usd(data.total);
   return data;
  }
+ const history=invoiceArchive(db,user.id);
+ const records=$('#records'),historyState=$('#historyState'),more=$('#moreHistory');
+ const saveEdit=$('#saveEdit'),clear=$('#clear'),title=$('h2');
+ let importing=false;
+ let editing=null,retry=null,saving=false,closed=false,sequence=0;
+ function node(tag,txt,cls){
+  const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;
+ }
+ function action(label,run,cls){
+  const b=node('button',label,cls);b.type='button';b.onclick=run;return b;
+ }
+ function download(data,id,ext,blob){
+  const url=URL.createObjectURL(blob||(ext==='pdf'?pdf(data):excel(data)));
+  const link=node('a');link.href=url;
+  link.download='Therapy_Invoice_'+data.date+'_'+id.slice(0,8)+'.'+ext;
+  root.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  return link.download;
+ }
+ function resetInvoice(){
+  form.reset();rows.replaceChildren();add();editing=null;importing=false;retry=null;dirty=false;
+  saveEdit.hidden=true;clear.textContent='Clear invoice';title.textContent='Therapy Invoice';
+  el('date').value=new Date().toLocaleDateString('sv-SE');
+  status.textContent='';read();
+ }
+ function edit(record){
+  if(saving||closed)return;
+  if((dirty||editing||importing)&&!confirm('Replace the current draft with this invoice? Saved history will stay unchanged.'))return;
+  resetInvoice();editing=record.id;importing=!editing;
+  const data=record.invoice;
+  for(const k of [...fields,'date','agency','street','city','contact'])el(k).value=data[k];
+  data.types.forEach((t,i)=>{el('type'+i).value=t.label;el('rate'+i).value=t.label?String(t.rate/100):''});
+  rows.replaceChildren();
+  for(const v of data.visits){
+   const row=add(),[patient,date,notes]=row.querySelectorAll('input');
+   patient.value=v.patient;date.value=v.date;notes.value=v.notes;
+  }
+  read();
+  data.visits.forEach((v,i)=>{rows.children[i].querySelector('select').value=String(v.index)});
+  read();saveEdit.hidden=false;clear.textContent='Cancel edit';title.textContent='Edit invoice · '+dateUS(data.date);
+  status.textContent='Save changes or download to update this invoice. Earlier versions stay in history.';
+  saveEdit.textContent=importing?'Save to history':'Save changes';
+  if(importing){
+   title.textContent='Imported invoice · '+dateUS(data.date);
+   status.textContent='Review the imported details before saving this as a new invoice.';
+   dirty=true;
+  }
+  form.scrollIntoView({block:'start'});
+ }
+ function detailsOf(data){
+  const box=node('div',undefined,'snapshot');
+  box.append(node('p',data.name+' · '+data.discipline+' · '+data.email+' · '+data.phone),
+   node('p',data.address),node('p','Bill to: '+[data.agency,data.street,data.city,data.contact].filter(Boolean).join(' · ')),
+   node('p',data.types.filter(t=>t.label).map(t=>t.label+' — '+t.count+' × '+usd(t.rate)+' = '+usd(t.due)).join('   |   ')));
+  const scroller=node('div',undefined,'scroll'),table=node('table'),header=node('tr');
+  for(const h of ['Patient','Service date','Visit type','Rate','Notes'])header.append(node('th',h));
+  table.append(header);
+  for(const v of data.visits){
+   const tr=node('tr'),t=data.types[v.index];
+   for(const value of [v.patient,dateUS(v.date),t.label,usd(t.rate),v.notes])tr.append(node('td',value));
+   table.append(tr);
+  }
+  scroller.append(table);box.append(scroller);return box;
+ }
+ function historyRow(record,old=false){
+  const {id,invoice:data,previous}=record;
+  const item=node('article');
+  if(!data){item.textContent='Could not open this invoice. Refresh to retry.';return item}
+  const line=node('div',undefined,'record'),body=node('div');
+  body.hidden=true;body.id='invoice-'+id;
+  const show=action('',()=>{
+   body.hidden=!body.hidden;show.setAttribute('aria-expanded',String(!body.hidden));
+   if(body.hidden){body.replaceChildren();return}
+   body.append(detailsOf(data));
+   if(previous){
+    const back=action('Show previous version',async()=>{
+     back.disabled=true;
+     try{
+      const older=await history.previous(previous);
+      if(!closed&&back.isConnected)back.replaceWith(historyRow(older,true));
+     }catch{back.disabled=false;back.textContent='Retry previous version'}
+    });
+    body.append(back);
+   }
+  },'summary');
+  show.setAttribute('aria-expanded','false');show.setAttribute('aria-controls',body.id);
+  show.append(node('b',dateUS(data.date)),node('span',(old?'Previous version':previous?'Invoice · Revised':'Invoice')+' · '+data.visits.length+(data.visits.length===1?' visit':' visits')),node('strong',usd(data.total)));
+  line.append(show);
+  if(!old)line.append(action('Edit',()=>edit(record)));
+  for(const ext of ['xlsx','pdf']){
+   const label=ext==='pdf'?'PDF':'Excel';
+   const b=action(label,()=>{
+    try{download(data,id,ext)}catch{historyState.textContent='Download failed. Retry or choose the other format.'}
+   },ext==='pdf'?'gold':'primary');
+   b.setAttribute('aria-label','Download '+label+' · '+dateUS(data.date));line.append(b);
+  }
+  item.append(line,body);return item;
+ }
+ async function refresh(append=false){
+  const request=++sequence;
+  historyState.textContent='Loading history…';more.disabled=true;
+  try{
+   const result=await history.list(append?records.children.length:0);
+   if(closed||sequence!==request)return;
+   if(!append)records.replaceChildren();
+   for(const record of result.records){
+    if(!records.querySelector('#invoice-'+record.id))records.append(historyRow(record));
+   }
+   more.hidden=!result.more;
+   historyState.textContent=records.children.length?'Select a date to view visits and earlier versions.':'No saved invoices yet.';
+  }catch{
+   if(!closed&&sequence===request)historyState.textContent='History could not load. Refresh to retry.';
+  }finally{if(request===sequence)more.disabled=false}
+ }
+ $('#importFile').onclick=()=>$('#oldFile').click();
+ $('#oldFile').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  e.target.value='';
+  try{
+   const invoice=await readInvoiceExport(file);
+   if(!closed&&!saving)edit({id:null,invoice});
+  }catch{
+   historyState.textContent='Choose an original Excel download from this page, before opening and resaving it in Excel.';
+  }
+ };
+ $('#reloadHistory').onclick=()=>refresh();more.onclick=()=>refresh(true);
+ refresh();
+
  function change(){dirty=true;status.textContent='';read();}
  form.addEventListener('input',change);
  form.addEventListener('change',change);
  form.addEventListener('submit',e=>e.preventDefault());
  form.addEventListener('invalid',e=>{const box=e.target.closest('details');if(box)box.open=true;},true);
- form.addEventListener('click',e=>{
+ form.addEventListener('click',async e=>{
+  if(saving||closed)return;
   const b=e.target.closest('button');if(!b)return;
   if(b.matches('.add')){const row=add();change();row.querySelector('input').focus();return;}
   if(b.matches('.remove')){
@@ -290,26 +547,39 @@ function mount(host,user,today,db){
    row.remove();if(!rows.children.length)add();change();return;
   }
   if(b.id==='clear'){
-   if(!confirm('Clear all visits and reset the invoice?'))return;
-   form.reset();rows.replaceChildren();add();status.textContent='';dirty=false;read();return;
+   if(dirty&&!confirm('Discard the current draft? Saved invoices will stay in history.'))return;
+   resetInvoice();return;
   }
-  const ext=b.dataset.format;if(!ext)return;
+  const ext=b.dataset.format;if(!ext&&b!==saveEdit)return;
   const data=read();if(!form.reportValidity()||!data.visits.length)return;
+  saving=true;form.inert=true;status.className='';status.textContent='Saving invoice…';
+  let saved=false;
   try{
-   const blob=ext==='pdf'?pdf(data):excel(data);
-   const url=URL.createObjectURL(blob),link=document.createElement('a');
-   link.href=url;link.download='Therapy_Invoice_'+data.date+'.'+ext;root.append(link);link.click();link.remove();
-   setTimeout(()=>URL.revokeObjectURL(url),60000);
-   status.className='';status.textContent=link.download+' · '+data.visits.length+' visits · '+usd(data.total);
-   dirty=false;
-  }catch{
-   status.className='error';status.textContent='Export failed. Keep this tab open and try the other format.';
+   const snapshot=JSON.stringify(data);
+   if(!retry||retry.snapshot!==snapshot)retry={snapshot,id:crypto.randomUUID()};
+   const id=retry.id;
+   const blob=ext?(ext==='pdf'?pdf(data):excel(data)):null;
+   await history.save(id,data,editing);
+   if(closed)return;
+   saved=true;
+   resetInvoice();
+   const link=ext?download(data,id,ext,blob):'Changes saved';
+   status.textContent=link+' · '+data.visits.length+' visits · '+usd(data.total)+' · Saved in history.';
+  }catch(error){
+   if(closed)return;
+   status.className='error';
+   status.textContent=saved?'Saved in history. Download the file again below.':
+    error.message==='Revision conflict'?'This invoice has a newer version. Your draft is still here. Check the latest version below.':
+    'Could not confirm the save. Your draft is still here. Check history or retry.';
+  }finally{
+   form.inert=false;saving=false;
+   if(!closed)refresh();
   }
  });
- const warn=e=>{if(dirty){e.preventDefault();e.returnValue=''}};
+ const warn=e=>{if(dirty||saving){e.preventDefault();e.returnValue=''}};
  window.addEventListener('beforeunload',warn);
  add();read();
- return ()=>{window.removeEventListener('beforeunload',warn);root.replaceChildren();};
+ return ()=>{closed=true;window.removeEventListener('beforeunload',warn);root.replaceChildren();};
 }
 
 // Sanitized DNPT workbook layout; no personal data or document properties.
