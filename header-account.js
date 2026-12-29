@@ -741,7 +741,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){readCache
 })();
 
 /* Member messaging is loaded independently from administrator support. */
-(()=>{if(!window.supabase?.createClient||document.querySelector('script[data-tyc-dm]'))return;const s=document.createElement('script');s.src='member-dm.js?v=block-red-20261209';s.dataset.tycDm='';document.body.append(s);})();
+(()=>{if(!window.supabase?.createClient||document.querySelector('script[data-tyc-dm]'))return;const s=document.createElement('script');s.src='member-dm.js?v=white-inbox-20261229';s.dataset.tycDm='';document.body.append(s);})();
 
 
 /* Non-identifying account activity heartbeat for full-admin user directory.

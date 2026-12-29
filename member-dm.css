@@ -263,7 +263,7 @@ body #clubFriends .club-friend-row{border-color:#e3e0d9}
 
 /* Floating inbox and conversation only. THE CLUB keeps its embedded layout. */
 body>.tyc-dm:not(.club-dm-embedded)>.tyc-dm-panel {
- --chat-paper:#fff;--chat-ink:#14243d;--chat-muted:#576b80;--chat-line:#dfe6ee;--chat-bg:#f3f6fa;
+ --chat-paper:#fff;--chat-ink:#14243d;--chat-muted:#576b80;--chat-line:#dfe6ee;--chat-bg:#fff;background:#fff;
  box-sizing:border-box;width:min(382px,calc(100vw - 28px));color:var(--chat-ink);
  border:1px solid #ced8e4;border-radius:18px;box-shadow:0 16px 48px #10243c2e,0 3px 9px #10243c12;
  max-height:calc(100dvh - 165px);overflow:auto;overscroll-behavior:contain
@@ -272,10 +272,15 @@ body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-head {padding:14px 16px}
 body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-head strong {min-width:0;overflow-wrap:anywhere}
 body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-head button {flex:none}
 body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-rules {
- background:#faf6ed;color:#654f28;border-color:#eadfc6;font-size:11px;line-height:1.5;padding:9px 15px
+ position:relative;background:#fff;color:#55677e;border-bottom:1px solid #e9edf3;
+ font:400 11px/1.55 system-ui,sans-serif;padding:12px 16px 12px 41px
+}
+body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-rules::before {
+ content:"";position:absolute;left:16px;top:13px;width:16px;height:18px;
+ background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23987535' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6'/%3E%3C/svg%3E")
 }
 body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-content {
- height:clamp(145px,37dvh,350px);padding:13px;gap:10px;overscroll-behavior:contain
+ background:#fff;height:clamp(145px,37dvh,350px);padding:14px;gap:10px;overscroll-behavior:contain
 }
 body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-content>p:only-child {
  margin:auto;text-align:center;max-width:240px;color:#53667e;line-height:1.6;font-size:14px
@@ -285,15 +290,36 @@ body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-content>p:only-child::before {
  background:#192f4b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2d398' stroke-width='1.6'%3E%3Crect x='2' y='4.5' width='20' height='15' rx='3'/%3E%3Cpath d='M3 6 12 13 21 6'/%3E%3C/svg%3E") center/24px no-repeat
 }
 body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-thread {
- border-radius:12px;box-sizing:border-box;padding:13px;gap:7px;box-shadow:0 2px 4px #14243d06
+ position:relative;box-sizing:border-box;background:#fff;color:#152d47;
+ border:0;border-radius:10px;padding:13px 10px 13px 59px;gap:5px;box-shadow:none;
+ font-family:system-ui,sans-serif
+}
+body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-content:has(>.tyc-dm-thread) {
+ padding:5px 8px;gap:1px
+}
+body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-thread:not(:last-child)::after {
+ content:"";position:absolute;bottom:-1px;left:59px;right:12px;height:1px;background:#edf0f4
+}
+body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-initial {
+ position:absolute;left:10px;top:50%;transform:translateY(-50%);
+ display:grid;place-items:center;width:38px;height:38px;border-radius:50%;
+ background:#eef3f8;color:#23415e;font:600 17px/1 Georgia,serif
+}
+body>.tyc-dm:not(.club-dm-embedded) .is-unread .tyc-dm-initial {
+ background:#193551;color:#f3d496
+}
+body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-thread-top,
+body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-thread-bottom {
+ width:100%
+
 }
 body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-thread strong {font-size:14px;min-width:0;overflow-wrap:anywhere}
 body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-thread-time {font-size:11px}
 body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-thread-preview {font-size:13px}
 body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-thread.is-unread {
- background:#fffaf0;border-color:#dfc898;box-shadow:inset 4px 0 #bd9043
+ background:#fff;box-shadow:inset 3px 0 #c8a564
 }
-body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-thread:hover {border-color:#a5874b;background:#faf6ed}
+body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-thread:hover {background:#f4f7fb}
 body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-thread-unread {background:#1b3655;color:#fff;font:700 12px/1.4 Arial;padding:2px 7px}
 body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-bubble {
  background:white;color:#172d48;border-color:#dce4ec;font-size:14px;line-height:1.5;box-sizing:border-box
@@ -301,7 +327,7 @@ body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-bubble {
 body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-bubble.mine {background:#1a3553;border-color:#1a3553;color:white}
 body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-bubble small {font-size:11px;color:#5d7085;opacity:1}
 body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-bubble.mine small {color:#d2e1ef}
-body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-form textarea {background:#f5f7fa;border-color:#d6dfea;padding:10px;box-sizing:border-box}
+body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-form textarea {background:#fff;border-color:#d6dfea;padding:10px;box-sizing:border-box}
 body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-form button[type=submit] {background:#193553;color:#fff;border-color:#193553}
 body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-form button[type=submit]:hover:not(:disabled) {background:#2b5074}
 body>.tyc-dm:not(.club-dm-embedded) .tyc-dm-form button:disabled {opacity:.55}
