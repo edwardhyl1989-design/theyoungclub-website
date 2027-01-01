@@ -1,258 +1,135 @@
 <!doctype html>
 <html lang="ko">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>선물 대소동 · The Young Club</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>순서 룰렛 · The Young Club</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 25% 50%,#3d295d,transparent 57%),#18142e;color:#fff5df;font:16px/1.5 system-ui,sans-serif;word-break:keep-all}
-header,main{width:min(100% - 32px,990px);margin:auto}
-header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-header{padding:20px 0;border-bottom:1px solid #ffffff21}
-header b,small{font-weight:850;font-size:12px;letter-spacing:2px;color:#ffd579}
-button,input,select{font:inherit;color:inherit;border-radius:12px;border:1px solid #ffffff30;background:#ffffff0a;padding:10px;min-width:0}
-button{cursor:pointer;font-weight:750;touch-action:manipulation}
-button:hover:enabled{background:#ffffff20}
-button:active:enabled{transform:translateY(2px)}
-button:disabled{opacity:.5;cursor:default}
-nav button{font-size:13px}
-main{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:5%;padding:32px 0}
+body{margin:0;min-height:100svh;color:#fff6df;font:16px/1.5 system-ui,sans-serif;background:radial-gradient(ellipse at 30% 30%,#40346b,transparent 65%),#14132b}
+header,main{width:min(950px,93%);margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px 0;border-bottom:1px solid #ffffff22;font-size:12px;color:#ffdb8d;font-weight:800;letter-spacing:1px}
+a{color:#fff0d1;letter-spacing:0;text-decoration:none;font-size:14px}
+main{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:5%;padding:24px 0}
 section{text-align:center;min-width:0}
-h1,h2,p{margin:0}
-h1{font-size:clamp(36px,5vw,60px);letter-spacing:-.06em;line-height:1.2;margin:6px 0 12px;text-shadow:0 4px #9b395a}
-h2{letter-spacing:-.04em;margin-bottom:6px;overflow-wrap:anywhere}
-p,summary{font-size:14px;color:#d8cfe8}
-summary{cursor:pointer;padding:10px 0}
-article{background:#29233ff5;border:1px solid #ffffff22;box-shadow:0 20px 60px #09061c55;border-radius:26px;padding:24px;min-width:0}
-.row{padding:4px 0}
-.row i{font:italic bold 18px Georgia;color:#ffd579;width:32px;text-align:center}
-input{flex:1;background:#19152d}
-select{background:#19152d}
-.primary,.steal{display:block;width:100%;padding:13px;margin:12px 0 4px;font-size:18px;background:#ffce6b;color:#24172d;border:0;box-shadow:0 4px #bc773e}
-.primary:hover:enabled{background:#ffe09a}
-.steal{background:#ff869c;box-shadow:0 4px #a63761}
-#rim{position:relative;margin:22px auto;width:min(92%,390px,46vh);aspect-ratio:1;border-radius:100%;padding:12px;background:repeating-conic-gradient(#ffefaf 0deg 4deg,#c88847 4deg 10deg);box-shadow:0 0 0 4px #ffda89,0 10px 0 4px #8c483e,0 15px 44px #08032288}
-#rim:before{content:"";position:absolute;z-index:2;top:-13px;left:calc(50% - 19px);border:19px solid transparent;border-top:40px solid #fff4ce;filter:drop-shadow(0 4px 1px #37132f88)}
-#rim:after{content:"🎁";position:absolute;inset:36%;display:grid;place-items:center;font-size:clamp(30px,5vw,54px);border-radius:50%;background:#25193e;border:5px solid #ffde88;box-shadow:0 5px 12px #35133066}
-#disc{width:100%;height:100%;border-radius:50%;position:relative;transition:transform 3s cubic-bezier(.12,.65,.12,1);border:3px solid #46294c;container-type:inline-size}
-#disc b{position:absolute;inset:0;padding-top:12%;font-size:5.5cqw;font-weight:950;color:#251934}
-#disc b:nth-child(3){font-size:4.5cqw;line-height:1.1;padding-top:10%}
-#rim span{position:absolute;color:#ffda82;font-size:30px;left:-5%;top:15%}
-#rim span:last-child{left:97%;top:75%}
-#action{max-width:390px;margin:auto}
-.person{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#ffffff08;margin:6px 0;border:1px solid transparent}
-.person strong{flex:1;text-align:left;overflow-wrap:anywhere}
-.person em{font-style:normal;color:#ffdf8b;font-weight:800}
-.active{border-color:#ffda82;background:#ffda8215}
-.chosen{border-color:#69e4c4;background:#69e4c421}
-#notice{color:#89f2d5;font-weight:700;margin:8px 0;overflow-wrap:anywhere}
-#panel>p{margin-bottom:10px}
-#count{position:fixed;inset:0;display:grid;place-items:center;background:#18142ef7;font-size:30vmin;font-weight:950;color:#ffd579;z-index:5}
-[hidden]{display:none!important}
-.spark{position:fixed;top:-20px;width:9px;height:17px;pointer-events:none;animation:fall 2s linear forwards}
-@keyframes fall{to{transform:translateY(110vh) rotate(650deg)}}
-@media(max-width:730px){
- header{padding:10px 0}header b{letter-spacing:1px;font-size:10px}
- main{display:block;max-width:470px;padding:16px 0}article{margin-top:20px;padding:16px}
- #rim{width:min(66vw,29vh);padding:8px;margin:18px auto}
- body.setup #rim{width:150px;margin:15px auto 21px}
- #rim:before{border-width:12px;border-top-width:25px;left:calc(50% - 12px)}
- #rim:after{border-width:3px;font-size:24px}
- .person{padding:7px 9px}input,select{padding:8px}
-}
+h1,h2,p{margin:0}h1{font-size:clamp(32px,5vw,46px);letter-spacing:-.055em;text-shadow:0 3px #874574}
+#wheel{position:relative;margin:24px auto;width:min(94%,480px,56vh);aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 4px #ffdc90,0 10px 0 #996137,0 16px 42px #09071eaa}
+canvas{display:block;width:100%;height:100%;border-radius:50%}
+#wheel:before{content:"";position:absolute;z-index:2;top:-16px;left:50%;transform:translateX(-50%);border:15px solid transparent;border-top:39px solid #fff6de;filter:drop-shadow(0 4px 2px #31183199)}
+#wheel:after{content:"✦";display:grid;place-items:center;position:absolute;inset:37%;background:#201b39;color:#ffda85;border:4px solid #ffda85;border-radius:50%;font-size:clamp(26px,5vw,48px);box-shadow:0 4px 12px #1d122c88}
+article{min-width:0;padding:24px;border-radius:24px;border:1px solid #ffffff24;background:#292440;box-shadow:0 18px 40px #10082455}
+p{color:#d3cce4;font-size:14px;margin:6px 0 14px;word-break:keep-all}
+input,button{font:inherit;color:inherit;border:1px solid #ffffff30;border-radius:12px;padding:11px;background:#17152d;min-width:0}
+button{cursor:pointer;font-weight:750;background:#ffffff0b}
+button:disabled{opacity:.55;cursor:default}
+button:enabled:hover{filter:brightness(1.12)}
+label,li{display:flex;align-items:center;gap:12px;margin:9px 0;font-weight:700;overflow-wrap:anywhere}
+input{width:100%}
+b{color:var(--tone);font-size:18px;min-width:24px}
+ol{padding:0;margin:14px 0}li{padding:10px;background:#17152d;border-radius:12px}
+#spin{width:100%;color:#231930;background:#ffd27b;box-shadow:0 4px #a36340;border:none;padding:14px;font-size:19px}
+#msg{font-size:18px;min-height:30px;color:#ffe69b;font-weight:800;overflow-wrap:anywhere}
+#controls{margin-bottom:16px;display:flex;gap:8px}#controls button{flex:1;font-size:14px}
+@media(max-width:710px){header{padding:12px 0;font-size:10px}main{display:block;max-width:460px;padding:10px 0 28px}#wheel{width:min(80vw,38svh);margin:17px auto}article{padding:16px}h2{font-size:18px}#msg{margin:6px 0}input{padding:9px}label{margin:6px 0}}
 </style>
-<header><b>✦ THE YOUNG CLUB</b><nav><button id="sound">🔊 효과음</button><button id="reset" hidden>처음부터</button></nav></header>
+<header>✦ THE YOUNG CLUB <a href="gift-ladder.html">달빛 사다리 ↗</a></header>
 <main>
-<section>
-<small id="phase"></small>
-<h1 id="title"></h1>
-<div id="rim" aria-hidden="true"><span>✦</span><div id="disc"></div><span>✧</span></div>
-<div id="action" aria-live="polite"></div>
-</section>
-<article id="panel"></article>
+<section><h1>순서 룰렛</h1><div id="wheel"><canvas width="1400" height="1400" aria-label="입력한 이름으로 구성된 룰렛"></canvas></div><p id="msg" role="status"></p></section>
+<article>
+<div id="editor"><h2>참가자</h2><p>이름을 두 명 이상 적어 주세요. 빈칸은 제외돼요.</p><div id="fields"></div></div>
+<div id="list" hidden><h2>뽑힌 순서</h2><ol></ol></div>
+<div id="controls"><button id="add">＋ 이름 추가</button><button id="reset" hidden>다시 뽑기</button><button id="edit" hidden>이름 수정</button></div>
+<button id="spin" disabled>첫 순서 뽑기</button>
+</article>
 </main>
-<div id="count" hidden role="status"></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const ids=[0,1,2,3,4,5,6], gifts=ids.map(i=>i+1);
-const labels=['뺏기','왼쪽','전체 섞기','지목 교환','뺏기','오른쪽','랜덤 교환','지키기'];
-const colors=['#ff7d91','#ffd576','#79dfcd','#c5a7ff'];
-// One shared scale for drawing, sampling and landing the pointer.
-const weights=labels.map((_,i)=>i===2?7:15);
-const total=weights.reduce((sum,w)=>sum+w,0);
-const edges=[0];
-for(const w of weights)edges.push(edges.at(-1)+w);
-const centers=weights.map((w,i)=>(edges[i]+w/2-weights[0]/2)*360/total);
-function slotFor(r){return weights.findIndex((_,i)=>r*total<edges[i+1])}
-$('disc').style.background='conic-gradient(from '+(-weights[0]*180/total)+'deg,'+labels.map((_,i)=>colors[i%4]+' '+edges[i]*360/total+'deg '+edges[i+1]*360/total+'deg').join(',')+')';
-$('disc').innerHTML=labels.map((x,i)=>'<b style="transform:rotate('+centers[i]+'deg)">'+(i===2?'전체<br>섞기':x)+'</b>').join('');
-let audio,on=true,angle=0,game,selected=[];
-const key='tyc-gift-party-v1';
-function save(){try{sessionStorage.setItem(key,JSON.stringify(game))}catch{}}
-function wake(){
- try{if(on){audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume()}}catch{}
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const palette=['#ff94ad','#79e3cf','#ffda85','#bea9ff','#92cbff','#ffad7a','#d5ec8c','#f6a8df'];
+let people=[],order=[],slots=[],busy=false;
+function add(){
+ const n=$('fields').children.length;
+ const row=document.createElement('label'),num=document.createElement('b'),input=document.createElement('input');
+ num.style.setProperty('--tone',tone(n));num.textContent=String(n+1).padStart(2,'0');
+ input.placeholder='이름 '+(n+1);input.maxLength=14;input.autocomplete='off';input.setAttribute('aria-label','참가자 '+(n+1));
+ input.oninput=preview;
+ row.append(num,input);$('fields').append(row);
+ return input;
 }
-function ping(freq=650){
- if(!audio||!on)return;
- const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
- o.frequency.value=freq;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);
- o.connect(g).connect(audio.destination);o.start();o.stop(t+.17);
+function tone(i){return palette[i]||'hsl('+i*137.5%360+' 80% 76%)'}
+function sectors(pool){
+ if(!pool.length)return [];
+ const count=pool.length*Math.max(2,Math.round(24/pool.length));
+ return Array.from({length:count},(_,i)=>pool[i%pool.length]);
 }
-$('sound').onclick=()=>{on=!on;$('sound').textContent=on?'🔊 효과음':'🔇 효과음';wake();ping()};
-$('reset').onclick=()=>{if(confirm('현재 게임을 끝내고 이름 입력 화면으로 돌아갈까요?')){game=null;save();location.reload()}};
-function shuffle(list){
- const a=[...list];
- for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
- return a;
-}
-function setup(){
- document.body.className='setup';
- $('phase').textContent='GIFT ROULETTE  /  07';
- $('title').textContent='선물 대소동';
- $('action').innerHTML='<p>7명 · 2라운드 · 한 명당 뺏기권 1장<br>마지막 카운트다운까지 선물은 비밀!</p>';
- $('panel').innerHTML='<h2>누가 함께하나요?</h2><p>둘러앉은 순서대로 이름을 적어 주세요.</p><form>'+ids.map(i=>'<label class="row"><i>0'+(i+1)+'</i><input required maxlength="12" autocomplete="off" aria-label="참가자 '+(i+1)+'" placeholder="참가자 '+(i+1)+'"><select hidden aria-label="참가자 '+(i+1)+'의 준비 선물">'+gifts.map(n=>'<option '+(n===i+1?'selected':'')+'>'+n+'</option>').join('')+'</select></label>').join('')+'<details><summary>선물 주인을 알고 있나요? (선택)</summary><label><input type="checkbox" id="known"> 자기 선물 제외하기</label><p>각자 준비한 번호를 모두 아는 경우에만 체크하세요. 모르면 개봉 후 교환할 수 있어요.</p></details><p id="notice"></p><button class="primary">선물 섞고 시작하기 →</button></form>';
- const selects=[...document.querySelectorAll('select')];
- $('known').onchange=()=>selects.forEach(s=>s.hidden=!$('known').checked);
- document.querySelector('form').onsubmit=e=>{
-  e.preventDefault();
-  const names=[...document.querySelectorAll('input[required]')].map(x=>x.value.trim());
-  const own=$('known').checked?selects.map(s=>+s.value):[];
-  if(names.includes('')||new Set(names).size<7||new Set(own).size!==own.length){
-   $('notice').textContent='이름과 준비한 선물 번호를 중복 없이 입력해 주세요.';return
+function draw(pool){
+ slots=sectors(pool);
+ canvas.style.transform='none';
+ const count=slots.length||24,step=2*Math.PI/count;
+ ctx.setTransform(1,0,0,1,700,700);ctx.clearRect(-700,-700,1400,1400);
+ for(let k=0;k<count;k++){
+  const person=slots[k];
+  ctx.save();ctx.rotate(k*step-Math.PI/2);ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,700,-step/2,step/2);ctx.closePath();
+  ctx.fillStyle=person?tone(person.id):['#5b4c82','#473e70','#77649a'][k%3];ctx.fill();
+  ctx.strokeStyle='#2e204e66';ctx.lineWidth=3;ctx.stroke();
+  if(person){
+   ctx.fillStyle='#201833';ctx.font='900 '+Math.min(62,Math.floor(350*step*.76))+'px system-ui,sans-serif';
+   ctx.textBaseline='middle';ctx.textAlign='center';ctx.translate(485,0);
+   if(k>count/2)ctx.rotate(Math.PI);
+   ctx.fillText(person.name,0,0,345);
   }
-  wake();ping();game={names,own,order:shuffle(ids),turn:0,used:[],mode:'ready',note:'첫 배정 완료! 각자 번호를 확인하세요.'};
-  game.bag=mix();render();
- };
-}
-function valid(a){return ids.every(i=>game.own[i]!==a[i])}
-function mix(){
- let a;do{a=shuffle(gifts)}while(!valid(a)||game.bag?.some((n,i)=>a[i]===n));return a
-}
-function swapped(i,j){const a=[...game.bag];[a[i],a[j]]=[a[j],a[i]];return a}
-function current(){return game.order[game.turn%7]}
-function finish(bag,note){
- game.bag=bag;game.note=note;if(game.slot!=null)game.note=labels[game.slot]+'  ·  '+game.note;game.mode='done';selected=[];ping(920);render();
-}
-function choose(mode){
- game.mode=mode;selected=[];render();
- if(matchMedia('(max-width:730px)').matches)$('panel').scrollIntoView({block:'nearest'});
-}
-function pick(i){
- const a=current();
- if(game.mode==='fix'||game.mode==='pair'){
-  selected=selected.includes(i)?selected.filter(x=>x!==i):[...selected,i];
-  if(game.mode==='pair'&&selected.length===2)exchange(...selected);
-  else render();
- }else{
-  if(game.mode==='ticket')game.used.push(a);
-  exchange(a,i);
+  ctx.restore();
  }
 }
-function exchange(i,j){
- const b=swapped(i,j);
- finish(b,game.names[i]+' → '+b[i]+'번  ·  '+game.names[j]+' → '+b[j]+'번');
+function preview(){
+ people=Array.from(document.querySelectorAll('input'),(el,id)=>({name:el.value.trim(),id})).filter(p=>p.name);
+ const unique=new Set(people.map(p=>p.name.toLowerCase())).size===people.length;
+ draw(unique?people:[]);
+ $('spin').disabled=people.length<2||!unique;
+ $('msg').textContent=!unique?'같은 이름은 별명으로 구분해 주세요.':people.length<2?'이름을 입력하면 룰렛에 표시돼요.':people.length+'명 · 한 명당 '+slots.length/people.length+'칸';
 }
-function repair(){
- const group=shuffle(selected);
- if(group.length===1)group.push(shuffle(ids.filter(i=>i!==group[0]))[0]);
- const b=[...game.bag];
- group.forEach((i,k)=>b[i]=game.bag[group[(k+1)%group.length]]);
- game.bag=b;game.mode='final';game.note='교환 완료! '+group.map(i=>game.names[i]+' → '+b[i]+'번').join(' · ');selected=[];render();celebrate();
+function restart(edit){
+ order=[];$('editor').hidden=!edit;$('list').hidden=true;
+ $('add').hidden=!edit;$('reset').hidden=edit;$('edit').hidden=edit;
+ $('spin').hidden=false;$('spin').textContent='첫 순서 뽑기';preview();
 }
-function resolve(k){
- const a=current(),b=game.bag;
- if(k===0||k===4)return choose('steal');
- if(k===3)return choose('pair');
- if(k===7)return finish(b,'이번 차례는 '+b[a]+'번을 그대로 지켜요!');
- if(k===2)return finish(mix(),'대반전! 7명 모두 선물이 바뀌었어요.');
- if(k===6)return exchange(a,shuffle(ids.filter(i=>i!==a&&valid(swapped(a,i))))[0]);
- const next=ids.map(i=>b[(i+(k===1?1:6))%7]);
- if(!valid(next))return finish(mix(),'자기 선물 방지로 전원 다시 섞었어요!');
- finish(next,'모두 '+labels[k]+'으로 한 칸 이동!');
+function showOrder(){
+ const list=document.querySelector('ol');list.replaceChildren();
+ order.forEach((p,i)=>{
+  const li=document.createElement('li'),b=document.createElement('b');
+  b.style.setProperty('--tone',tone(p.id));b.textContent=(i+1)+'번';li.append(b,document.createTextNode(p.name));list.append(li);
+ });
+ $('list').hidden=false;
 }
-function spin(){
- wake();
- const k=slotFor(Math.random());
- angle+=1440+(360-centers[k]-angle%360)%360;
- const fast=matchMedia('(prefers-reduced-motion:reduce)').matches;
- $('disc').style.transitionDuration=fast?'0s':'3s';
- $('disc').style.transform='rotate('+angle+'deg)';
- game.mode='spin';game.slot=k;render();
- if(!fast)[0,90,180,290,430,600,810,1070,1400,1810,2330].forEach(t=>setTimeout(()=>ping(430),t));
- setTimeout(()=>resolve(k),fast?150:3050);
+async function spin(){
+ if(busy||$('spin').disabled||order.length===people.length)return;
+ busy=true;
+ const pool=people.filter(p=>!order.includes(p));
+ draw(pool);
+ $('editor').hidden=true;$('add').hidden=true;
+ document.querySelectorAll('button').forEach(b=>b.disabled=true);
+ $('spin').textContent='추첨 중…';$('msg').textContent=(order.length+1)+'번째 순서를 뽑고 있어요.';
+ const index=Math.floor(Math.random()*slots.length),winner=slots[index];
+ const angle=360*(7-index/slots.length),end='rotate('+angle+'deg)';
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(canvas.animate){
+  const animation=canvas.animate(reduced?[{opacity:.5},{opacity:1}]:[{transform:'rotate(0deg)'},{transform:end}],{duration:5000,easing:'cubic-bezier(.12,.58,.13,1)'});
+  await animation.finished.catch(()=>{});
+ }else await new Promise(done=>setTimeout(done,5000));
+ canvas.style.transform=end;
+ order.push(winner);
+ $('msg').textContent=order.length+'번째 · '+winner.name;
+ if(pool.length===2)order.push(pool.find(p=>p!==winner));
+ showOrder();
+ const complete=order.length===people.length;
+ $('spin').hidden=complete;$('spin').textContent=(order.length+1)+'번째 순서 뽑기';
+ if(complete)$('msg').textContent='추첨 완료 · '+order.map(p=>p.name).join(' → ');
+ $('reset').hidden=false;$('edit').hidden=false;
+ document.querySelectorAll('button').forEach(b=>b.disabled=false);
+ busy=false;
 }
-function celebrate(){
- ping(1100);
- if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
- for(let i=0;i<75;i++){
-  const s=document.createElement('span');s.className='spark';
-  s.style.cssText='left:'+Math.random()*96+'%;background:'+colors[i%4]+';animation-delay:'+Math.random()+'s';
-  document.body.append(s);setTimeout(()=>s.remove(),3200);
- }
-}
-function advance(){
- wake();
- if(game.turn===13){
-  $('reset').disabled=true;$('action').replaceChildren();
-  let n=3;
-  function tick(){
-   if(n){$('count').hidden=false;$('count').textContent=n--;ping();setTimeout(tick,900)}
-   else{$('count').hidden=true;game.mode='final';game.note='이제 다 같이 열어 보세요!';render();celebrate()}
-  }tick();return;
- }
- game.turn++;game.slot=null;game.mode='ready';game.note='';render();
-}
-function render(){
- document.body.className='';
- const {mode:m,names,bag,turn,used,own}=game,a=current();
- const end=m==='final'||m==='fix', picking=['steal','pair','ticket','fix'].includes(m);
- $('reset').hidden=false;$('reset').disabled=m==='spin';
- $('phase').textContent=end?'✦  GRAND FINALE  ✦':'ROUND 0'+(turn<7?1:2)+' / 02   •   TURN '+(turn%7+1)+' / 7';
- $('title').textContent=end?'최종 결과':names[a]+' 차례';
- $('title').style.cssText='overflow-wrap:anywhere;font-size:clamp(28px,4vw,44px)';
- $('rim').hidden=end;
- const action=$('action'),panel=$('panel');
- action.replaceChildren();
- function add(tag,txt,fn,cls='',parent=action){
-  const node=document.createElement(tag);node.textContent=txt;node.className=cls;
-  if(fn)node.onclick=fn;parent.append(node);return node
- }
- const instructions={pair:'서로 선물을 바꿀 두 명을 골라 주세요.',ticket:'뺏을 선물을 고르세요. 내 선물과 바뀝니다.',steal:'원하는 선물을 뺏으세요! 뺏기권은 그대로예요.',fix:'자기 선물을 받은 사람을 모두 선택하세요. 한 명이면 다른 한 명을 무작위로 골라 교환해요.'};
- const note=add('p',picking?instructions[m]:game.note);note.id='notice';
- if(m==='ready'){
-  add('button','룰렛 돌리기',spin,'primary');
-  if(!used.includes(a))add('button','대신 뺏기권 쓰기  × 1',()=>choose('ticket'),'steal');
-  add('p',turn<7?'뺏기권은 다음 라운드까지 보관 가능해요.':'이번이 마지막 차례예요.');
- }
- if(m==='spin')add('h2','두근두근…');
- if(m==='done')add('button',turn===13?'카운트다운 시작':'다음 차례  ·  '+names[game.order[(turn+1)%7]]+' →',advance,'primary');
- if(m==='final'&&!own.length)add('button','자기 선물이 나왔어요',()=>choose('fix'));
- panel.innerHTML='<h2>'+(end?'🎉 선물 주인 발표':picking?'선물 선택':'현재 선물 현황')+'</h2><p>'+(end?'각자 이름 옆 번호를 확인하세요.':'좌석 순서 · ⚡ 뺏기권 보유'+(own.length?' · 자기 선물 제외 중':''))+'</p>';
- for(const i of ids){
-  const row=add(picking?'button':'div','',null,'person'+(selected.includes(i)?' chosen':!end&&a===i?' active':''),panel);
-  add('span',selected.includes(i)?'✓':String(i+1),null,'',row);
-  add('strong',names[i],null,'',row);
-  if(!end&&!used.includes(i))add('span','⚡',null,'',row);
-  add('em','🎁 '+bag[i]+'번',null,'',row);
-  if(picking){
-   row.disabled=m==='pair'?selected.length>0&&!valid(swapped(selected[0],i)):m!=='fix'&&(i===a||!valid(swapped(a,i)));
-   row.onclick=()=>pick(i);
-  }
- }
- if(m==='fix')add('button','선택한 사람 교환하기',repair,'primary',panel).disabled=!selected.length;
- if(m==='fix'||m==='ticket')add('button','취소',()=>choose(m==='fix'?'final':'ready'),'',panel);
- if(!end){
-  const d=add('details','',null,'',panel);
-  add('summary','게임 규칙 보기',null,'',d);
-  add('p','랜덤 순서로 두 바퀴 돌아요. 매 차례 룰렛을 돌리거나 게임당 한 번 뺏기권을 쓰세요. 뺏기는 내 선물과 상대 선물을 맞바꾸고, 지목 교환은 원하는 두 사람을 바꿔요. 지키기는 그 차례에만 유지돼요. 왼쪽은 앞 번호 좌석, 오른쪽은 뒤 번호 좌석으로 전원 이동해요. 자기 선물 제외 시 불가능한 이동은 전체 섞기로 바뀌어요.',null,'',d);
- }
- save();
- if(!picking)window.scrollTo(0,0);
-}
-try{game=JSON.parse(sessionStorage.getItem(key))}catch{}
-if(!game)setup();
-else if(game.mode==='spin')resolve(game.slot);
-else render();
+$('reset').onclick=()=>restart(false);$('edit').onclick=()=>restart(true);
+$('add').onclick=()=>add().focus();$('spin').onclick=spin;
+for(let i=0;i<3;i++)add();preview();
 </script>
 </html>
