@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>행운의 사다리 · The Young Club</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#382958,transparent 70%),#121128;color:#fff5dd;font:16px/1.5 system-ui,sans-serif;min-height:100svh;text-align:center;word-break:keep-all}
+main{width:min(900px,96%);margin:auto;padding:20px 0}
+header,.actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{font-size:12px;letter-spacing:2px;color:#ffda88;font-weight:850;padding:0 8px}
+a{color:#e6dffa;letter-spacing:0;text-decoration:none}
+h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.055em;margin:14px 0 0}
+p{margin:4px auto 18px;color:#d2c9e6;overflow-wrap:anywhere}
+section{border:1px solid #ffffff24;background:#211e3b;border-radius:24px;padding:20px;box-shadow:0 18px 60px #09061666}
+.seven{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:stretch}
+button,input{font:inherit;min-width:0;color:inherit;border:1px solid #ffffff30;border-radius:12px;background:#353051;padding:11px 14px}
+button{cursor:pointer;font-weight:750;touch-action:manipulation}
+button:hover:enabled{filter:brightness(1.2)}
+button:disabled{cursor:default}
+.actions{justify-content:center;margin:20px auto 6px}
+.primary{background:#ffda82;color:#272038;border:none;box-shadow:0 4px #bd8241;min-width:190px}
+#names>*{margin:0 3px;padding:10px 2px;text-align:center;overflow-wrap:anywhere;border-top:3px solid var(--ink);word-break:break-all}
+#names input{background:#14132b}
+#names button.lit,#ends .lit{background:var(--ink);color:#15122b;box-shadow:0 0 20px color-mix(in srgb,var(--ink) 30%,transparent)}
+#ends b{font-size:22px;width:clamp(32px,9vw,48px);aspect-ratio:1;display:grid;place-items:center;margin:auto;background:#373257;border:2px solid #645b84;border-radius:50%}
+#track{width:100%;height:clamp(285px,45svh,470px);display:block;overflow:visible}
+#results{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px auto}
+#results button{color:var(--ink);background:#211e3b;overflow-wrap:anywhere}
+#results:empty{display:none}
+#hint{font-size:17px;font-weight:650}
+@media(max-width:650px){
+ main{padding:12px 0}section{padding:14px 4px}#names>*{margin:0 1px;border-radius:8px;font-size:13px}
+ #names.edit{grid-template-columns:repeat(4,1fr);gap:6px;padding:0 5px}
+ #names input{font-size:16px}#track{height:37svh;min-height:260px}
+ p{font-size:14px;margin:4px 6px 14px}header{font-size:10px}
+ .actions button{font-size:14px;padding:12px 10px;min-width:auto}
+ #results button{font-size:14px;padding:7px}
+}
+</style>
+<main>
+<header>✦ THE YOUNG CLUB <a href="gift-party.html">🎁 룰렛 게임 ↗</a></header>
+<h1>행운의 사다리</h1>
+<p id="hint" role="status"></p>
+<form id="game">
+<section>
+<div class="seven" id="names"></div>
+<svg id="track" viewBox="0 0 700 450" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div class="seven" id="ends"></div>
+</section>
+<div id="results"></div>
+<div class="actions" id="actions"></div>
+</form>
+</main>
+<script>
+'use strict';
+const ids=[0,1,2,3,4,5,6];
+const colors=['#ff95ac','#ffbd72','#fce77b','#7deac7','#80ceff','#b69aff','#f8a5f9'];
+function ladder(){
+ const order=ids.slice(), rows=[];
+ function layer(parity,shouldSwap){
+  const row=[];
+  for(let i=parity;i<6;i+=2){
+   if(!shouldSwap(i))continue;
+   row.push(i);
+   [order[i],order[i+1]]=[order[i+1],order[i]];
+  }
+  if(row.length)rows.push(row);
+ }
+ for(let j=0;j<12;j++)layer(j%2,()=>Math.random()<.68);
+ // Random destination per player, then route to it using adjacent swaps.
+ const target=ids.slice();
+ for(let i=6;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [target[i],target[j]]=[target[j],target[i]];
+ }
+ for(let j=0;j<7;j++)layer(j%2,i=>target[order[i]]>target[order[i+1]]);
+ return rows;
+}
+const x=i=>50+i*100;
+function route(rows,i){
+ let d='M'+x(i)+' 0';
+ rows.forEach((row,k)=>{
+  const y=450*(k+1)/(rows.length+1);
+  if(row.includes(i))i++;
+  else if(row.includes(i-1))i--;
+  else return;
+  d+=' V'+y+' H'+x(i);
+ });
+ return {d:d+' V450',end:i};
+}
+const $=id=>document.getElementById(id);
+let names=[],rows=[],seen=[],busy=false;
+const key='tyc-ladder-v1';
+function save(){try{sessionStorage.setItem(key,JSON.stringify({names,rows,seen}))}catch{}}
+function node(parent,tag,label,fn,i){
+ const el=document.createElement(tag);
+ if(tag==='button'){el.type='button';el.onclick=fn}
+ el.textContent=label;
+ if(i!=null)el.style.setProperty('--ink',colors[i]);
+ $(parent).append(el);return el;
+}
+function clear(){
+ for(const id of ['names','ends','actions','results'])$(id).replaceChildren();
+}
+function draw(lines){
+ let d=ids.map(i=>'M'+x(i)+' 0V450').join('');
+ lines.forEach((row,k)=>row.forEach(i=>d+='M'+x(i)+' '+450*(k+1)/(lines.length+1)+'h100'));
+ $('track').innerHTML='<path d="'+d+'" fill="none" stroke="#72678e" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round"/>';
+ ids.forEach(i=>node('ends','b',i+1));
+}
+function edit(){
+ clear();rows=[];seen=[];save();
+ $('hint').textContent='7명의 이름을 입력하세요. 빈칸은 참가자 번호로 채워져요.';
+ $('names').className='seven edit';
+ ids.forEach(i=>{
+  const input=node('names','input','',null,i);
+  input.placeholder='이름 '+(i+1);input.maxLength=12;input.autocomplete='off';
+  input.setAttribute('aria-label','참가자 '+(i+1));input.value=names[i]||'';
+ });
+ draw(ladder());
+ const start=node('actions','button','사다리 섞고 시작하기 →');start.type='submit';start.className='primary';
+}
+$('game').onsubmit=e=>{
+ e.preventDefault();if(rows.length)return;
+ const values=Array.from($('names').children,(el,i)=>el.value.trim()||'참가자'+(i+1));
+ if(new Set(values).size!==7){$('hint').textContent='이름이 겹쳐요. 서로 다른 이름을 적어 주세요.';return}
+ names=values;start();
+};
+function start(){
+ rows=ladder();seen=[];save();play();
+}
+function play(){
+ clear();$('names').className='seven';
+ ids.forEach(i=>node('names','button',names[i],()=>trace(i),i));
+ draw(rows);
+ node('actions','button','전체 결과 보기',()=>{seen=ids.slice();save();play()}).className='primary';
+ node('actions','button','다시 섞기',()=>{if(confirm('같은 이름으로 새 사다리를 만들까요?'))start()});
+ node('actions','button','이름 수정',()=>{if(!seen.length||confirm('결과를 지우고 이름을 수정할까요?'))edit()});
+ update();
+}
+function update(){
+ $('results').replaceChildren();
+ seen.forEach(i=>{
+  const n=route(rows,i).end;
+  const end=$('ends').children[n];end.style.setProperty('--ink',colors[i]);end.className='lit';
+  node('results','button',names[i]+' → '+(n+1)+'번',()=>trace(i),i);
+ });
+ $('hint').textContent=seen.length===7?'모두 공개됐어요! 이름을 누르면 경로를 다시 볼 수 있어요.':'이름을 눌러 선물 번호를 확인하세요.  '+seen.length+' / 7';
+}
+function lock(value){
+ busy=value;document.querySelectorAll('button').forEach(b=>b.disabled=value);
+}
+async function trace(i){
+ if(busy)return;
+ lock(true);
+ const {d,end}=route(rows,i);
+ $('hint').textContent=names[i]+'의 선물은…';
+ Array.from($('names').children).forEach((b,k)=>b.classList.toggle('lit',i===k));
+ $('track').querySelector('#route')?.remove();
+ const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+ path.id='route';path.setAttribute('d',d);path.setAttribute('fill','none');
+ path.setAttribute('stroke',colors[i]);path.setAttribute('stroke-width','8');
+ path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');
+ $('track').append(path);
+ try{
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&path.animate){
+   const length=path.getTotalLength();
+   path.style.strokeDasharray=String(length);
+   await path.animate([{strokeDashoffset:String(length)},{strokeDashoffset:'0'}],{duration:2200,easing:'ease-in-out'}).finished;
+  }
+ }finally{
+  if(!seen.includes(i))seen.push(i);
+  save();update();lock(false);
+  $('hint').textContent='🎁 '+names[i]+' → '+(end+1)+'번 선물  ·  '+seen.length+' / 7';
+ }
+}
+try{
+ const state=JSON.parse(sessionStorage.getItem(key));
+ if(state)({names,rows,seen}=state);
+}catch{}
+if(rows.length)play();else edit();
+</script>
+</html>
