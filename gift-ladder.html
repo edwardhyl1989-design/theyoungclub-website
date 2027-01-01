@@ -142,31 +142,33 @@ section{background:#171635;padding:12px 6px;border:1px solid #ae8aaa88;box-shado
 'use strict';
 let count=3,ids=[0,1,2];
 const colors=['#ff98af','#72f3df','#ffda77','#baadff','#76caff','#ffa56f'];
+let express=-1;
 function ladder(){
- const rows=[],order=ids.slice();
- function layer(parity,swap){
+ const offset=express===0?1:0, size=count-1;
+ const rows=[];
+ function layer(first,random=false){
   const row=[];
-  for(let i=parity;i<count-1;i+=2){
-   if(!swap(i))continue;
-   row.push(i);
-   [order[i],order[i+1]]=[order[i+1],order[i]];
+  for(let k=first;k<size-1;k+=2){
+   if(!random||Math.random()<.75)row.push(k+offset);
   }
   if(row.length)rows.push(row);
  }
- // Alternating complete layers let each player cross count-1 times per block.
- for(let block=0;block<Math.ceil(18/(count-1));block++){
+ // Keep one outside rail disconnected. The other rails braid in alternating layers.
+ for(let block=0;block<Math.ceil(18/(size-1));block++){
   const first=Math.floor(Math.random()*2);
-  for(let j=0;j<count;j++)layer((j+first)%2,()=>true);
-  layer(Math.floor(Math.random()*2),()=>Math.random()<.75);
+  for(let j=0;j<size;j++)layer((first+j)%2);
+  layer(Math.floor(Math.random()*2),true);
  }
- const target=ids.slice();
- for(let i=count-1;i>0;i--){
-  const j=Math.floor(Math.random()*(i+1));
-  [target[i],target[j]]=[target[j],target[i]];
- }
- for(let j=0;j<count;j++)layer(j%2,i=>target[order[i]]>target[order[i+1]]);
+ // Pair the last rails near the exit. For odd groups include the unpaired lane first.
+ const right=size%2 && Math.random()<.5;
+ if(size%2)rows.push([right?offset:offset+size-2]);
+ layer(right?1:0);
  return rows;
 }
+function rungY(k,total){
+ return k===total-1?height-48:(height-145)*(k+1)/(total-1);
+}
+function rideTime(i){return i===express?1000:20000}
 const x=i=>(i+.5)*600/count, height=1620;
 function route(rows,i,animated=false){
  let d='M'+x(i)+' 0',crossings=0;
@@ -174,7 +176,7 @@ function route(rows,i,animated=false){
  const zones=[.20,.40,.61,.83].map(f=>Math.floor(total*f));
  let twist=0;
  rows.forEach((row,k)=>{
-  const y=height*(k+1)/(rows.length+1);
+  const y=rungY(k,rows.length);
   const a=row.find(v=>i===v||i===v+1);if(a===undefined)return;
   const j=i===a?i+1:i-1;
   if(animated && twist<zones.length && crossings===zones[twist]){
@@ -199,8 +201,8 @@ const $=id=>document.getElementById(id);
 let prize=-1;
 function outcome(n){return n===prize?'당첨':'꽝'}
 let names=[],rows=[],seen=[],busy=false;
-const key='tyc-ladder-prize-1';
-function save(){try{sessionStorage.setItem(key,JSON.stringify({count,names,rows,seen,prize}))}catch{}}
+const key='tyc-ladder-express-1';
+function save(){try{sessionStorage.setItem(key,JSON.stringify({count,names,rows,seen,prize,express}))}catch{}}
 function node(parent,tag,label,fn,i){
  const el=document.createElement(tag);
  if(tag==='button'){el.type='button';el.onclick=fn}
@@ -218,25 +220,28 @@ for(let i=0;i<72;i++){
 }
 function scene(lines,preview){
  const track=$('track');
- track.setAttribute('viewBox','0 0 600 450');
+ track.setAttribute('viewBox',preview?'0 0 600 1620':'0 0 600 450');
  let art='';
  for(const i of ids){
   art+='<path d="M'+x(i)+' 0V1620" stroke="#15102e" stroke-width="10"/><path d="M'+x(i)+' 0V1620" stroke="#dbcaff" stroke-width="3" opacity=".65"/>';
  }
- lines.forEach((row,k)=>{
-  const y=height*(k+1)/(lines.length+1);
-  if(preview)for(const a of row)art+='<path d="M'+x(a)+' '+y+'q'+(300/count)+' '+(k%2?24:-24)+' '+(600/count)+' 0" stroke="#dec8eb" stroke-width="3" fill="none" opacity=".6"/>';
-  for(const i of ids)art+='<circle cx="'+x(i)+'" cy="'+y+'" r="5" fill="#292348" stroke="#ffd6ae" stroke-width="2"/>';
- });
+ for(const i of ids){
+  const d=route(lines,i,true).d;
+  art+='<path d="'+d+'" stroke="'+colors[i]+'" stroke-width="'+(preview?1.7:2)+'" vector-effect="non-scaling-stroke" fill="none" opacity="'+(preview ? .70 : .32)+'"/>';
+ }
+ for(const a of lines[lines.length-1]){
+  const y=height-48;
+  art+='<path d="M'+x(a)+' '+y+'H'+x(a+1)+'" stroke="#ffe6a3" stroke-width="2" vector-effect="non-scaling-stroke" stroke-dasharray="3 4" fill="none"/>';
+ }
  track.innerHTML=art;
 }
-function draw(lines,hidden=false){
- $('walker').hidden=true;$('secret').hidden=!hidden;
- scene(lines,!hidden&&!rows.length);
+function draw(lines){
+ $('walker').hidden=true;$('secret').hidden=true;
+ scene(lines,true);
  ids.forEach(i=>node('ends','b','?'));
  if(seen.length===count){
   $('track').setAttribute('viewBox','0 0 600 1620');
-  ids.forEach(i=>$('track').insertAdjacentHTML('beforeend','<path d="'+route(lines,i).d+'" stroke="'+colors[i]+'" stroke-width="2.5" vector-effect="non-scaling-stroke" fill="none"/>'));
+  ids.forEach(i=>$('track').insertAdjacentHTML('beforeend','<path d="'+route(lines,i,true).d+'" stroke="'+colors[i]+'" stroke-width="2.5" vector-effect="non-scaling-stroke" fill="none"/>'));
  }
  if(!rows.length){
   $('walker').hidden=false;$('walker').style.cssText='left:50%;top:51%;color:#ff98af';
@@ -255,8 +260,8 @@ for(const n of [3,4,5,6]){
 }
 function edit(){
  $('count').hidden=false;
- clear();rows=[];seen=[];save();
- $('hint').textContent='당첨 1명 · 꽝 '+(count-1)+'명  |  이름을 입력하세요.';
+ clear();rows=[];seen=[];express=0;save();
+ $('hint').textContent='당첨 1명 · 꽝 '+(count-1)+'명  |  시작하면 이름 순서가 섞여요.';
  $('names').className='lanes edit'+(count===4?' four':'');
  ids.forEach(i=>{
   const input=node('names','input','',null,i);
@@ -273,12 +278,20 @@ $('game').onsubmit=e=>{
  names=values;start();
 };
 function start(){
- rows=ladder();prize=Math.floor(Math.random()*count);seen=[];save();play();
+ for(let k=count-1;k>0;k--){
+  const j=Math.floor(Math.random()*(k+1));
+  [names[k],names[j]]=[names[j],names[k]];
+ }
+ express=Math.random()<.5?0:count-1;
+ rows=ladder();
+ const choices=ids.filter(i=>i!==express);
+ prize=choices[Math.floor(Math.random()*choices.length)];
+ seen=[];save();play();
 }
 function play(){
  $('count').hidden=true;clear();$('names').className='lanes';
  ids.forEach(i=>node('names','button',names[i],()=>trace(i),i));
- draw(rows,seen.length<count);
+ draw(rows);
  node('actions','button','전체 결과 보기',()=>{seen=ids.slice();save();play()}).className='primary';
  node('actions','button','다시 섞기',()=>{if(confirm('같은 이름으로 새 사다리를 만들까요?'))start()});
  node('actions','button','인원·이름 수정',()=>{if(!seen.length||confirm('결과를 지우고 인원이나 이름을 수정할까요?'))edit()});
@@ -291,7 +304,7 @@ function update(){
   const end=$('ends').children[n];end.style.setProperty('--ink',colors[i]);end.textContent=outcome(n);end.className=n===prize?'lit win':'lit miss';
   node('results','button',names[i]+' → '+(n===prize?'🏆 ':'')+outcome(n),()=>trace(i),i);
  });
- $('hint').textContent=seen.length===count?'모두 공개됐어요! 이름을 누르면 경로를 다시 볼 수 있어요.':'당첨 1명 · 꽝 '+(count-1)+'명  |  이름을 눌러 출발!  '+seen.length+' / '+count;
+ $('hint').textContent=seen.length===count?'모두 공개됐어요! 이름을 누르면 경로를 다시 볼 수 있어요.':'당첨 1명 · 꽝 '+(count-1)+'명  |  직선은 1초 꽝! 이름을 눌러 출발  '+seen.length+' / '+count;
 }
 function lock(value){
  busy=value;document.querySelectorAll('button').forEach(b=>b.disabled=value);
@@ -305,7 +318,7 @@ function sparkle(left,top,color,burst=false){
 }
 function ride(path,i){
  const walker=$('walker'),length=path.getTotalLength();
- const duration=reduced?0:20000;
+ const duration=reduced?0:rideTime(i);
  walker.style.color=colors[i];path.style.color=colors[i];
  walker.hidden=false;walker.className='moving';
  path.style.strokeDasharray=length+' '+length;
@@ -317,12 +330,12 @@ function ride(path,i){
    const distance=length*(t-Math.sin(2*Math.PI*t)*.35/(2*Math.PI));
    const point=path.getPointAtLength(distance);
    deepest=Math.max(deepest,point.y);
-   const camera=Math.max(0,Math.min(height-450,deepest-254));
+   const camera=i===express?0:Math.max(0,Math.min(height-450,deepest-254));
    const climbing=deepest-point.y>35;
    walker.classList.toggle('climbing',climbing);
    $('meter').style.transform='scaleX('+t+')';
-   $('track').setAttribute('viewBox','0 '+camera+' 600 450');
-   const left=point.x/6,top=Math.max(12,Math.min(97,(point.y-camera)/4.5));
+   $('track').setAttribute('viewBox','0 '+camera+' 600 '+(i===express?height:450));
+   const left=point.x/6,top=Math.max(12,Math.min(97,(point.y-camera)/(i===express?16.2:4.5)));
    walker.style.left=left+'%';walker.style.top=top+'%';
    walker.style.setProperty('--tilt',Math.max(-14,Math.min(14,(left-prev)*3))+'deg');
    prev=left;
@@ -331,7 +344,10 @@ function ride(path,i){
    $('stars').style.transform='translateY('+(-t*38)+'px)';
    if(time-last>55){sparkle(left,top,colors[i]);last=time}
    const index=Math.min(2,Math.floor(deepest/height*3));
-   if(index!==stage){
+   if(i===express){
+    if(stage<0)$('hint').textContent=names[i]+'  ·  직행!';
+    stage=0;
+   }else if(index!==stage){
     stage=index;
     $('hint').textContent=names[i]+'  ·  '+['01  달빛 고개','02  오로라 터널','03  별똥별 계곡'][index];
    }
@@ -348,7 +364,7 @@ async function trace(i){
  $('hint').textContent=names[i]+'의 결과는…';
  Array.from($('names').children).forEach((b,k)=>b.classList.toggle('lit',i===k));
  $('secret').hidden=true;
- scene(rows,false);
+ scene(rows,i===express);
  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
  path.id='route';path.setAttribute('d',d);path.setAttribute('fill','none');
  path.setAttribute('stroke',colors[i]);path.setAttribute('stroke-width','7');
@@ -363,6 +379,13 @@ async function trace(i){
     $('ends').replaceChildren();draw(rows);
    }
   }
+  if(!$('walker').hidden){
+   $('walker').hidden=true;
+   $('track').setAttribute('viewBox','0 0 600 1620');
+   path.setAttribute('vector-effect','non-scaling-stroke');
+   path.setAttribute('stroke-width','3');
+   path.style.strokeDasharray='none';
+  }
   if(end===prize)for(let j=0;j<30;j++)sparkle(x(end)/6,96,colors[j%count],true);
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
    $('ends').children[end].animate?.([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:520});
@@ -373,7 +396,7 @@ async function trace(i){
 try{
  const state=JSON.parse(sessionStorage.getItem(key));
  if(state){
-  ({names,rows,seen,prize}=state);
+  ({names,rows,seen,prize,express}=state);
   count=state.count||3;
   rows=rows.map(row=>Array.isArray(row)?row:[row]);
  }
