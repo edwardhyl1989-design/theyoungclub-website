@@ -37,6 +37,18 @@ button:disabled{cursor:default}
  .actions button{font-size:14px;padding:12px 10px;min-width:auto}
  #results button{font-size:14px;padding:7px}
 }
+#board{position:relative;background:radial-gradient(ellipse,#45396b55,transparent 70%)}
+#walker{position:absolute;width:clamp(30px,6vw,49px);transform:translate(-50%,-78%);pointer-events:none;filter:drop-shadow(0 3px 5px #10102a)}
+#walker svg{display:block;width:100%;overflow:visible}
+#walker .foot{transform-box:fill-box;transform-origin:center}
+.moving .foot{animation:step .22s ease-in-out infinite alternate}
+.moving .foot:last-of-type{animation-delay:-.22s}
+.moving svg{animation:bounce .22s ease-in-out infinite alternate}
+@keyframes step{to{transform:translateY(-5px) rotate(14deg)}}
+@keyframes bounce{to{transform:translateY(-3px) rotate(5deg)}}
+#secret{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#ffe3a1;background:#211935;border:1px solid #b08e69;border-radius:40px;padding:8px 16px;letter-spacing:1px;font-size:13px;white-space:nowrap;pointer-events:none}
+#route{filter:drop-shadow(0 0 4px currentColor)}
+@media(prefers-reduced-motion:reduce){.moving *{animation:none!important}}
 </style>
 <main>
 <header>✦ THE YOUNG CLUB <a href="gift-party.html">🎁 룰렛 게임 ↗</a></header>
@@ -45,7 +57,21 @@ button:disabled{cursor:default}
 <form id="game">
 <section>
 <div class="seven" id="names"></div>
-<svg id="track" viewBox="0 0 700 450" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div id="board"><svg id="track" viewBox="0 0 700 450" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div id="secret" hidden>✦ 비밀 사다리 ✦</div>
+<div id="walker" hidden aria-hidden="true">
+<svg viewBox="0 0 60 68" fill="#fff3d9" stroke="#291936" stroke-width="2.2">
+<ellipse class="foot" cx="21" cy="60" rx="8" ry="5"/>
+<ellipse class="foot" cx="39" cy="60" rx="8" ry="5"/>
+<path d="M16 20C4 -3 24 -6 26 16L34 16C36 -6 56 -3 44 20C60 38 39 44 30 44S0 38 16 20Z"/>
+<path d="M19 9l3 7m19-7-3 7" stroke="#ff9cae" stroke-width="4" stroke-linecap="round"/>
+<path d="M21 27v2m18-2v2" stroke-linecap="round" stroke-width="4"/>
+<path d="M27 32q3 5 6 0" fill="none"/>
+<path d="M30 43C9 40 23 29 30 43C37 29 51 40 30 43" fill="#ffda71"/>
+<rect x="14" y="42" width="32" height="16" rx="3" fill="currentColor"/>
+<path d="M30 42v16M15 48h30" stroke="#ffdf83" stroke-width="4"/>
+<circle cx="13" cy="49" r="5"/><circle cx="47" cy="49" r="5"/>
+</svg></div></div>
 <div class="seven" id="ends"></div>
 </section>
 <div id="results"></div>
@@ -67,7 +93,8 @@ function ladder(){
   }
   if(row.length)rows.push(row);
  }
- for(let j=0;j<12;j++)layer(j%2,()=>Math.random()<.68);
+ for(let j=0;j<24;j++)layer(j%2,()=>Math.random()<.76);
+ while(ids.some(i=>(route(rows,i).d.match(/ H/g)||[]).length<9)){layer(0,()=>true);layer(1,()=>true)}
  // Random destination per player, then route to it using adjacent swaps.
  const target=ids.slice();
  for(let i=6;i>0;i--){
@@ -103,10 +130,15 @@ function node(parent,tag,label,fn,i){
 function clear(){
  for(const id of ['names','ends','actions','results'])$(id).replaceChildren();
 }
-function draw(lines){
+function draw(lines,hidden=false){
+ $('walker').hidden=true;$('secret').hidden=!hidden;
  let d=ids.map(i=>'M'+x(i)+' 0V450').join('');
- lines.forEach((row,k)=>row.forEach(i=>d+='M'+x(i)+' '+450*(k+1)/(lines.length+1)+'h100'));
+ if(!hidden)lines.forEach((row,k)=>row.forEach(i=>d+='M'+x(i)+' '+450*(k+1)/(lines.length+1)+'h100'));
  $('track').innerHTML='<path d="'+d+'" fill="none" stroke="#72678e" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round"/>';
+ if(hidden){
+  const dots=ids.slice(0,6).map(i=>'M'+(x(i)+50)+' 10V450').join('');
+  $('track').insertAdjacentHTML('beforeend','<path d="'+dots+'" stroke="#635681" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 19"/>');
+ }
  ids.forEach(i=>node('ends','b',i+1));
 }
 function edit(){
@@ -133,7 +165,7 @@ function start(){
 function play(){
  clear();$('names').className='seven';
  ids.forEach(i=>node('names','button',names[i],()=>trace(i),i));
- draw(rows);
+ draw(rows,seen.length<7);
  node('actions','button','전체 결과 보기',()=>{seen=ids.slice();save();play()}).className='primary';
  node('actions','button','다시 섞기',()=>{if(confirm('같은 이름으로 새 사다리를 만들까요?'))start()});
  node('actions','button','이름 수정',()=>{if(!seen.length||confirm('결과를 지우고 이름을 수정할까요?'))edit()});
@@ -146,10 +178,32 @@ function update(){
   const end=$('ends').children[n];end.style.setProperty('--ink',colors[i]);end.className='lit';
   node('results','button',names[i]+' → '+(n+1)+'번',()=>trace(i),i);
  });
- $('hint').textContent=seen.length===7?'모두 공개됐어요! 이름을 누르면 경로를 다시 볼 수 있어요.':'이름을 눌러 선물 번호를 확인하세요.  '+seen.length+' / 7';
+ $('hint').textContent=seen.length===7?'모두 공개됐어요! 이름을 누르면 경로를 다시 볼 수 있어요.':'이름을 누르면 토끼가 비밀 길을 따라가요.  '+seen.length+' / 7';
 }
 function lock(value){
  busy=value;document.querySelectorAll('button').forEach(b=>b.disabled=value);
+}
+function ride(path,i){
+ const walker=$('walker'),length=path.getTotalLength();
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const duration=reduced?0:Math.min(6200,3800+length*.75);
+ walker.style.color=colors[i];path.style.color=colors[i];
+ walker.hidden=false;walker.className='moving';
+ path.style.strokeDasharray=length+' '+length;
+ return new Promise(resolve=>{
+  let start;
+  function frame(time){
+   start??=time;
+   const t=duration?Math.min(1,(time-start)/duration):1;
+   const distance=length*(t-Math.sin(2*Math.PI*t)*.42/(2*Math.PI));
+   const point=path.getPointAtLength(distance);
+   walker.style.left=point.x/7+'%';walker.style.top=point.y/4.5+'%';
+   path.style.strokeDashoffset=length-distance;
+   if(t<1)requestAnimationFrame(frame);
+   else{walker.className='';resolve()}
+  }
+  frame(performance.now());
+ });
 }
 async function trace(i){
  if(busy)return;
@@ -157,6 +211,7 @@ async function trace(i){
  const {d,end}=route(rows,i);
  $('hint').textContent=names[i]+'의 선물은…';
  Array.from($('names').children).forEach((b,k)=>b.classList.toggle('lit',i===k));
+ $('secret').hidden=true;
  $('track').querySelector('#route')?.remove();
  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
  path.id='route';path.setAttribute('d',d);path.setAttribute('fill','none');
@@ -164,13 +219,16 @@ async function trace(i){
  path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');
  $('track').append(path);
  try{
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&path.animate){
-   const length=path.getTotalLength();
-   path.style.strokeDasharray=String(length);
-   await path.animate([{strokeDashoffset:String(length)},{strokeDashoffset:'0'}],{duration:2200,easing:'ease-in-out'}).finished;
-  }
+  await ride(path,i);
  }finally{
-  if(!seen.includes(i))seen.push(i);
+  if(!seen.includes(i)){
+   seen.push(i);
+   if(seen.length===7){
+    draw(rows);$('track').append(path);$('walker').hidden=false;
+   }
+  }
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+   $('ends').children[end].animate?.([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:520});
   save();update();lock(false);
   $('hint').textContent='🎁 '+names[i]+' → '+(end+1)+'번 선물  ·  '+seen.length+' / 7';
  }
