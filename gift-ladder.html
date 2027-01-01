@@ -2,7 +2,7 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>행운의 사다리 · The Young Club</title>
+<title>달빛 사다리 · The Young Club</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at 50% 0,#382958,transparent 70%),#121128;color:#fff5dd;font:16px/1.5 system-ui,sans-serif;min-height:100svh;text-align:center;word-break:keep-all}
@@ -13,7 +13,7 @@ a{color:#e6dffa;letter-spacing:0;text-decoration:none}
 h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.055em;margin:14px 0 0}
 p{margin:4px auto 18px;color:#d2c9e6;overflow-wrap:anywhere}
 section{border:1px solid #ffffff24;background:#211e3b;border-radius:24px;padding:20px;box-shadow:0 18px 60px #09061666}
-.seven{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:stretch}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
 button,input{font:inherit;min-width:0;color:inherit;border:1px solid #ffffff30;border-radius:12px;background:#353051;padding:11px 14px}
 button{cursor:pointer;font-weight:750;touch-action:manipulation}
 button:hover:enabled{filter:brightness(1.2)}
@@ -31,7 +31,7 @@ button:disabled{cursor:default}
 #hint{font-size:17px;font-weight:650}
 @media(max-width:650px){
  main{padding:12px 0}section{padding:14px 4px}#names>*{margin:0 1px;border-radius:8px;font-size:13px}
- #names.edit{grid-template-columns:repeat(4,1fr);gap:6px;padding:0 5px}
+ #names.edit{grid-template-columns:repeat(3,1fr);gap:6px;padding:0 5px}
  #names input{font-size:16px}#track{height:37svh;min-height:260px}
  p{font-size:14px;margin:4px 6px 14px}header{font-size:10px}
  .actions button{font-size:14px;padding:12px 10px;min-width:auto}
@@ -49,16 +49,56 @@ button:disabled{cursor:default}
 #secret{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#ffe3a1;background:#211935;border:1px solid #b08e69;border-radius:40px;padding:8px 16px;letter-spacing:1px;font-size:13px;white-space:nowrap;pointer-events:none}
 #route{filter:drop-shadow(0 0 4px currentColor)}
 @media(prefers-reduced-motion:reduce){.moving *{animation:none!important}}
+body{background:radial-gradient(ellipse at top,#403465 0,#161531 48%,#080d20);color:#fff2cf}
+main{max-width:730px;padding-top:14px}
+h1{font-weight:950;letter-spacing:-.06em;margin:6px auto 0;line-height:1.2;text-shadow:0 4px #814f78,0 0 32px #ffa67555}
+.edition{color:#ffcc80;font-size:10px;letter-spacing:3px;font-weight:800;margin:9px auto}
+#hint{font-size:15px;margin:8px auto 13px}
+section{background:#171635;padding:12px 6px;border:1px solid #ae8aaa88;box-shadow:0 15px 60px #05061d, inset 0 0 0 4px #ffffff05}
+#board{overflow:hidden;isolation:isolate;border-radius:15px;margin:8px 0;background:linear-gradient(#14153b,#343367 48%,#ab638e 92%);--shift:0px}
+#track{position:relative;height:clamp(305px,46svh,490px);overflow:hidden}
+#sky,#hills,#stars,#veil{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#sky{background:radial-gradient(ellipse at 70% 40%,#cd80ef66,transparent 50%),linear-gradient(145deg,#09576a,#4c3088 52%,#fe965c);opacity:0}
+#hills{top:auto;height:34%}
+#veil{background:linear-gradient(105deg,transparent 25%,#7bfcec30 45%,#c79afe40,transparent 75%);background-size:220% 100%;animation:shimmer 8s ease-in-out infinite alternate}
+#stars i{position:absolute;color:#fff0b5;font-style:normal;animation:twinkle 2s infinite alternate}
+#moon{position:absolute;width:13%;aspect-ratio:1;border-radius:50%;left:26%;top:8%;box-shadow:inset 14px -9px #ffe9a7;filter:drop-shadow(0 0 14px #ffdb8b88);animation:float 5s infinite alternate ease-in-out}
+#planet{position:absolute;right:26%;top:54%;width:9%;aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,#ffe7af,#eb829c 44%,#804db0);animation:float 4s -3s infinite alternate}
+#planet:after{content:"";position:absolute;inset:32% -36%;border:2px solid #ffdaaa;transform:rotate(-22deg);border-radius:100%}
+.comet{position:absolute;width:20%;height:2px;background:linear-gradient(90deg,transparent,#ffedad);animation:fly 6s linear infinite;top:0;left:-30%}
+#walker{width:clamp(36px,8vw,57px);transform:translate(-50%,-75%) rotate(var(--tilt,0deg));transition:rotate .15s;filter:drop-shadow(0 0 8px currentColor)}
+#walker:not(.moving) svg{animation:float 1.8s infinite alternate ease-in-out}
+#ends b{position:relative;border-radius:8px;background:linear-gradient(90deg,#473976 43%,#72639a 43% 57%,#473976 57%);border:1px solid #9a89cf;width:55px;height:41px;margin-top:10px;text-shadow:0 1px 4px #0006}
+#ends b:before{content:"";position:absolute;width:110%;height:6px;top:-4px;background:#ffe1a2;border-radius:3px}
+#ends b:after{content:"∞";position:absolute;top:-27px;color:#ffe1a2;font:bold 28px Georgia}
+#ends b.lit{background:var(--ink);color:#18132e}
+#ends b.lit:before{transform:translate(-3px,-5px) rotate(-9deg)}
+#ends b.lit:after{content:"✦";font-size:18px;top:-25px}
+#ends{position:relative}
+#secret{font-size:12px;background:#171331e8}
+#results button{padding:8px}
+#route{filter:none}
+.dust{pointer-events:none;position:absolute;line-height:1;z-index:2}
+@keyframes shimmer{to{background-position:100% 0}}
+@keyframes float{to{translate:0 -6px}}
+@keyframes twinkle{from{opacity:.22;scale:.6}to{opacity:1;scale:1.15}}
+@keyframes fly{0%{transform:rotate(27deg)}24%,100%{transform:translate(750%,350px) rotate(27deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <main>
 <header>✦ THE YOUNG CLUB <a href="gift-party.html">🎁 룰렛 게임 ↗</a></header>
-<h1>행운의 사다리</h1>
+<h1>달빛 사다리</h1><div class="edition">✦ &nbsp; MOONLIGHT EXPRESS &nbsp; • &nbsp; TRIO &nbsp; ✦</div>
 <p id="hint" role="status"></p>
 <form id="game">
 <section>
-<div class="seven" id="names"></div>
-<div id="board"><svg id="track" viewBox="0 0 700 450" preserveAspectRatio="none" aria-hidden="true"></svg>
-<div id="secret" hidden>✦ 비밀 사다리 ✦</div>
+<div class="trio" id="names"></div>
+<div id="board"><div id="sky"></div><div id="veil"></div><div id="stars" aria-hidden="true"></div><div id="moon"></div><div id="planet"></div><div class="comet"></div><div class="comet" style="animation-delay:-3s;top:28%"></div>
+<svg id="hills" viewBox="0 0 600 150" preserveAspectRatio="none" aria-hidden="true">
+<path fill="#754c84" d="M0 28L75 67 122 24 210 103 304 45 397 94 467 50 516 82 600 8V150H0Z"/>
+<path fill="#403464" d="M0 60L50 85 126 58 216 117 346 86 401 100 507 73 555 95 600 70V150H0Z"/>
+<path fill="#191b42" d="M0 85Q110 155 228 121T420 112T600 85V150H0Z"/>
+<g fill="#161838"><path transform="translate(0 150) scale(0.35)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(23 150) scale(0.75625)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(46 150) scale(0.44375)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(69 150) scale(0.85)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(92 150) scale(0.5375)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(115 150) scale(0.94375)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(138 150) scale(0.63125)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(161 150) scale(1.0375)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(184 150) scale(0.725)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(207 150) scale(0.4125)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(230 150) scale(0.81875)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(253 150) scale(0.50625)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(276 150) scale(0.9125)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(299 150) scale(0.6)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(322 150) scale(1.00625)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(345 150) scale(0.69375)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(368 150) scale(0.38125)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(391 150) scale(0.7875)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(414 150) scale(0.475)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(437 150) scale(0.88125)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(460 150) scale(0.56875)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(483 150) scale(0.975)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(506 150) scale(0.6625)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(529 150) scale(0.35)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(552 150) scale(0.75625)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(575 150) scale(0.44375)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/><path transform="translate(598 150) scale(0.85)" d="M-18 0L-7 -20H-13L-5 -37H-9L0 -61 9 -37H5L13 -20H7L18 0Z"/></g></svg><svg id="track" viewBox="0 0 600 450" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div id="secret" hidden>✦ 이름을 눌러 출발 ✦</div>
 <div id="walker" hidden aria-hidden="true">
 <svg viewBox="0 0 60 68" fill="#fff3d9" stroke="#291936" stroke-width="2.2">
 <ellipse class="foot" cx="21" cy="60" rx="8" ry="5"/>
@@ -72,7 +112,7 @@ button:disabled{cursor:default}
 <path d="M30 42v16M15 48h30" stroke="#ffdf83" stroke-width="4"/>
 <circle cx="13" cy="49" r="5"/><circle cx="47" cy="49" r="5"/>
 </svg></div></div>
-<div class="seven" id="ends"></div>
+<div class="trio" id="ends"></div>
 </section>
 <div id="results"></div>
 <div class="actions" id="actions"></div>
@@ -80,45 +120,34 @@ button:disabled{cursor:default}
 </main>
 <script>
 'use strict';
-const ids=[0,1,2,3,4,5,6];
-const colors=['#ff95ac','#ffbd72','#fce77b','#7deac7','#80ceff','#b69aff','#f8a5f9'];
+const ids=[0,1,2],colors=['#ff98af','#72f3df','#ffda77'];
 function ladder(){
- const order=ids.slice(), rows=[];
- function layer(parity,shouldSwap){
-  const row=[];
-  for(let i=parity;i<6;i+=2){
-   if(!shouldSwap(i))continue;
-   row.push(i);
-   [order[i],order[i+1]]=[order[i+1],order[i]];
-  }
-  if(row.length)rows.push(row);
+ const rows=[];
+ // Each three-rung braid sends every player across two bridges.
+ for(let j=0;j<9;j++){
+  const a=Math.floor(Math.random()*2);
+  rows.push(a,1-a,a);
+  if(Math.random()<.8)rows.push(Math.floor(Math.random()*2));
  }
- for(let j=0;j<24;j++)layer(j%2,()=>Math.random()<.76);
- while(ids.some(i=>(route(rows,i).d.match(/ H/g)||[]).length<9)){layer(0,()=>true);layer(1,()=>true)}
- // Random destination per player, then route to it using adjacent swaps.
- const target=ids.slice();
- for(let i=6;i>0;i--){
-  const j=Math.floor(Math.random()*(i+1));
-  [target[i],target[j]]=[target[j],target[i]];
- }
- for(let j=0;j<7;j++)layer(j%2,i=>target[order[i]]>target[order[i+1]]);
- return rows;
+ // Uniformly permute the three exits, independently of the upper maze.
+ const exits=[[],[0],[1],[0,1],[1,0],[1,0,1]];
+ return rows.concat(exits[Math.floor(Math.random()*6)]);
 }
-const x=i=>50+i*100;
+const x=i=>100+i*200, height=1620;
 function route(rows,i){
- let d='M'+x(i)+' 0';
- rows.forEach((row,k)=>{
-  const y=450*(k+1)/(rows.length+1);
-  if(row.includes(i))i++;
-  else if(row.includes(i-1))i--;
-  else return;
-  d+=' V'+y+' H'+x(i);
+ let d='M'+x(i)+' 0',crossings=0;
+ rows.forEach((a,k)=>{
+  const y=height*(k+1)/(rows.length+1);
+  if(i!==a&&i!==a+1)return;
+  const j=i===a?i+1:i-1;
+  d+=' V'+(y-12)+' C'+x(i)+' '+(y+21)+' '+x(j)+' '+(y-21)+' '+x(j)+' '+(y+12);
+  i=j;crossings++;
  });
- return {d:d+' V450',end:i};
+ return {d:d+' V'+height,end:i,crossings};
 }
 const $=id=>document.getElementById(id);
 let names=[],rows=[],seen=[],busy=false;
-const key='tyc-ladder-v1';
+const key='tyc-ladder-trio-1';
 function save(){try{sessionStorage.setItem(key,JSON.stringify({names,rows,seen}))}catch{}}
 function node(parent,tag,label,fn,i){
  const el=document.createElement(tag);
@@ -130,42 +159,62 @@ function node(parent,tag,label,fn,i){
 function clear(){
  for(const id of ['names','ends','actions','results'])$(id).replaceChildren();
 }
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+for(let i=0;i<72;i++){
+ const star=node('stars','i',i%7?'·':'✦');
+ star.style.cssText='left:'+Math.random()*98+'%;top:'+Math.random()*97+'%;font-size:'+(7+Math.random()*12)+'px;animation-delay:-'+Math.random()*4+'s';
+}
+function scene(lines,preview){
+ const track=$('track');
+ track.setAttribute('viewBox','0 0 600 450');
+ let art='';
+ for(const i of ids){
+  art+='<path d="M'+x(i)+' 0V1620" stroke="#15102e" stroke-width="10"/><path d="M'+x(i)+' 0V1620" stroke="#dbcaff" stroke-width="3" opacity=".65"/>';
+ }
+ lines.forEach((a,k)=>{
+  const y=height*(k+1)/(lines.length+1);
+  if(preview)art+='<path d="M'+x(a)+' '+y+'q100 '+(k%2?24:-24)+' 200 0" stroke="#dec8eb" stroke-width="3" fill="none" opacity=".6"/>';
+  for(const i of ids)art+='<circle cx="'+x(i)+'" cy="'+y+'" r="5" fill="#292348" stroke="#ffd6ae" stroke-width="2"/>';
+ });
+ track.innerHTML=art;
+}
 function draw(lines,hidden=false){
  $('walker').hidden=true;$('secret').hidden=!hidden;
- let d=ids.map(i=>'M'+x(i)+' 0V450').join('');
- if(!hidden)lines.forEach((row,k)=>row.forEach(i=>d+='M'+x(i)+' '+450*(k+1)/(lines.length+1)+'h100'));
- $('track').innerHTML='<path d="'+d+'" fill="none" stroke="#72678e" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round"/>';
- if(hidden){
-  const dots=ids.slice(0,6).map(i=>'M'+(x(i)+50)+' 10V450').join('');
-  $('track').insertAdjacentHTML('beforeend','<path d="'+dots+'" stroke="#635681" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 19"/>');
- }
+ scene(lines,!hidden&&!rows.length);
  ids.forEach(i=>node('ends','b',i+1));
+ if(seen.length===3){
+  $('track').setAttribute('viewBox','0 0 600 1620');
+  ids.forEach(i=>$('track').insertAdjacentHTML('beforeend','<path d="'+route(lines,i).d+'" stroke="'+colors[i]+'" stroke-width="2.5" vector-effect="non-scaling-stroke" fill="none"/>'));
+ }
+ if(!rows.length){
+  $('walker').hidden=false;$('walker').style.cssText='left:50%;top:51%;color:#ff98af';
+ }
 }
 function edit(){
  clear();rows=[];seen=[];save();
- $('hint').textContent='7명의 이름을 입력하세요. 빈칸은 참가자 번호로 채워져요.';
- $('names').className='seven edit';
+ $('hint').textContent='3명의 이름을 입력하세요. 빈칸은 참가자 번호로 채워져요.';
+ $('names').className='trio edit';
  ids.forEach(i=>{
   const input=node('names','input','',null,i);
   input.placeholder='이름 '+(i+1);input.maxLength=12;input.autocomplete='off';
   input.setAttribute('aria-label','참가자 '+(i+1));input.value=names[i]||'';
  });
  draw(ladder());
- const start=node('actions','button','사다리 섞고 시작하기 →');start.type='submit';start.className='primary';
+ const start=node('actions','button','✦ 사다리 섞고 시작하기');start.type='submit';start.className='primary';
 }
 $('game').onsubmit=e=>{
  e.preventDefault();if(rows.length)return;
  const values=Array.from($('names').children,(el,i)=>el.value.trim()||'참가자'+(i+1));
- if(new Set(values).size!==7){$('hint').textContent='이름이 겹쳐요. 서로 다른 이름을 적어 주세요.';return}
+ if(new Set(values).size!==3){$('hint').textContent='이름이 겹쳐요. 서로 다른 이름을 적어 주세요.';return}
  names=values;start();
 };
 function start(){
  rows=ladder();seen=[];save();play();
 }
 function play(){
- clear();$('names').className='seven';
+ clear();$('names').className='trio';
  ids.forEach(i=>node('names','button',names[i],()=>trace(i),i));
- draw(rows,seen.length<7);
+ draw(rows,seen.length<3);
  node('actions','button','전체 결과 보기',()=>{seen=ids.slice();save();play()}).className='primary';
  node('actions','button','다시 섞기',()=>{if(confirm('같은 이름으로 새 사다리를 만들까요?'))start()});
  node('actions','button','이름 수정',()=>{if(!seen.length||confirm('결과를 지우고 이름을 수정할까요?'))edit()});
@@ -178,31 +227,50 @@ function update(){
   const end=$('ends').children[n];end.style.setProperty('--ink',colors[i]);end.className='lit';
   node('results','button',names[i]+' → '+(n+1)+'번',()=>trace(i),i);
  });
- $('hint').textContent=seen.length===7?'모두 공개됐어요! 이름을 누르면 경로를 다시 볼 수 있어요.':'이름을 누르면 토끼가 비밀 길을 따라가요.  '+seen.length+' / 7';
+ $('hint').textContent=seen.length===3?'모두 공개됐어요! 이름을 누르면 경로를 다시 볼 수 있어요.':'이름을 누르면 토끼가 비밀 길을 따라가요.  '+seen.length+' / 3';
 }
 function lock(value){
  busy=value;document.querySelectorAll('button').forEach(b=>b.disabled=value);
 }
+function sparkle(left,top,color,burst=false){
+ if(reduced)return;
+ const dot=node('board','span','✦');dot.className='dust';dot.setAttribute('aria-hidden','true');
+ dot.style.cssText='left:'+left+'%;top:'+top+'%;color:'+color+';font-size:'+(burst?19:11)+'px';
+ const dx=(Math.random()-.5)*(burst?280:48),dy=burst?-40-Math.random()*230:-35;
+ dot.animate([{transform:'translate(-50%,-50%)'},{transform:'translate('+dx+'px,'+dy+'px) rotate(160deg) scale(.15)',opacity:0}],{duration:burst?1150:560,easing:'ease-out'}).finished.then(()=>dot.remove());
+}
 function ride(path,i){
  const walker=$('walker'),length=path.getTotalLength();
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const duration=reduced?0:Math.min(6200,3800+length*.75);
+ const duration=reduced?0:8800;
  walker.style.color=colors[i];path.style.color=colors[i];
  walker.hidden=false;walker.className='moving';
  path.style.strokeDasharray=length+' '+length;
  return new Promise(resolve=>{
-  let start;
+  const start=performance.now();
+  let last=0,prev=0,stage=-1;
   function frame(time){
-   start??=time;
    const t=duration?Math.min(1,(time-start)/duration):1;
-   const distance=length*(t-Math.sin(2*Math.PI*t)*.42/(2*Math.PI));
+   const distance=length*(t-Math.sin(2*Math.PI*t)*.35/(2*Math.PI));
    const point=path.getPointAtLength(distance);
-   walker.style.left=point.x/7+'%';walker.style.top=point.y/4.5+'%';
+   const camera=Math.max(0,Math.min(height-450,point.y-200));
+   $('track').setAttribute('viewBox','0 '+camera+' 600 450');
+   const left=point.x/6,top=Math.max(12,Math.min(97,(point.y-camera)/4.5));
+   walker.style.left=left+'%';walker.style.top=top+'%';
+   walker.style.setProperty('--tilt',Math.max(-14,Math.min(14,(left-prev)*3))+'deg');
+   prev=left;
    path.style.strokeDashoffset=length-distance;
+   $('sky').style.opacity=Math.sin(t*Math.PI);
+   $('stars').style.transform='translateY('+(-t*38)+'px)';
+   if(time-last>55){sparkle(left,top,colors[i]);last=time}
+   const index=Math.min(2,Math.floor(point.y/height*3));
+   if(index!==stage){
+    stage=index;
+    $('hint').textContent=names[i]+'  ·  '+['01  달빛 고개','02  오로라 터널','03  별똥별 계곡'][index];
+   }
    if(t<1)requestAnimationFrame(frame);
-   else{walker.className='';resolve()}
+   else{walker.className='';walker.style.setProperty('--tilt','0deg');resolve()}
   }
-  frame(performance.now());
+  frame(start);
  });
 }
 async function trace(i){
@@ -212,10 +280,10 @@ async function trace(i){
  $('hint').textContent=names[i]+'의 선물은…';
  Array.from($('names').children).forEach((b,k)=>b.classList.toggle('lit',i===k));
  $('secret').hidden=true;
- $('track').querySelector('#route')?.remove();
+ scene(rows,false);
  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
  path.id='route';path.setAttribute('d',d);path.setAttribute('fill','none');
- path.setAttribute('stroke',colors[i]);path.setAttribute('stroke-width','8');
+ path.setAttribute('stroke',colors[i]);path.setAttribute('stroke-width','7');
  path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');
  $('track').append(path);
  try{
@@ -223,14 +291,15 @@ async function trace(i){
  }finally{
   if(!seen.includes(i)){
    seen.push(i);
-   if(seen.length===7){
-    draw(rows);$('track').append(path);$('walker').hidden=false;
+   if(seen.length===3){
+    $('ends').replaceChildren();draw(rows);
    }
   }
+  for(let j=0;j<30;j++)sparkle(x(end)/6,96,colors[j%3],true);
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
    $('ends').children[end].animate?.([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:520});
   save();update();lock(false);
-  $('hint').textContent='🎁 '+names[i]+' → '+(end+1)+'번 선물  ·  '+seen.length+' / 7';
+  $('hint').textContent='🎁 '+names[i]+' → '+(end+1)+'번 선물  ·  '+seen.length+' / 3';
  }
 }
 try{
