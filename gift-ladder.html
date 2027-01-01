@@ -75,6 +75,9 @@ section{background:#171635;padding:12px 6px;border:1px solid #ae8aaa88;box-shado
 #ends b.lit:before{transform:translate(-3px,-5px) rotate(-9deg)}
 #ends b.lit:after{content:"✦";font-size:18px;top:-25px}
 #ends{position:relative}
+#ends b.win{background:#ffdb72;box-shadow:0 0 20px #ffda7799;font-size:19px;width:68px}
+#ends b.miss{background:#524f70;color:#fff}
+#ends b.miss:after{content:"×";color:#ccc6dc}
 #secret{font-size:12px;background:#171331e8}
 #results button{padding:8px}
 #route{filter:none}
@@ -146,9 +149,11 @@ function route(rows,i){
  return {d:d+' V'+height,end:i,crossings};
 }
 const $=id=>document.getElementById(id);
+let prize=-1;
+function outcome(n){return n===prize?'당첨':'꽝'}
 let names=[],rows=[],seen=[],busy=false;
-const key='tyc-ladder-trio-1';
-function save(){try{sessionStorage.setItem(key,JSON.stringify({names,rows,seen}))}catch{}}
+const key='tyc-ladder-prize-1';
+function save(){try{sessionStorage.setItem(key,JSON.stringify({names,rows,seen,prize}))}catch{}}
 function node(parent,tag,label,fn,i){
  const el=document.createElement(tag);
  if(tag==='button'){el.type='button';el.onclick=fn}
@@ -181,7 +186,7 @@ function scene(lines,preview){
 function draw(lines,hidden=false){
  $('walker').hidden=true;$('secret').hidden=!hidden;
  scene(lines,!hidden&&!rows.length);
- ids.forEach(i=>node('ends','b',i+1));
+ ids.forEach(i=>node('ends','b','?'));
  if(seen.length===3){
   $('track').setAttribute('viewBox','0 0 600 1620');
   ids.forEach(i=>$('track').insertAdjacentHTML('beforeend','<path d="'+route(lines,i).d+'" stroke="'+colors[i]+'" stroke-width="2.5" vector-effect="non-scaling-stroke" fill="none"/>'));
@@ -192,7 +197,7 @@ function draw(lines,hidden=false){
 }
 function edit(){
  clear();rows=[];seen=[];save();
- $('hint').textContent='3명의 이름을 입력하세요. 빈칸은 참가자 번호로 채워져요.';
+ $('hint').textContent='당첨 1명 · 꽝 2명  |  세 명의 이름을 입력하세요.';
  $('names').className='trio edit';
  ids.forEach(i=>{
   const input=node('names','input','',null,i);
@@ -209,7 +214,7 @@ $('game').onsubmit=e=>{
  names=values;start();
 };
 function start(){
- rows=ladder();seen=[];save();play();
+ rows=ladder();prize=Math.floor(Math.random()*3);seen=[];save();play();
 }
 function play(){
  clear();$('names').className='trio';
@@ -224,10 +229,10 @@ function update(){
  $('results').replaceChildren();
  seen.forEach(i=>{
   const n=route(rows,i).end;
-  const end=$('ends').children[n];end.style.setProperty('--ink',colors[i]);end.className='lit';
-  node('results','button',names[i]+' → '+(n+1)+'번',()=>trace(i),i);
+  const end=$('ends').children[n];end.style.setProperty('--ink',colors[i]);end.textContent=outcome(n);end.className=n===prize?'lit win':'lit miss';
+  node('results','button',names[i]+' → '+(n===prize?'🏆 ':'')+outcome(n),()=>trace(i),i);
  });
- $('hint').textContent=seen.length===3?'모두 공개됐어요! 이름을 누르면 경로를 다시 볼 수 있어요.':'이름을 누르면 토끼가 비밀 길을 따라가요.  '+seen.length+' / 3';
+ $('hint').textContent=seen.length===3?'모두 공개됐어요! 이름을 누르면 경로를 다시 볼 수 있어요.':'당첨 1명 · 꽝 2명  |  이름을 눌러 출발!  '+seen.length+' / 3';
 }
 function lock(value){
  busy=value;document.querySelectorAll('button').forEach(b=>b.disabled=value);
@@ -277,7 +282,7 @@ async function trace(i){
  if(busy)return;
  lock(true);
  const {d,end}=route(rows,i);
- $('hint').textContent=names[i]+'의 선물은…';
+ $('hint').textContent=names[i]+'의 결과는…';
  Array.from($('names').children).forEach((b,k)=>b.classList.toggle('lit',i===k));
  $('secret').hidden=true;
  scene(rows,false);
@@ -295,16 +300,16 @@ async function trace(i){
     $('ends').replaceChildren();draw(rows);
    }
   }
-  for(let j=0;j<30;j++)sparkle(x(end)/6,96,colors[j%3],true);
+  if(end===prize)for(let j=0;j<30;j++)sparkle(x(end)/6,96,colors[j%3],true);
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
    $('ends').children[end].animate?.([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:520});
   save();update();lock(false);
-  $('hint').textContent='🎁 '+names[i]+' → '+(end+1)+'번 선물  ·  '+seen.length+' / 3';
+  $('hint').textContent=(end===prize?'🏆 ':'')+names[i]+' → '+outcome(end)+'  ·  '+seen.length+' / 3';
  }
 }
 try{
  const state=JSON.parse(sessionStorage.getItem(key));
- if(state)({names,rows,seen}=state);
+ if(state)({names,rows,seen,prize}=state);
 }catch{}
 if(rows.length)play();else edit();
 </script>
