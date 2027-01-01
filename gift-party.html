@@ -36,6 +36,7 @@ select{background:#19152d}
 #rim:after{content:"🎁";position:absolute;inset:36%;display:grid;place-items:center;font-size:clamp(30px,5vw,54px);border-radius:50%;background:#25193e;border:5px solid #ffde88;box-shadow:0 5px 12px #35133066}
 #disc{width:100%;height:100%;border-radius:50%;position:relative;transition:transform 3s cubic-bezier(.12,.65,.12,1);border:3px solid #46294c;container-type:inline-size}
 #disc b{position:absolute;inset:0;padding-top:12%;font-size:5.5cqw;font-weight:950;color:#251934}
+#disc b:nth-child(3){font-size:4.5cqw;line-height:1.1;padding-top:10%}
 #rim span{position:absolute;color:#ffda82;font-size:30px;left:-5%;top:15%}
 #rim span:last-child{left:97%;top:75%}
 #action{max-width:390px;margin:auto}
@@ -77,8 +78,15 @@ const $=id=>document.getElementById(id);
 const ids=[0,1,2,3,4,5,6], gifts=ids.map(i=>i+1);
 const labels=['뺏기','왼쪽','전체 섞기','지목 교환','뺏기','오른쪽','랜덤 교환','지키기'];
 const colors=['#ff7d91','#ffd576','#79dfcd','#c5a7ff'];
-$('disc').style.background='conic-gradient(from -22.5deg,'+labels.map((_,i)=>colors[i%4]+' '+i*45+'deg '+(i+1)*45+'deg').join(',')+')';
-$('disc').innerHTML=labels.map((x,i)=>'<b style="transform:rotate('+i*45+'deg)">'+x+'</b>').join('');
+// One shared scale for drawing, sampling and landing the pointer.
+const weights=labels.map((_,i)=>i===2?7:15);
+const total=weights.reduce((sum,w)=>sum+w,0);
+const edges=[0];
+for(const w of weights)edges.push(edges.at(-1)+w);
+const centers=weights.map((w,i)=>(edges[i]+w/2-weights[0]/2)*360/total);
+function slotFor(r){return weights.findIndex((_,i)=>r*total<edges[i+1])}
+$('disc').style.background='conic-gradient(from '+(-weights[0]*180/total)+'deg,'+labels.map((_,i)=>colors[i%4]+' '+edges[i]*360/total+'deg '+edges[i+1]*360/total+'deg').join(',')+')';
+$('disc').innerHTML=labels.map((x,i)=>'<b style="transform:rotate('+centers[i]+'deg)">'+(i===2?'전체<br>섞기':x)+'</b>').join('');
 let audio,on=true,angle=0,game,selected=[];
 const key='tyc-gift-party-v1';
 function save(){try{sessionStorage.setItem(key,JSON.stringify(game))}catch{}}
@@ -165,8 +173,8 @@ function resolve(k){
 }
 function spin(){
  wake();
- const k=Math.floor(Math.random()*8);
- angle+=1440+(360-k*45-angle%360)%360;
+ const k=slotFor(Math.random());
+ angle+=1440+(360-centers[k]-angle%360)%360;
  const fast=matchMedia('(prefers-reduced-motion:reduce)').matches;
  $('disc').style.transitionDuration=fast?'0s':'3s';
  $('disc').style.transform='rotate('+angle+'deg)';
