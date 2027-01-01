@@ -98,6 +98,11 @@ section{background:#171635;padding:12px 6px;border:1px solid #ae8aaa88;box-shado
  #names button{font-size:clamp(11px,3.4vw,15px);padding:8px 1px}
  #count button{padding:9px 11px}
 }
+#meter{position:absolute;z-index:3;bottom:0;left:0;height:4px;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#89fbe6,#ff97c4,#ffe48d);box-shadow:0 0 10px #fff7af}
+#walker.climbing{filter:drop-shadow(0 0 10px #ffe680) drop-shadow(0 4px 9px currentColor)}
+#walker.climbing svg{animation:flip .66s ease-in-out}
+@keyframes flip{0%{transform:rotate(0)}50%{transform:rotate(180deg) scale(.82)}100%{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#walker.climbing svg{animation:none}}
 </style>
 <main>
 <header>✦ THE YOUNG CLUB <a href="gift-party.html">🎁 룰렛 게임 ↗</a></header>
@@ -107,7 +112,7 @@ section{background:#171635;padding:12px 6px;border:1px solid #ae8aaa88;box-shado
 <form id="game">
 <section>
 <div class="lanes" id="names"></div>
-<div id="board"><div id="sky"></div><div id="veil"></div><div id="stars" aria-hidden="true"></div><div id="moon"></div><div id="planet"></div><div class="comet"></div><div class="comet" style="animation-delay:-3s;top:28%"></div>
+<div id="board"><div id="meter"></div><div id="sky"></div><div id="veil"></div><div id="stars" aria-hidden="true"></div><div id="moon"></div><div id="planet"></div><div class="comet"></div><div class="comet" style="animation-delay:-3s;top:28%"></div>
 <svg id="hills" viewBox="0 0 600 150" preserveAspectRatio="none" aria-hidden="true">
 <path fill="#754c84" d="M0 28L75 67 122 24 210 103 304 45 397 94 467 50 516 82 600 8V150H0Z"/>
 <path fill="#403464" d="M0 60L50 85 126 58 216 117 346 86 401 100 507 73 555 95 600 70V150H0Z"/>
@@ -163,13 +168,29 @@ function ladder(){
  return rows;
 }
 const x=i=>(i+.5)*600/count, height=1620;
-function route(rows,i){
+function route(rows,i,animated=false){
  let d='M'+x(i)+' 0',crossings=0;
+ const total=animated?route(rows,i).crossings:0;
+ const zones=[.20,.40,.61,.83].map(f=>Math.floor(total*f));
+ let twist=0;
  rows.forEach((row,k)=>{
   const y=height*(k+1)/(rows.length+1);
   const a=row.find(v=>i===v||i===v+1);if(a===undefined)return;
   const j=i===a?i+1:i-1;
-  d+=' V'+(y-12)+' C'+x(i)+' '+(y+21)+' '+x(j)+' '+(y-21)+' '+x(j)+' '+(y+12);
+  if(animated && twist<zones.length && crossings===zones[twist]){
+   // A closed aerial detour between the same two rails.
+   const start=x(i),span=x(j)-start;
+   const p=(u,v)=>(start+span*u)+' '+(y+v);
+   const rise=[118,154,136,164][twist++];
+   d+=' V'+(y-12)+' C'+p(0,34)+' '+p(.9,26)+' '+p(.64,-42);
+   d+=' C'+p(.40,-98)+' '+p(.04,-rise)+' '+p(.51,-rise);
+   d+=' C'+p(1.05,-rise)+' '+p(.9,-80)+' '+p(.48,-60);
+   if(twist%2===0){
+    d+=' C'+p(.02,-34)+' '+p(.04,-112)+' '+p(.42,-110);
+    d+=' C'+p(.85,-108)+' '+p(.93,-26)+' '+p(.45,-27);
+   }
+   d+=' C'+p(-.06,-12)+' '+p(1,-45)+' '+p(1,12);
+  }else d+=' V'+(y-12)+' C'+x(i)+' '+(y+21)+' '+x(j)+' '+(y-21)+' '+x(j)+' '+(y+12);
   i=j;crossings++;
  });
  return {d:d+' V'+height,end:i,crossings};
@@ -284,18 +305,22 @@ function sparkle(left,top,color,burst=false){
 }
 function ride(path,i){
  const walker=$('walker'),length=path.getTotalLength();
- const duration=reduced?0:8800;
+ const duration=reduced?0:20000;
  walker.style.color=colors[i];path.style.color=colors[i];
  walker.hidden=false;walker.className='moving';
  path.style.strokeDasharray=length+' '+length;
  return new Promise(resolve=>{
   const start=performance.now();
-  let last=0,prev=0,stage=-1;
+  let last=0,prev=x(i)/6,stage=-1,deepest=0;
   function frame(time){
    const t=duration?Math.min(1,(time-start)/duration):1;
    const distance=length*(t-Math.sin(2*Math.PI*t)*.35/(2*Math.PI));
    const point=path.getPointAtLength(distance);
-   const camera=Math.max(0,Math.min(height-450,point.y-200));
+   deepest=Math.max(deepest,point.y);
+   const camera=Math.max(0,Math.min(height-450,deepest-254));
+   const climbing=deepest-point.y>35;
+   walker.classList.toggle('climbing',climbing);
+   $('meter').style.transform='scaleX('+t+')';
    $('track').setAttribute('viewBox','0 '+camera+' 600 450');
    const left=point.x/6,top=Math.max(12,Math.min(97,(point.y-camera)/4.5));
    walker.style.left=left+'%';walker.style.top=top+'%';
@@ -305,13 +330,13 @@ function ride(path,i){
    $('sky').style.opacity=Math.sin(t*Math.PI);
    $('stars').style.transform='translateY('+(-t*38)+'px)';
    if(time-last>55){sparkle(left,top,colors[i]);last=time}
-   const index=Math.min(2,Math.floor(point.y/height*3));
+   const index=Math.min(2,Math.floor(deepest/height*3));
    if(index!==stage){
     stage=index;
     $('hint').textContent=names[i]+'  ·  '+['01  달빛 고개','02  오로라 터널','03  별똥별 계곡'][index];
    }
    if(t<1)requestAnimationFrame(frame);
-   else{walker.className='';walker.style.setProperty('--tilt','0deg');resolve()}
+   else{$('meter').style.transform='scaleX(0)';walker.className='';walker.style.setProperty('--tilt','0deg');resolve()}
   }
   frame(start);
  });
@@ -319,7 +344,7 @@ function ride(path,i){
 async function trace(i){
  if(busy)return;
  lock(true);
- const {d,end}=route(rows,i);
+ const {d,end}=route(rows,i,true);
  $('hint').textContent=names[i]+'의 결과는…';
  Array.from($('names').children).forEach((b,k)=>b.classList.toggle('lit',i===k));
  $('secret').hidden=true;
