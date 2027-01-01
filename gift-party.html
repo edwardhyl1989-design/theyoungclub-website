@@ -30,6 +30,27 @@ ol{padding:0;margin:14px 0}li{padding:10px;background:#17152d;border-radius:12px
 #msg{font-size:18px;min-height:30px;color:#ffe69b;font-weight:800;overflow-wrap:anywhere}
 #controls{margin-bottom:16px;display:flex;gap:8px}#controls button{flex:1;font-size:14px}
 @media(max-width:710px){header{padding:12px 0;font-size:10px}main{display:block;max-width:460px;padding:10px 0 28px}#wheel{width:min(80vw,38svh);margin:17px auto}article{padding:16px}h2{font-size:18px}#msg{margin:6px 0}input{padding:9px}label{margin:6px 0}}
+
+#wheel.rolling{animation:pulse .65s alternate infinite}
+#wheel.suspense{animation:pulse .21s alternate infinite}
+#wheel.suspense:after{content:"?";color:white}
+@keyframes pulse{to{box-shadow:0 0 0 5px #fff7ba,0 0 32px #ffcb70aa,0 0 88px #ee77e077}}
+dialog{position:fixed;inset:0;margin:auto;padding:0;background:transparent;color:white;border:0;overflow:visible;width:min(92vw,640px);max-width:92vw;text-align:center}
+dialog::backdrop{background:#100d25ef;backdrop-filter:blur(7px)}
+#spotlight{position:relative;isolation:isolate;padding:30px 6px}
+#spotlight:before{content:"";position:absolute;inset:-30%;z-index:-1;background:repeating-conic-gradient(#ffde861f 0deg 7deg,transparent 7deg 18deg);mask-image:radial-gradient(closest-side,#000,transparent);animation:rays 16s linear infinite;pointer-events:none}
+@keyframes rays{to{transform:rotate(360deg)}}
+#rank{font-weight:850;letter-spacing:3px;color:#ffe49a;font-size:20px}
+#picked{font-weight:950;font-size:clamp(48px,11vw,96px);line-height:1.16;letter-spacing:-.045em;overflow-wrap:anywhere;margin:22px auto;color:var(--glow);text-shadow:0 0 35px color-mix(in srgb,var(--glow) 42%,transparent)}
+#summary{font-size:18px;color:#fff4dd;overflow-wrap:anywhere}
+#ok{background:#ffda88;color:#201834;padding:12px 38px;border:0}
+dialog[open] #picked{animation:pop .68s both}
+dialog[open] #summary,dialog[open] #ok{animation:rise .35s .5s both}
+@keyframes pop{0%{transform:scale(.2);opacity:0;filter:blur(18px)}55%{transform:scale(1.18)}78%{transform:scale(.94)}100%{transform:scale(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+#party{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#party i{position:absolute;width:9px;height:16px;top:45%;left:50%;border-radius:2px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
 </style>
 <header>✦ THE YOUNG CLUB <a href="gift-ladder.html">달빛 사다리 ↗</a></header>
 <main>
@@ -41,6 +62,10 @@ ol{padding:0;margin:14px 0}li{padding:10px;background:#17152d;border-radius:12px
 <button id="spin" disabled>첫 순서 뽑기</button>
 </article>
 </main>
+<dialog id="reveal" aria-labelledby="picked">
+<div id="party" aria-hidden="true"></div>
+<div id="spotlight"><div id="rank"></div><div id="picked"></div><p id="summary"></p><button id="ok" autofocus>확인</button></div>
+</dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -101,6 +126,27 @@ function showOrder(){
  });
  $('list').hidden=false;
 }
+function reveal(winner,rank,complete,reduced){
+ const dialog=$('reveal');
+ $('rank').textContent='✦  '+rank+'번째 순서  ✦';
+ $('picked').textContent=winner.name;
+ $('picked').style.setProperty('--glow',tone(winner.id));
+ $('picked').style.fontSize=winner.name.length>7?'clamp(32px,7vw,60px)':'';
+ $('summary').textContent=complete?'최종 순서  ·  '+order.map(p=>p.name).join(' → '):'남은 참가자 '+(people.length-order.length)+'명';
+ $('ok').textContent=complete?'최종 순서 보기':'확인';
+ $('party').replaceChildren();
+ dialog.showModal();
+ if(reduced||!dialog.animate)return;
+ for(let i=0;i<86;i++){
+  const bit=document.createElement('i');
+  bit.style.background=palette[i%palette.length];
+  $('party').append(bit);
+  const dx=(Math.random()-.5)*122,dy=-12-Math.random()*40;
+  bit.animate([{transform:'scale(.3)',opacity:0},{transform:'translate('+dx*.7+'vw,'+dy+'vh) rotate(340deg)',opacity:1,offset:.36},{transform:'translate('+dx+'vw,65vh) rotate(880deg)',opacity:0}],{duration:1550+Math.random()*1050,delay:Math.random()*145,fill:'both',easing:'ease-out'});
+ }
+}
+$('ok').onclick=()=>$('reveal').close();
+$('reveal').onclose=()=>$('party').replaceChildren();
 async function spin(){
  if(busy||$('spin').disabled||order.length===people.length)return;
  busy=true;
@@ -112,11 +158,20 @@ async function spin(){
  const index=Math.floor(Math.random()*slots.length),winner=slots[index];
  const angle=360*(7-index/slots.length),end='rotate('+angle+'deg)';
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ $('wheel').className='rolling';
+ const suspense=setTimeout(()=>{
+  $('wheel').className='suspense';
+  $('msg').textContent='이번 순서는…';
+ },3900);
  if(canvas.animate){
-  const animation=canvas.animate(reduced?[{opacity:.5},{opacity:1}]:[{transform:'rotate(0deg)'},{transform:end}],{duration:5000,easing:'cubic-bezier(.12,.58,.13,1)'});
+  const animation=canvas.animate(reduced?[{opacity:.5},{opacity:1}]:[{transform:'rotate(0deg)'},{transform:end}],{duration:5000,easing:'cubic-bezier(.16,.47,.20,1)'});
   await animation.finished.catch(()=>{});
  }else await new Promise(done=>setTimeout(done,5000));
+ clearTimeout(suspense);
  canvas.style.transform=end;
+ if(!reduced)await new Promise(done=>setTimeout(done,550));
+ $('wheel').className='';
+ const rank=order.length+1;
  order.push(winner);
  $('msg').textContent=order.length+'번째 · '+winner.name;
  if(pool.length===2)order.push(pool.find(p=>p!==winner));
@@ -127,6 +182,7 @@ async function spin(){
  $('reset').hidden=false;$('edit').hidden=false;
  document.querySelectorAll('button').forEach(b=>b.disabled=false);
  busy=false;
+ reveal(winner,rank,complete,reduced);
 }
 $('reset').onclick=()=>restart(false);$('edit').onclick=()=>restart(true);
 $('add').onclick=()=>add().focus();$('spin').onclick=spin;
